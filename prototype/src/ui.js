@@ -399,7 +399,7 @@ function bubble(key, text, anchor) {
   if (!ui.bubble) nextBubble();
 }
 function nextBubble() {
-  if (coachCell()) return;   // 강제 튜토리얼 동안은 말풍선을 미뤄요
+  if (coachState()) return;   // 강제 튜토리얼 동안은 말풍선을 미뤄요
   var b = ui.bubbleQ.shift();
   while (b && performance.now() - b.at > 8000) b = ui.bubbleQ.shift();   // 오래 기다린 말풍선은 그 순간이 지났으므로 버린다
   if (!b) return;
@@ -452,22 +452,53 @@ function coachAdvance(step, doneText) {
 function coachState() {
   if (!run || !run.tutorial || run.day !== 1 || !run.d || run.phase !== 'mine') return null;
   var f = run.d.floor; if (!f || f.depth !== 1 || !f.coach) return null;
-  var st = run.coachStep || 'treasure';
+  var st = run.coachStep || 'tour0';
+  if (st.indexOf('tour') === 0) { var ti = +st.slice(4); if (ti < TEXT.coach.tour.length) return { step: 'tour', i: ti }; run.coachStep = st = 'treasure'; }
   if (st === 'treasure') { var t = coachCellAt(f, f.coach.treasure); if (!t || t.cover === 'open') { coachAdvance('mine', TEXT.coach.treasureDone); st = 'mine'; } }
-  if (st === 'mine') { var m = coachCellAt(f, f.coach.mine); if (!m || m.cover === 'open') { Core.tutorialHeal(run); ui.hudDirty = true; coachAdvance('stair', TEXT.coach.mineDone); st = 'stair'; } }
+  if (st === 'mine') { var m = coachCellAt(f, f.coach.mine); if (!m || m.cover === 'open') { Core.tutorialHeal(run); ui.hudDirty = true; coachAdvance('mark', TEXT.coach.mineDone); st = 'mark'; } }
+  if (st === 'mark') { var mk = coachCellAt(f, f.coach.blast); if (!mk || mk.cover === 'open') st = 'stair'; else if (mk.mark === 1) { coachAdvance('blast', null); st = 'blast'; } }
+  if (st === 'blast') { var bl = coachCellAt(f, f.coach.blast); if (!bl || bl.cover === 'open') { coachAdvance('stair', TEXT.coach.blastDone); st = 'stair'; } }
   if (st === 'stair' && ui.sub === 'fork') { coachAdvance('fork', null); st = 'fork'; }
   if (st === 'fork' && ui.sub !== 'fork') { coachAdvance('done', TEXT.coach.forkDone); ui.coachDoneAt = performance.now(); st = 'done'; }
   if (st === 'done') return null;
   if (st === 'fork') return { step: 'fork' };
-  var q = st === 'treasure' ? f.coach.treasure : st === 'mine' ? f.coach.mine : f.stair ? [f.stair.x, f.stair.y] : null;
+  var q = st === 'treasure' ? f.coach.treasure : st === 'mine' ? f.coach.mine : st === 'mark' || st === 'blast' ? f.coach.blast : f.stair ? [f.stair.x, f.stair.y] : null;
   return q ? { step: st, cell: Core.cellAt(f, q[0], q[1]) } : null;
 }
 function coachCell() { var s = coachState(); return s && s.cell ? s.cell : null; }
+function coachTourPlace(box, el) {   // 화면 요소 둘러보기: 그 요소만 밝게 남기고 주변 넷을 어둡게, 안내 상자는 옆에
+  var sr = stage.getBoundingClientRect(), k = sr.width / 1280, r = el.getBoundingClientRect();
+  var L = (r.left - sr.left) / k - 4, Tp = (r.top - sr.top) / k - 4, R = (r.right - sr.left) / k + 4, B = (r.bottom - sr.top) / k + 4;
+  var set = function (id, x, y, w, h) { var d = $(id); d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.width = Math.max(0, w) + 'px'; d.style.height = Math.max(0, h) + 'px'; d.style.right = 'auto'; d.style.bottom = 'auto'; };
+  set('coachDimT', 0, 0, 1280, Tp); set('coachDimB', 0, B, 1280, 720 - B); set('coachDimL', 0, Tp, L, B - Tp); set('coachDimR', R, Tp, 1280 - R, B - Tp);
+  box.style.width = '460px';
+  if ((L + R) / 2 > 640) { box.style.left = Math.max(20, L - 476) + 'px'; box.style.top = Math.min(600, Math.max(20, Tp)) + 'px'; }
+  else { box.style.left = Math.min(800, Math.max(20, L)) + 'px'; box.style.top = Math.min(600, B + 12) + 'px'; }
+  var fr = $('coachFrame'); fr.style.display = 'block'; fr.style.left = L + 'px'; fr.style.top = Tp + 'px'; fr.style.width = (R - L) + 'px'; fr.style.height = (B - Tp) + 'px';
+}
+function coachTourNext() { var s = coachState(); if (!s || s.step !== 'tour') return; run.coachStep = 'tour' + (s.i + 1); ui.coachKey = null; }
 function coachSync() {
-  var s = coachState(), on = !!(s && s.cell), box = $('coachBox');
+  var s = coachState(), on = !!(s && s.cell), tour = !!(s && s.step === 'tour'), box = $('coachBox');
   if (!box) {
     box = document.createElement('div'); box.id = 'coachBox'; stage.appendChild(box);
     ['coachDimR', 'coachDimB', 'coachDimT', 'coachDimL'].forEach(function (id) { var d = document.createElement('div'); d.id = id; d.className = 'coachDim'; stage.appendChild(d); });
+    var fr = document.createElement('div'); fr.id = 'coachFrame'; stage.appendChild(fr);
+  }
+  if (tour) {
+    var el = $(TEXT.coach.tour[s.i][0]), N = TEXT.coach.tour.length;
+    if ('tour' + s.i !== ui.coachKey) {
+      ui.coachKey = 'tour' + s.i;
+      box.innerHTML = '<b>' + esc(TEXT.coach.who) + '</b>' + esc(TEXT.coach.tour[s.i][1]) + '<div class="coachNext"><span class="note">' + (s.i + 1) + ' / ' + N + '</span><button id="coachNextB" class="primary">' + esc(s.i + 1 < N ? TEXT.coach.next : TEXT.coach.last) + '</button></div>';
+      $('coachNextB').onclick = coachTourNext;
+    }
+    box.style.display = 'block'; box.classList.remove('done', 'note'); box.classList.add('tour');
+    ['coachDimR', 'coachDimB', 'coachDimT', 'coachDimL'].forEach(function (id) { $(id).style.display = 'block'; });
+    if (el) coachTourPlace(box, el);
+    ui.coachWas = true; return;
+  }
+  if (box.classList.contains('tour')) {   // 둘러보기가 끝나면 원래 자리로
+    box.classList.remove('tour'); box.style.left = ''; box.style.top = ''; box.style.width = ''; $('coachFrame').style.display = 'none';
+    ['coachDimR', 'coachDimB', 'coachDimT', 'coachDimL'].forEach(function (id) { var d = $(id); ['left', 'top', 'width', 'height', 'right', 'bottom'].forEach(function (k) { d.style[k] = ''; }); });
   }
   var now = performance.now();
   if (!on && !(ui.coachDoneAt && now - ui.coachDoneAt < 3200) && !(ui.note && now - ui.note.t0 < 6000) && ui.noteQ && ui.noteQ.length) ui.note = { text: ui.noteQ.shift(), t0: now };   // 첫 판 낙서: 강제 안내가 없을 때 하나씩 6초
@@ -484,9 +515,10 @@ function coachSync() {
   if (ui.coachWas && !on && !ui.bubble) nextBubble();
   ui.coachWas = on;
 }
-function coachNudge(fork) {
-  var box = fork ? $('forkCoach') : $('coachBox'); if (!box) return;
-  box.innerHTML = '<b>' + esc(TEXT.coach.who) + '</b>' + esc(fork ? TEXT.coach.forkNudge : TEXT.coach.nudge);
+function coachNudge(step) {
+  var fork = step === true, box = fork ? $('forkCoach') : $('coachBox'); if (!box) return;
+  var t = fork ? TEXT.coach.forkNudge : step === 'mark' ? TEXT.coach.markNudge : step === 'blast' ? TEXT.coach.blastNudge : TEXT.coach.nudge;
+  box.innerHTML = '<b>' + esc(TEXT.coach.who) + '</b>' + esc(t);
   box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
 }
 function drawCoach(g, f, now) {
@@ -2272,7 +2304,7 @@ document.addEventListener('keydown', function (e) {
   if (ui.sub === 'bag') { if (code === 'Tab') { ui.sub = null; renderOverlay(); } return; }
   if (ui.sub) return;
   if (code === 'Tab') { if (CONFIG.preset === 'v21') { ui.sub = 'bag'; renderOverlay(); } return; }   // v22: 가방에 보일 것은 머리 표지판과 도구 칸에 이미 있어요
-  if (code === 'KeyR' && !e.repeat && !coachCell()) askReturn();
+  if (code === 'KeyR' && !e.repeat && !coachState()) askReturn();
 });
 OV.addEventListener('click', function (e) {
   if (ui.sweep) { endSweep(); return; }
@@ -2296,10 +2328,13 @@ board.addEventListener('mousedown', function (e) {
   if (!run || run.phase !== 'mine' || ui.sub || ui.opening != null) return;
   flushAll(); bubbleOnAction();
   var p = boardCell(e); if (!p) return;
-  var cc = coachCell();
-  if (cc) {   // 강제 튜토리얼: 할 칸을 캐거나 누르는 것과 걸어가는 것만 돼요
-    var tc = Core.cellAt(run.d.floor, p.x, p.y);
-    if (e.button !== 0 || (tc.cover !== 'open' && !(p.x === cc.x && p.y === cc.y))) { coachNudge(); return; }
+  var cs = coachState();
+  if (cs && cs.step === 'tour') return;   // 화면 둘러보기 동안 판은 쉬어요
+  var cc = cs && cs.cell;
+  if (cc) {   // 강제 튜토리얼: 할 칸에 할 일(캐기·X 긋기·발파)과 걸어가는 것만 돼요
+    var tc = Core.cellAt(run.d.floor, p.x, p.y), onT = p.x === cc.x && p.y === cc.y;
+    var okClick = cs.step === 'mark' ? (e.button === 2 ? onT : tc.cover === 'open') : (e.button === 0 && (tc.cover === 'open' || onT));
+    if (!okClick) { coachNudge(cs.step); return; }
   }
   if (e.button === 2) {   // 오른쪽 클릭: 고르기 상태면 취소, 아니면 분필 순환(거리 제한 없음)
     if (ui.mode) { ui.mode = null; ui.hudDirty = true; return; }
