@@ -299,7 +299,13 @@
   .chart i.col { background: repeating-linear-gradient(45deg, #5d5868 0 3px, #2a2633 3px 6px); }
   .chart i.pay { outline: 2px solid #ffd25a; }
   .kbd { display: none !important; border: 1px solid #a59fb3; border-bottom-width: 3px; padding: 0 4px; font-size: 12px; line-height: 15px; color: #f1ece2; background: #2a2633; font-family: Consolas, Menlo, monospace; }
-  #cmodal { position: absolute; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; background: rgba(5,4,8,0.72); }
+  /* 첫 보물 강제 튜토리얼(R142): 판 밖은 어둡게 막고, 판 아래에 곽 씨 안내 */
+.coachDim { position: absolute; display: none; z-index: 7; background: rgba(8,6,12,0.72); }
+#coachDimR { left: 784px; top: 0; right: 0; bottom: 0; } #coachDimB { left: 0; top: 600px; width: 784px; bottom: 0; } #coachDimT { left: 0; top: 0; width: 784px; height: 56px; } #coachDimL { left: 0; top: 56px; width: 38px; height: 544px; }
+#coachBox { position: absolute; display: none; z-index: 9; left: 40px; top: 616px; width: 728px; box-sizing: border-box; padding: 10px 14px; background: #2a2418; border: 2px solid #ffd25a; color: #f1ece2; font-size: 16px; line-height: 22px; font-weight: 700; }
+#coachBox b { color: #ffd25a; margin-right: 10px; } #coachBox.done { border-color: #7fd17f; }
+#coachBox.shake { animation: coachShake 0.25s; } @keyframes coachShake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+#cmodal { position: absolute; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; background: rgba(5,4,8,0.72); }
   #cmodal .box { min-width: 340px; max-width: 480px; background: #1d1a24; border: 2px solid #34303f; padding: 18px 22px; font-size: 15px; line-height: 1.6; }
 </style>
 </head>

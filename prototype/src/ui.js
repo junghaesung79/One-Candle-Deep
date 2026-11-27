@@ -399,6 +399,7 @@ function bubble(key, text, anchor) {
   if (!ui.bubble) nextBubble();
 }
 function nextBubble() {
+  if (coachCell()) return;   // 강제 튜토리얼 동안은 말풍선을 미뤄요
   var b = ui.bubbleQ.shift();
   while (b && performance.now() - b.at > 8000) b = ui.bubbleQ.shift();   // 오래 기다린 말풍선은 그 순간이 지났으므로 버린다
   if (!b) return;
@@ -440,6 +441,40 @@ function cellVisual(c, now) {
 function stairHinted(f, x, y) {
   if (CONFIG.stairShown || !f.stair || f.stair.found || Core.mut(run, 'sleepy')) return false;   // 계단이 보이면 밑줄을 쓰지 않아요
   return Core.cheb(f.stair.x, f.stair.y, x, y) === 1;
+}
+// ---------- 첫 보물 강제 튜토리얼(R142) ----------
+// 첫 판 Day 1 지하 1층: 빛나는 칸(보물)을 캘 때까지 화면을 어둡게 하고 그 칸만 남겨요. 다른 칸은 캐거나 표시할 수 없고, 이동은 돼요
+function coachCell() {
+  if (!run || !run.tutorial || run.coachDone || run.phase !== 'mine' || !run.d || run.day !== 1) return null;
+  var f = run.d.floor; if (!f || f.depth !== 1 || !f.glow || !f.glow.length) return null;
+  var q = f.glow[0], c = Core.cellAt(f, q[0], q[1]);
+  if (!c || c.cover === 'open') { run.coachDone = true; return null; }
+  return c;
+}
+function coachSync() {
+  var c = coachCell(), on = !!c, box = $('coachBox');
+  if (!box) {
+    box = document.createElement('div'); box.id = 'coachBox'; stage.appendChild(box);
+    ['coachDimR', 'coachDimB', 'coachDimT', 'coachDimL'].forEach(function (id) { var d = document.createElement('div'); d.id = id; d.className = 'coachDim'; stage.appendChild(d); });
+  }
+  if (on && !ui.coachShown) { ui.coachShown = true; box.innerHTML = '<b>곽 씨</b>' + esc(TEXT.coach.say); }
+  var show = on || (ui.coachDoneAt && performance.now() - ui.coachDoneAt < 3200);
+  box.style.display = show ? 'block' : 'none'; box.classList.toggle('done', !on);
+  ['coachDimR', 'coachDimB', 'coachDimT', 'coachDimL'].forEach(function (id) { $(id).style.display = on ? 'block' : 'none'; });
+  if (ui.coachWas && !on && run && run.coachDone && !ui.coachDoneAt) { ui.coachDoneAt = performance.now(); box.innerHTML = esc(TEXT.coach.done); run.log.push({ text: TEXT.coach.done, id: ++run.logSeq, kind: 'good' }); ui.hudDirty = true; if (!ui.bubble) nextBubble(); }
+  ui.coachWas = on;
+}
+function coachNudge() { var box = $('coachBox'); if (!box) return; box.innerHTML = '<b>곽 씨</b>' + esc(TEXT.coach.nudge); box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); }
+function drawCoach(g, f, now) {
+  var c = coachCell(); if (!c) return;
+  var d = run.d;
+  g.fillStyle = 'rgba(8,6,12,0.72)';   // 빛나는 칸과 그 주변 8칸(숫자가 보여야 해요), 광부 자리만 밝게 남겨요
+  for (var y = 0; y < BH; y++) for (var x = 0; x < BW; x++) {
+    if (Core.cheb(x, y, c.x, c.y) <= 1 || (x === d.px && y === d.py)) continue;
+    g.fillRect(x * T, y * T, T, T);
+  }
+  var gl = 0.6 + 0.4 * Math.sin(now / 200);
+  g.strokeStyle = 'rgba(255,210,90,' + gl.toFixed(2) + ')'; g.lineWidth = 3; g.strokeRect(c.x * T + 1.5, c.y * T + 1.5, T - 3, T - 3);
 }
 function drawBoard(now) {
   var g = bctx, d = run.d, f = d && d.floor;
@@ -635,6 +670,7 @@ function drawBoard(now) {
     }
   });
   if (now < anim.flashUntil && now > anim.flashUntil - 33) { g.fillStyle = 'rgba(241,236,226,0.85)'; g.fillRect(-10, -10, 740, 548); }
+  drawCoach(g, f, now);
   // 광산 깨어남: 판 테두리 맥동(명도만, 1,200 ms 주기)
   var bw = $('boardWrap');
   var col = f.awake && !(f.chunk && f.chunk.done) ? (Math.sin(now / 1200 * Math.PI * 2) > 0 ? '#c4432b' : '#3a0f14') : embers ? '#3a3542' : '#2a2633';
@@ -2229,6 +2265,11 @@ board.addEventListener('mousedown', function (e) {
   if (!run || run.phase !== 'mine' || ui.sub || ui.opening != null) return;
   flushAll(); bubbleOnAction();
   var p = boardCell(e); if (!p) return;
+  var cc = coachCell();
+  if (cc) {   // 강제 튜토리얼: 빛나는 칸을 캐거나 걸어가는 것만 돼요
+    var tc = Core.cellAt(run.d.floor, p.x, p.y);
+    if (e.button !== 0 || (tc.cover !== 'open' && !(p.x === cc.x && p.y === cc.y))) { coachNudge(); return; }
+  }
   if (e.button === 2) {   // 오른쪽 클릭: 고르기 상태면 취소, 아니면 분필 순환(거리 제한 없음)
     if (ui.mode) { ui.mode = null; ui.hudDirty = true; return; }
     ui.dayClicks = (ui.dayClicks || 0) + 1;
@@ -2249,6 +2290,7 @@ function frame(now) {
     if (ui.bubble && now - ui.bubble.t0 > 7000) hideBubble();
     if (ui.hudDirty || ui.flys.length || (ui.streakFx && now - ui.streakFx.t0 < 600) || Object.keys(ui.slotPop).some(function (k) { return now - ui.slotPop[k] < 200; })) { ui.hudDirty = false; if (run.d || run.phase === 'deed' || run.phase === 'board') updateHUDSafe(); }
     if (run.d) { drawBoard(now); drawCandle(now); }
+    coachSync();
     drawTally();
     updateFlys(now);
     settleTick(now);
