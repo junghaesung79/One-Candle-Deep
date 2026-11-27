@@ -879,7 +879,7 @@ var TEXT = {   // 화면 문구: 02 최신본(R55 해요체, R51 '도장' 표기
            chord: '이 숫자 주변의 표시가 숫자와 같아졌네. 서 있는 숫자를 한 번 더 누르면 나머지 칸을 한꺼번에 여네(촛불 1).', chordNudge: '서 있는 숫자를 한 번 더 누르게.',
            screenNudge: '빛나는 단추를 누르게.',
            stair: '저기 계단이 보이지? 계단 바위를 캐고, 올라서서 한 번 더 누르게.', fork: '여기서 다음 층을 고르네. 내려가면 촛불이 들고 이 층으로는 돌아올 수 없네. 아직 캘 게 남아 보이니 오늘은 더 파기를 누르게.',
-           forkDone: '계단은 언제든 다시 누르면 됩니다. 이제 마음껏 캐십시오.', nudge: '거기 말고 빛나는 데를 누르게.', forkNudge: '아직 내려가지 말고 더 파기를 누르게.', who: '곽 씨', note: '곽 씨의 낙서', ok: '확인', tipWho: '처음' },
+           forkDone: '계단은 언제든 다시 누르면 됩니다. 이제 마음껏 캐십시오.', nudge: '거기 말고 빛나는 데를 누르게.', forkNudge: '아직 내려가지 말고 더 파기를 누르게.', who: '곽 씨', note: '곽 씨의 낙서', ok: '확인', close: '닫기', tipWho: '처음' },
   blasterMiss: '지뢰가 아닌 X가 {k}칸 섞여 있었습니다. 촛불 -{n}.',
   fuse: { talk: '옛 연장이 섞였으니 이 둘은 합칠 수 있겠네. 공짜로 해 주지.', hint: '곽 씨: "이건 옛 연장과 만나면 무언가와 합쳐질 것 같네."', boxHint: '곽 씨: "옛 연장이군. 무언가와 합쳐질 것 같네."', recipe: '합치기: {mate} 합치면 {name} · 둘 중 하나는 연장함에서 나온 것', old: '연장함에서 나온 옛 연장', button: '합치기', done: '곽 씨가 {a} {b} 합쳐 {name} 만들었습니다' },
   chunkShownFloor: '큰 덩이 층 · 금빛 테두리가 덩이 자리입니다. 숫자는 덩이를 칸마다 따로 셉니다',
@@ -2197,8 +2197,9 @@ var Core = (function () {
       if (info) f.tutorialK = order[j];
     }
     f.tutorial = true;
-    if (info) placeGraffiti(f, L.text, info.near, info.watch ? { watch: info.watch } : null, info.g);
-    if (!f.graffiti.length) placeGraffiti(f, L.text);
+    var lt = feat('embers') ? L.text : '';   // R150: v2.2에서는 첫 판 뒤쪽 낙서(쓰러짐, 두드려 보기, 큰 덩이 깨어남)를 쓰지 않아요. 튜토리얼과 겹치거나 v2.2에 없는 장치라서
+    if (lt && info) placeGraffiti(f, lt, info.near, info.watch ? { watch: info.watch } : null, info.g);
+    if (lt && !f.graffiti.length) placeGraffiti(f, lt);
     return f;
   }
   function floorFromMap(map, depth, rule, sx, sy, seed) {
@@ -2221,8 +2222,10 @@ var Core = (function () {
     xs.forEach(function (c) { c.givenX = true; });
     if (xs.length && !(run.taught && run.taught.x)) placeGraffiti(f, TUTORIAL.b3Graffiti.x, xs[0], { icon: 'ignite', taught: 'x' });
     if (o && feat('embers') && !(run.taught && run.taught.ember)) placeGraffiti(f, TUTORIAL.b3Graffiti.o, o, { taught: 'ember' });
-    f.stair.blocked = true;   // 01 16.2: Day 1은 지하 3층이 끝. 계단 자리에는 막힌 벽과 낙서 9
-    f.graffiti.push({ x: f.stair.x, y: f.stair.y, w: 1, text: TUTORIAL.b3Graffiti.stair, stairWall: true });
+    if (feat('embers')) {   // 01 16.2: Day 1은 지하 3층이 끝(불씨를 겪게 하려고). 불씨가 없는 v2.2는 막지 않아요(R150)
+      f.stair.blocked = true;
+      f.graffiti.push({ x: f.stair.x, y: f.stair.y, w: 1, text: TUTORIAL.b3Graffiti.stair, stairWall: true });
+    }
   }
   function beginAct(run, x, y) { run.act = { ox: x, oy: y, opened: [], chainCount: 0, gravel: 0, stop: 0, chainEvents: [] }; }
   function openRaw(run, c, ring) {

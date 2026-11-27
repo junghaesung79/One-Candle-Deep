@@ -240,6 +240,8 @@ function drainFx() {
         var maxRing = 0; e.cells.forEach(function (c) { if (c.ring > maxRing) maxRing = c.ring; });
         var gap = maxRing ? Math.max(CONFIG.fx.ringMinMs, Math.min(CONFIG.fx.ringMs, total / maxRing)) : 0;
         e.cells.forEach(function (c) { anim.pend[c.y * BW + c.x] = { t: start + c.ring * gap, was: c.was }; });
+        var fk = run.d.floor.chunk;
+        if (e.floorStart && fk && !fk.done && !tipSeen('chunk')) { markTip('chunk'); (ui.evQ || (ui.evQ = [])).push({ key: 'chunk', text: TEXT.guide.meet.chunk[1], who: TEXT.coach.tipWho, anchor: { cell: { x: fk.x, y: fk.y, w: fk.w, h: fk.h } } }); }   // 큰 덩이를 처음 만난 층(R150)
         if (e.floorStart) { var fc = run.d.floor.cells.filter(function (q) { return q.faded && q.cover !== 'open'; })[0]; if (fc) after(2100, function () { bubble('faded', TEXT.firstRun.fadedBubble, { cell: { x: fc.x, y: fc.y } }); }); }   // 바랜 분필 자국: 처음 본 자리에서 한 번
         break;
       }
@@ -547,8 +549,22 @@ function coachSync() {
     var fr = document.createElement('div'); fr.id = 'coachFrame'; stage.appendChild(fr);
   }
   if (s && s.step === 'event') {   // 처음 만나는 장면(옛 말풍선): 그 요소나 칸만 밝히고 확인을 눌러야 넘어가요
-    var ev = s.ev, eel = ev.anchor && ev.anchor.el ? $(ev.anchor.el) : null;
-    if (!eel && ev.anchor && ev.anchor.cell) { eel = $('coachCellMark'); if (!eel) { eel = document.createElement('div'); eel.id = 'coachCellMark'; eel.style.position = 'absolute'; eel.style.pointerEvents = 'none'; stage.appendChild(eel); } eel.style.left = (BOX + ev.anchor.cell.x * T) + 'px'; eel.style.top = (BOY + ev.anchor.cell.y * T) + 'px'; eel.style.width = T + 'px'; eel.style.height = T + 'px'; }
+    var ev = s.ev;
+    if (ev.paper) {   // 곽 씨의 낙서: 화면 가운데 쪽지, 닫으면 끝
+      if ('ev:' + ev.key !== ui.coachKey) {
+        ui.coachKey = 'ev:' + ev.key;
+        box.innerHTML = '<div class="pnWho">' + esc(ev.who) + '</div><div class="pnText">' + esc(ev.text) + '</div><div class="coachNext"><span></span><button id="coachNextB">' + esc(TEXT.coach.close) + '</button></div>';
+        $('coachNextB').onclick = function () { ui.evCur = null; ui.coachKey = null; };
+      }
+      box.style.display = 'block'; box.classList.remove('done', 'note', 'tour'); box.classList.add('paperNote');
+      ['coachDimR', 'coachDimB', 'coachDimT', 'coachDimL'].forEach(function (id) { var dm = $(id); dm.style.display = 'block'; dm.style.left = '0px'; dm.style.top = '0px'; dm.style.width = '0px'; dm.style.height = '0px'; dm.style.right = 'auto'; dm.style.bottom = 'auto'; });
+      var dT = $('coachDimT'); dT.style.width = '1280px'; dT.style.height = '720px';
+      $('coachFrame').style.display = 'none';
+      ui.coachWas = true; return;
+    }
+    if (box.classList.contains('paperNote')) box.classList.remove('paperNote');
+    var eel = ev.anchor && ev.anchor.el ? $(ev.anchor.el) : null;
+    if (!eel && ev.anchor && ev.anchor.cell) { eel = $('coachCellMark'); if (!eel) { eel = document.createElement('div'); eel.id = 'coachCellMark'; eel.style.position = 'absolute'; eel.style.pointerEvents = 'none'; stage.appendChild(eel); } eel.style.left = (BOX + ev.anchor.cell.x * T) + 'px'; eel.style.top = (BOY + ev.anchor.cell.y * T) + 'px'; eel.style.width = (T * (ev.anchor.cell.w || 1)) + 'px'; eel.style.height = (T * (ev.anchor.cell.h || 1)) + 'px'; }
     if (!eel) eel = $('boardWrap');
     if ('ev:' + ev.key !== ui.coachKey) {
       ui.coachKey = 'ev:' + ev.key;
@@ -572,6 +588,7 @@ function coachSync() {
     if (el) coachTourPlace(box, el);
     ui.coachWas = true; return;
   }
+  if (box.classList.contains('paperNote')) { box.classList.remove('paperNote'); box.classList.add('tour'); }   // 쪽지가 닫히면 자리와 어둠을 되돌려요
   if (box.classList.contains('tour')) {   // 둘러보기가 끝나면 원래 자리로
     box.classList.remove('tour'); box.style.left = ''; box.style.top = ''; box.style.width = ''; $('coachFrame').style.display = 'none';
     ['coachDimR', 'coachDimB', 'coachDimT', 'coachDimL'].forEach(function (id) { var d = $(id); ['left', 'top', 'width', 'height', 'right', 'bottom'].forEach(function (k) { d.style[k] = ''; }); });
@@ -669,8 +686,7 @@ function drawBoard(now) {
     if (gr.logged || !graffitiVisible(f, gr, d, now)) return;
     gr.logged = true;
     if (!gr.text) return;
-    if (run.tutorial) { (ui.evQ || (ui.evQ = [])).push({ key: 'gr:' + gr.x + ',' + gr.y, text: gr.text, who: TEXT.coach.note, anchor: { cell: { x: gr.x, y: gr.y } } }); return; }   // 첫 판: 낙서도 그 자리를 밝히고 확인(R148, R149). 기록 칸에는 일어난 일만
-    run.log.push({ text: gr.text, id: ++run.logSeq, kind: 'note' }); ui.hudDirty = true;
+    (ui.evQ || (ui.evQ = [])).push({ key: 'gr:' + f.depth + ':' + gr.x + ',' + gr.y, text: gr.text, who: TEXT.coach.note, paper: true });   // 낙서는 보면 화면을 채우는 쪽지로, 닫으면 사라져요(R150)
   });
   // 3) 숫자(평소 전체, 좁은 빛 바깥은 흐리게, 불씨는 전부 가림)
   for (y = 0; y < BH; y++) for (x = 0; x < BW; x++) {

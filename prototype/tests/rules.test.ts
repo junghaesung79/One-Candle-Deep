@@ -246,7 +246,7 @@ describe('규칙 단위 검사', () => {
     {
       const rt2 = Core.newRun(env.TUTORIAL.seed, { tutorial: true }); Core.debugSkipDay(rt2); rt2.cash = 1e5; Core.startDay(rt2);
       const f21 = rt2.d.floor;
-      check(f21.rule === 'border' && f21.cluster && f21.cluster.length === 3 && f21.graffiti.length >= 1 && f21.tutorialK != null, 'tutorial day2 B1: border + mine cluster');
+      check(f21.rule === 'border' && f21.cluster && f21.cluster.length === 3 && f21.graffiti.length >= (CONFIG.features.embers ? 1 : 0) && f21.tutorialK != null, 'tutorial day2 B1: border + mine cluster');   // v2.2는 첫 판 뒤쪽 낙서를 쓰지 않아요(R150)
       check(f21.cluster.every(([x, y]) => Core.cellAt(f21, x, y).haz === 'mine' && !Core.isBorder(x, y)), 'cluster cells are inner mines');
       for (const rule of ['pair', 'lonely']) {
         const g = Core.genFloor({ depth: 2, rule, sx: f21.stair.x, sy: f21.stair.y, seed: 1 });   // 생성기 연결 확인용
