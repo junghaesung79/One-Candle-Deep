@@ -240,9 +240,7 @@ function drainFx() {
         var maxRing = 0; e.cells.forEach(function (c) { if (c.ring > maxRing) maxRing = c.ring; });
         var gap = maxRing ? Math.max(CONFIG.fx.ringMinMs, Math.min(CONFIG.fx.ringMs, total / maxRing)) : 0;
         e.cells.forEach(function (c) { anim.pend[c.y * BW + c.x] = { t: start + c.ring * gap, was: c.was }; });
-        if (e.floorStart && run.tutorial && run.day === 1 && run.d.floor.depth === 1) after(1700, function () { bubble('number', TEXT.bubbles.number, { el: 'legend', above: true }); });
         if (e.floorStart) { var fc = run.d.floor.cells.filter(function (q) { return q.faded && q.cover !== 'open'; })[0]; if (fc) after(2100, function () { bubble('faded', TEXT.firstRun.fadedBubble, { cell: { x: fc.x, y: fc.y } }); }); }   // 바랜 분필 자국: 처음 본 자리에서 한 번
-        if (e.floorStart && run.d.floor.rule !== 'plain' && run.tutorial) after(1700, function () { bubble('sign', TEXT.bubbles.sign, { el: 'sign', below: true }); });
         break;
       }
       case 'gravel': {
@@ -285,7 +283,6 @@ function drainFx() {
       }
       case 'streak':
         ui.streakFx = { t0: now + 1250, kind: 'up' };   // 보물 팝업이 주머니에 닿는 때(900 + 350)
-        if (e.to >= 1 && run.tutorial) after(1100, function () { bubble('streak', TEXT.bubbles.streak, { el: 'streakBox', below: true }); });
         break;
       case 'streakBreak':
         ui.streakFx = { t0: now + 350, kind: 'break', from: e.from, to: e.to };
@@ -297,7 +294,6 @@ function drainFx() {
         anim.pops.push({ x: e.x, y: e.y, t0: now + 150, kind: 'boom' });
         anim.hurtT = now + 150;
         ui.seenMine = true;
-        if (run.tutorial) after(600, function () { bubble('mine', TEXT.bubbles.mine, { cell: { x: e.x, y: e.y } }); });
         break;
       case 'hurt':   // 화약 장수가 틀린 X에서 다침(터지지 않아요)
         addShake(4, 220, true); anim.hurtT = now + 60;
@@ -2148,9 +2144,8 @@ function afterAction() {
   }
   if (ph !== afterAction.lastPhase || ph !== 'mine' || ui.sub) { if (ph === 'settle' || ph === 'room') ui.shownAt = performance.now(); renderOverlay(); }
   afterAction.lastPhase = ph;
-  if (ph === 'mine' && run.tutorial) {   // 말풍선 6: X 칸이 처음 주변 8칸에 들어온 순간(첫 판 끝까지 유효). 낙서 7은 Day 1~3
-    var d = run.d, nx = Core.neighbors(d.floor, d.px, d.py).filter(function (c) { return c.cover !== 'open' && c.mark === 1; });
-    if (nx.length) { bubble('xmark', TEXT.bubbles.xmark, { cell: { x: nx[0].x, y: nx[0].y } }); if (run.day <= 3) teachHere('x', TUTORIAL.b3Graffiti.x, { x: nx[0].x, y: nx[0].y }); }
+  if (ph === 'mine' && run.tutorial) {   // 숫자·지뢰·콤보·표지판·X 칸 말풍선은 강제 튜토리얼이 대신해서 뺐어요(R147)
+    var d = run.d;
     if (run.day <= 3 && d.candle <= 20 && d.candle > 0 && CONFIG.features.embers) teachHere('ember', TUTORIAL.b3Graffiti.o, { x: d.px, y: d.py });   // 낙서 8: 촛불이 처음 20 이하가 된 자리
   }
   if (ui.aim && run.d && Core.cellAt(run.d.floor, ui.aim.x, ui.aim.y).cover === 'open') ui.aim = null;
