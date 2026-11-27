@@ -460,12 +460,61 @@ function coachState() {
   if (st === 'blast') { var bl = coachCellAt(f, f.coach.blast); if (!bl || bl.cover === 'open') { coachAdvance('stair', TEXT.coach.blastDone); st = 'stair'; } }
   if (st === 'stair' && ui.sub === 'fork') { coachAdvance('fork', null); st = 'fork'; }
   if (st === 'fork' && ui.sub !== 'fork') { coachAdvance('done', TEXT.coach.forkDone); ui.coachDoneAt = performance.now(); st = 'done'; }
-  if (st === 'done') return null;
+  if (st === 'done') return coachChord();
   if (st === 'fork') return { step: 'fork' };
   var q = st === 'treasure' ? f.coach.treasure : st === 'mine' ? f.coach.mine : st === 'mark' || st === 'blast' ? f.coach.blast : f.stair ? [f.stair.x, f.stair.y] : null;
   return q ? { step: st, cell: Core.cellAt(f, q[0], q[1]) } : null;
 }
 function coachCell() { var s = coachState(); return s && s.cell ? s.cell : null; }
+// 주변 한꺼번에 열기(R146): 첫 판에서 처음 그럴 수 있는 숫자 위에 섰을 때 한 번
+function coachChord() {
+  if (!run.tutorial || (run.taught && run.taught.chord) || !run.d) return null;
+  var d = run.d, ci = Core.chordInfo(run, d.px, d.py);
+  if (!ci || !ci.ready) return null;
+  return { step: 'chord', cell: Core.cellAt(d.floor, d.px, d.py) };
+}
+// 밤 화면 강제 튜토리얼(R146): 첫 판에서 처음 여는 상점·도장 날·도장 선물. 곽 씨 안내를 붙이고 누를 단추만 남겨요
+function screenCoach() {
+  if (!run || !run.tutorial || ui.title || ui.sub) return null;
+  var T = run.taught || (run.taught = {}), p = run.phase;
+  if (p === 'shop' && !(run.deedLater && !run.deedHanded)) {
+    var canBuy = (run.shop.stock || []).some(function (id, i) { return id && !run.shop.sold[i] && run.cash >= Core.priceOf(run, id, false); });
+    if (!T.shop) {   // 첫 상점: 상점 보기 → 다른 물건 → 다음 날
+      var st = run.coachShop;
+      if (!st) { st = run.coachShop = canBuy ? 'buy' : 'look'; run.coachShopBase = run.owned.length + Core.consumableTotal(run); }
+      if (st === 'buy' && run.owned.length + Core.consumableTotal(run) > run.coachShopBase) { st = run.coachShop = 'reroll'; T.shopBuy = true; }
+      if (st === 'buy') return { key: 'shopBuy', allow: '[data-buyb],[data-buy]', mark: '[data-buyb]:not([disabled])' };
+      if (st === 'look') return { key: 'shopLook', allow: '#coachNextS', mark: '', next: 'reroll' };
+      if (st === 'reroll') return { key: 'shopReroll', allow: '#coachNextS', mark: '#oReroll', next: 'day' };
+      return { key: 'shopDay', allow: '#oDay', mark: '#oDay', done: 'shop' };
+    }
+    if (!T.shopBuy && canBuy) {   // 첫 상점에서 못 샀으면, 처음 살 수 있는 밤에 한 번 사 보게
+      if (run.coachShopBase == null || run.coachShopDay !== run.day) { run.coachShopDay = run.day; run.coachShopBase = run.owned.length + Core.consumableTotal(run); }
+      if (run.owned.length + Core.consumableTotal(run) > run.coachShopBase) { T.shopBuy = true; return null; }
+      return { key: 'shopBuy', allow: '[data-buyb],[data-buy]', mark: '[data-buyb]:not([disabled])' };
+    }
+  }
+  if (p === 'payment' && !T.pay) return { key: 'pay', allow: '#oPay,#oPayNow,[data-psell],#oLoan', mark: '#oPay,#oPayNow', done: 'pay' };
+  if (p === 'gift' && !T.gift) return { key: 'gift', allow: '[data-gift],#oGift,#oGiftCash', mark: '', done: 'gift' };
+  return null;
+}
+function screenCoachDecorate() {
+  var sc = screenCoach(); if (!sc) return;
+  var dlg = OV.querySelectorAll('.dlg'); dlg = dlg[dlg.length - 1]; if (!dlg) return;
+  var box = document.createElement('div'); box.id = 'screenCoach'; box.className = 'forkCoach';
+  box.innerHTML = '<b>' + esc(TEXT.coach.who) + '</b><span class="ct">' + esc(TEXT.coach[sc.key]) + '</span>' + (sc.next ? '<div class="coachNext"><span></span><button id="coachNextS" class="primary">' + esc(TEXT.coach.next) + '</button></div>' : '');
+  var h2 = dlg.querySelector('h2'), row = h2; while (row && row.parentNode !== dlg) row = row.parentNode;   // 제목 줄(제목을 품은 dlg 바로 아래 칸) 다음에
+  if (row) dlg.insertBefore(box, row.nextSibling); else dlg.insertBefore(box, dlg.firstChild);
+  dlg.querySelectorAll('.tipNote').forEach(function (n) { n.style.display = 'none'; });   // '처음' 한 줄과 같은 말을 두 번 하지 않게
+  if (sc.mark) OV.querySelectorAll(sc.mark).forEach(function (el) { el.classList.add('coachOn'); });
+}
+function screenCoachClick(e) {   // 밤 화면 강제 튜토리얼: 허락한 것만 눌러져요
+  var sc = screenCoach(); if (!sc) return;
+  var t = e.target.closest('button,[data-buy],[data-gift],[data-tool],[data-fork]'); if (!t) return;
+  if (t.id === 'coachNextS') { e.stopPropagation(); run.coachShop = sc.next; renderOverlay(); return; }
+  if (!t.matches(sc.allow)) { e.stopPropagation(); e.preventDefault(); var b = $('screenCoach'); if (b) { b.querySelector('.ct').textContent = TEXT.coach.screenNudge; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); } return; }
+  if (sc.done && !t.matches('[data-psell],[data-buy],[data-gift],[data-buyb]')) run.taught[sc.done] = true;   // 넘어가는 단추를 누르면 끝
+}
 function coachTourPlace(box, el) {   // 화면 요소 둘러보기: 그 요소만 밝게 남기고 주변 넷을 어둡게, 안내 상자는 옆에
   var sr = stage.getBoundingClientRect(), k = sr.width / 1280, r = el.getBoundingClientRect();
   var L = (r.left - sr.left) / k - 4, Tp = (r.top - sr.top) / k - 4, R = (r.right - sr.left) / k + 4, B = (r.bottom - sr.top) / k + 4;
@@ -508,7 +557,7 @@ function coachSync() {
     ui.coachKey = key;
     if (key === 'done') box.innerHTML = esc(TEXT.coach.forkDone);
     else if (noteOn && key) box.innerHTML = '<b>' + esc(TEXT.coach.note) + '</b>' + esc(ui.note.text);
-    else if (on) box.innerHTML = (ui.coachPrev ? '<div class="prev">' + esc(ui.coachPrev) + '</div>' : '') + '<b>' + esc(TEXT.coach.who) + '</b>' + esc(TEXT.coach[s.step]);
+    else if (on) box.innerHTML = (ui.coachPrev && s.step !== 'chord' ? '<div class="prev">' + esc(ui.coachPrev) + '</div>' : '') + '<b>' + esc(TEXT.coach.who) + '</b>' + esc(TEXT.coach[s.step]);
   }
   box.style.display = key ? 'block' : 'none'; box.classList.toggle('done', key === 'done'); box.classList.toggle('note', !!noteOn);
   ['coachDimR', 'coachDimB', 'coachDimT', 'coachDimL'].forEach(function (id) { $(id).style.display = on ? 'block' : 'none'; });
@@ -517,7 +566,7 @@ function coachSync() {
 }
 function coachNudge(step) {
   var fork = step === true, box = fork ? $('forkCoach') : $('coachBox'); if (!box) return;
-  var t = fork ? TEXT.coach.forkNudge : step === 'mark' ? TEXT.coach.markNudge : step === 'blast' ? TEXT.coach.blastNudge : TEXT.coach.nudge;
+  var t = fork ? TEXT.coach.forkNudge : step === 'chord' ? TEXT.coach.chordNudge : step === 'mark' ? TEXT.coach.markNudge : step === 'blast' ? TEXT.coach.blastNudge : TEXT.coach.nudge;
   box.innerHTML = '<b>' + esc(TEXT.coach.who) + '</b>' + esc(t);
   box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
 }
@@ -1825,6 +1874,8 @@ function bagHtml() {
 }
 function ovAll(sel) { return document.querySelectorAll('#ov ' + sel + ', #look ' + sel); }   // 장면 층과 보기 창 층을 함께
 function bindOverlay() {
+  if (!OV._coachBound) { OV._coachBound = true; OV.addEventListener('click', screenCoachClick, true); }
+  try { screenCoachDecorate(); } catch (err) { console.error(err); }   // 안내가 잘못돼도 단추는 묶여야 해요
   function on(id, fn) { var e = document.getElementById(id); if (e) e.onclick = function (ev) { ev.stopPropagation(); fn(); }; }
   on('oGoDeed', function () { if (setupCan()) deedGo(); }); on('oSkipTut', function () { settings.tutorialDone = true; saveSettings(); startNewRun(false); });
   on('oGoBoard', boardGo);
@@ -2284,6 +2335,7 @@ document.addEventListener('keydown', function (e) {
     if (code === 'Enter' || code === 'Space') boardGo();
     return;
   }
+  if (screenCoach() && (code === 'Enter' || code === 'Space' || /^Digit/.test(code))) return;   // 밤 화면 강제 튜토리얼 동안은 단추로만
   if (p === 'settle') { if (!e.repeat && (code === 'Enter' || code === 'Space')) settleNext(); return; }
   if (p === 'payment') { if (!e.repeat && (code === 'Enter' || code === 'Space')) payNext(); return; }
   if (p === 'final') { if ((code === 'Enter') && performance.now() - ui.finalAt > 600) startNewRun(false); return; }
@@ -2333,8 +2385,9 @@ board.addEventListener('mousedown', function (e) {
   var cc = cs && cs.cell;
   if (cc) {   // 강제 튜토리얼: 할 칸에 할 일(캐기·X 긋기·발파)과 걸어가는 것만 돼요
     var tc = Core.cellAt(run.d.floor, p.x, p.y), onT = p.x === cc.x && p.y === cc.y;
-    var okClick = cs.step === 'mark' ? (e.button === 2 ? onT : tc.cover === 'open') : (e.button === 0 && (tc.cover === 'open' || onT));
+    var okClick = cs.step === 'mark' ? (e.button === 2 ? onT : tc.cover === 'open') : cs.step === 'chord' ? (e.button === 0 && onT) : (e.button === 0 && (tc.cover === 'open' || onT));
     if (!okClick) { coachNudge(cs.step); return; }
+    if (cs.step === 'chord') { if (!run.taught) run.taught = {}; run.taught.chord = true; }
   }
   if (e.button === 2) {   // 오른쪽 클릭: 고르기 상태면 취소, 아니면 분필 순환(거리 제한 없음)
     if (ui.mode) { ui.mode = null; ui.hudDirty = true; return; }
