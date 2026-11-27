@@ -129,7 +129,7 @@ function startNewRun(tutorial, o) {
 function ruleSeen(r) { ui.rulesSeen[r] = true; if (!settings.rulesSeen) settings.rulesSeen = {}; if (!settings.rulesSeen[r]) { settings.rulesSeen[r] = 1; saveSettings(); } }
 function resetView() {
   sched = []; ui.flys.forEach(function (f) { if (f.el.parentNode) f.el.remove(); }); ui.flys = []; ui.pocketPending = 0;
-  ui.sub = null; ui.sel = 0; ui.bubblesSeen = {}; ui.pairHints = 0; ui.seenMine = false; ui.firstBreakDone = false; ui.rulesSeen = {}; ui.bubbleQ = []; hideBubble();
+  ui.sub = null; ui.sel = 0; ui.bubblesSeen = {}; ui.pairHints = 0; ui.seenMine = false; ui.firstBreakDone = false; ui.rulesSeen = {}; ui.bubbleQ = []; hideBubble(); ui.noteQ = []; ui.note = null; ui.coachPrev = null; ui.coachDoneAt = 0; ui.coachKey = null;
   ui.shownAt = performance.now(); ui.mode = null; ui.aim = null; ui.judge = null;
   anim.pend = {}; anim.pops = [];
 }
@@ -469,13 +469,17 @@ function coachSync() {
     box = document.createElement('div'); box.id = 'coachBox'; stage.appendChild(box);
     ['coachDimR', 'coachDimB', 'coachDimT', 'coachDimL'].forEach(function (id) { var d = document.createElement('div'); d.id = id; d.className = 'coachDim'; stage.appendChild(d); });
   }
-  var key = on ? s.step : (ui.coachDoneAt && performance.now() - ui.coachDoneAt < 3200 ? 'done' : '');
+  var now = performance.now();
+  if (!on && !(ui.coachDoneAt && now - ui.coachDoneAt < 3200) && !(ui.note && now - ui.note.t0 < 6000) && ui.noteQ && ui.noteQ.length) ui.note = { text: ui.noteQ.shift(), t0: now };   // 첫 판 낙서: 강제 안내가 없을 때 하나씩 6초
+  var noteOn = !on && ui.note && now - ui.note.t0 < 6000;
+  var key = on ? s.step : (ui.coachDoneAt && now - ui.coachDoneAt < 3200 ? 'done' : noteOn ? 'note:' + ui.note.t0 : '');
   if (key !== ui.coachKey) {
     ui.coachKey = key;
     if (key === 'done') box.innerHTML = esc(TEXT.coach.forkDone);
+    else if (noteOn && key) box.innerHTML = '<b>' + esc(TEXT.coach.note) + '</b>' + esc(ui.note.text);
     else if (on) box.innerHTML = (ui.coachPrev ? '<div class="prev">' + esc(ui.coachPrev) + '</div>' : '') + '<b>' + esc(TEXT.coach.who) + '</b>' + esc(TEXT.coach[s.step]);
   }
-  box.style.display = key ? 'block' : 'none'; box.classList.toggle('done', key === 'done');
+  box.style.display = key ? 'block' : 'none'; box.classList.toggle('done', key === 'done'); box.classList.toggle('note', !!noteOn);
   ['coachDimR', 'coachDimB', 'coachDimT', 'coachDimL'].forEach(function (id) { $(id).style.display = on ? 'block' : 'none'; });
   if (ui.coachWas && !on && !ui.bubble) nextBubble();
   ui.coachWas = on;
@@ -555,7 +559,10 @@ function drawBoard(now) {
   // 2) 벽 낙서
   f.graffiti.forEach(function (gr) {   // 낙서는 바닥에 쓰지 않고, 보일 때가 되면 기록 줄에 한 번 남겨요
     if (gr.logged || !graffitiVisible(f, gr, d, now)) return;
-    gr.logged = true; run.log.push({ text: gr.text, id: ++run.logSeq, kind: 'note' }); ui.hudDirty = true;
+    gr.logged = true;
+    if (!gr.text) return;
+    if (run.tutorial) { (ui.noteQ || (ui.noteQ = [])).push(gr.text); return; }   // 첫 판: 가르치는 말은 곽 씨 안내 상자로(R144). 기록 칸에는 일어난 일만
+    run.log.push({ text: gr.text, id: ++run.logSeq, kind: 'note' }); ui.hudDirty = true;
   });
   // 3) 숫자(평소 전체, 좁은 빛 바깥은 흐리게, 불씨는 전부 가림)
   for (y = 0; y < BH; y++) for (x = 0; x < BW; x++) {
