@@ -441,6 +441,11 @@ describe('규칙 단위 검사', () => {
       const r1 = Core.newRun(6111); check(Core.poolList(r1).includes('tally') && Core.poolList(r1).includes('minepair') && Core.poolList(r3).length === Core.poolList(r1).length, 'every grade has every vein');
       Core.startDay(r1); Core.startDay(r2); Core.startDay(r3);
       check(r2.d.candleMax === r1.d.candleMax - 10 && Core.streakCapIdx(r3) === Core.streakCapIdx(r1) - 4, 'grade penalties');
+      // R151: 아홉 등급, 등급마다 불리함이 하나씩 쌓여요
+      check(CONFIG.gradeNames.length === 9 && CONFIG.gradeNames[1] === '달못 2호 갱', 'nine grades named 1..9');
+      const r9 = Core.newRun(6111, { grade: 9 }); Core.startDay(r9);
+      check(r9.d.hpMax === r1.d.hpMax - 1 && Core.travelCost(r9, 2) === Core.travelCost(r1, 2) + 2 && Core.shopToolCount(r9) === Core.shopToolCount(r1) - 1, 'grade 9: hp -1, stair +2, shop -1');
+      check(CONFIG.gradePenOrder.every((k: string, i: number) => !!CONFIG.gradePenalty[i + 2][k] && (i === 0 || !CONFIG.gradePenalty[i + 1][k])), 'each grade adds exactly one penalty');
       check(Core.dailySeed('2026-11-23') === Core.dailySeed('2026-11-23') && Core.dailySeed('2026-11-23') !== Core.dailySeed('2026-11-24'), 'daily seed'); }
     // 프리셋: v21로 돌아가면 v2.1 값
     { Core.applyPreset('v21'); check(CONFIG.payments.length === 3 && CONFIG.features.embers && !CONFIG.features.chord && CONFIG.stairShown === false, 'v21 preset restores'); Core.applyPreset('v22'); }

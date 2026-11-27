@@ -1287,6 +1287,15 @@ function gradeRulesLine(g) {
   var base = (CONFIG.rulePool || []).filter(function (r) { return r !== 'plain'; }), extra = (CONFIG.preset === 'v22' && CONFIG.gradeRules[g]) || [];
   return base.concat(extra).map(function (r) { return RULES[r].name.replace(' 광맥', ''); }).join(' · ');
 }
+function gradePenList(g) {   // 권리증의 불리한 조건 목록(R151): 등급마다 하나씩 쌓이고, 이 등급에서 새로 붙은 것을 표시해요
+  var P = CONFIG.gradePenalty[g] || {}, prev = CONFIG.gradePenalty[g - 1] || {}, T = TEXT.gradePenText;
+  var num = { candle: CONFIG.candleMax + (P.candle || 0), capMinus: P.capMinus, mines: P.mines, stair: P.stair, shopMinus: P.shopMinus, hp: -(P.hp || 0) };
+  var items = CONFIG.gradePenOrder.filter(function (k) { return P[k]; }).map(function (k) {
+    var nw = !prev[k];
+    return '<div class="suPenI' + (nw ? ' nw' : '') + '">' + esc(T[k].replace('{n}', num[k])) + (nw ? ' <span class="nwTag">' + esc(T.added) + '</span>' : '') + '</div>';
+  });
+  return '<div class="suPen">' + (items.length ? items.join('') : '<div class="suPenI none">' + esc(T.none) + '</div>') + '</div>';
+}
 function gradePenLine(g) {   // 등급이 오를수록 붙는 불리함(R132)
   var P = (CONFIG.preset === 'v22' && CONFIG.gradePenalty && CONFIG.gradePenalty[g]) || {}, out = [];
   if (P.candle) out.push('하루 촛불 ' + (CONFIG.candleMax + P.candle));
@@ -1318,7 +1327,7 @@ function setupHtml() {
   h += '<div class="suRight"><div class="suH">어느 광산을 살까요?</div><div class="deedCard suDeed' + (gLock ? ' locked' : '') + '"><div class="suGrade">' +
     (daily ? '' : '<button class="suArrow" id="suPrev"' + (g <= 1 ? ' disabled' : '') + '>◀</button>') + '<div class="ttl">' + (daily ? esc(TEXT.daily) + ' · ' + run.daily : gradeName(g) + ' 권리증') + '</div>' +
     (daily ? '' : '<button class="suArrow" id="suNext"' + (g >= CONFIG.gradeNames.length ? ' disabled' : '') + '>▶</button>') + '</div>';
-  h += gLock ? '<div class="suLock">' + gradeName(g - 1) + '을 완납하면 열립니다</div>' : '<div class="suMeta">광맥 ' + esc(gradeRulesLine(g)) + (gradePenLine(g) ? ' · ' + esc(gradePenLine(g)) : '') + (gradeMulOf(g) !== 1 ? ' · 도장 값 ×' + gradeMulOf(g) : '') + '</div>';
+  h += (gLock ? '<div class="suLock">' + gradeName(g - 1) + '을 완납하면 열립니다</div>' : '') + (CONFIG.preset === 'v22' ? gradePenList(g) : gLock ? '' : '<div class="suMeta">광맥 ' + esc(gradeRulesLine(g)) + (gradeMulOf(g) !== 1 ? ' · 도장 값 ×' + gradeMulOf(g) : '') + '</div>');   // v2.2는 광맥이 등급과 상관없이 모두라 불리한 조건만 보여요(R151)
   gradePays(g).forEach(function (p, i) { h += '<div class="suPay"><span>' + names[i] + '</span><span class="px">' + fmt(p.amount) + '</span><span class="d">' + p.day + '일째</span></div>'; });
   h += '</div>';
   if (daily) h += '<div class="note" style="margin-top:10px">모두 같은 판을 받습니다 · 이 브라우저 최고 점수 ' + fmt(best) + '</div>';
@@ -1614,7 +1623,7 @@ function finalHtml() {
     var best = settings.bestBy[bk] || (bk === 'grade:1' ? settings.best || 0 : 0), isNew = fv > best;
     if (isNew) { settings.bestBy[bk] = fv; if (bk === 'grade:1') settings.best = fv; }
     var unlocked = !run.daily && !run.tutorial && (run.grade || 1) < 3 && (settings.gradeOpen || 1) <= (run.grade || 1) && !ui.unlockShown;
-    if (!run.daily && (run.grade || 1) >= (settings.gradeOpen || 1) && (run.grade || 1) < 3) { settings.gradeOpen = (run.grade || 1) + 1; }
+    if (!run.daily && (run.grade || 1) >= (settings.gradeOpen || 1) && (run.grade || 1) < CONFIG.gradeNames.length) { settings.gradeOpen = (run.grade || 1) + 1; }
     if (unlocked) ui.unlockShown = true;
     saveSettings();
     var EN = F.endless;

@@ -82,7 +82,16 @@ var CONFIG = {
   stampReward: { n: 3, cash: [60, 150, 300, 500], rarity: [[60, 35, 5], [45, 40, 15], [30, 45, 25], [20, 45, 35]] },   // 도장 선물: 도장 k개째 [일반, 고급, 희귀] 가중치, 대신 받는 금고 돈
   toolSet: '21',                             // 상점·선물에 나오는 도구 묶음('21' 12종 / '22' 12종)
   gradeRules: {},   // 등급별로 더 나오는 광맥. R132부터 광맥은 등급과 상관없이 모두 나와 비워 둠
-  gradePenalty: { 2: { candle: -10 }, 3: { candle: -10, capMinus: 4 } },   // 등급이 오를수록 붙는 불리함(R132, 쌓임). v22만. 등급 3은 콤보 상한 ×2
+  gradePenalty: {   // 등급이 오를수록 하나씩 붙는 불리함(R132, R151, 쌓임). v22만
+    2: { candle: -10 },
+    3: { candle: -10, capMinus: 4 },
+    4: { candle: -10, capMinus: 4, mines: 2 },
+    5: { candle: -10, capMinus: 4, mines: 2, stair: 2 },
+    6: { candle: -10, capMinus: 4, mines: 2, stair: 2, shopMinus: 1 },
+    7: { candle: -10, capMinus: 4, mines: 2, stair: 2, shopMinus: 1, collapseAll: 1 },
+    8: { candle: -10, capMinus: 4, mines: 2, stair: 2, shopMinus: 1, collapseAll: 1, noGift: 1 },
+    9: { candle: -10, capMinus: 4, mines: 2, stair: 2, shopMinus: 1, collapseAll: 1, noGift: 1, hp: -1 } },
+  gradePenOrder: ['candle', 'capMinus', 'mines', 'stair', 'shopMinus', 'collapseAll', 'noGift', 'hp'],
   gradeNames: ['달못 1호 갱', '달못 4호 갱', '달못 9호 갱'],
   nuggetBag: 3, dripPer: 4, dripMax: 120,     // 금 알갱이 주머니, 촛농 받이(reviews/23)
   // 깊이·하루·금고·칸 도구(reviews/23 3.7~3.8): 깊은 주머니, 광차, 곽 씨 표식, 금 이빨, 이자 장부, 저금 단지, 흥정 수첩, 진열대, 선물 보자기, 빈 칸 부적, 한 벌 연장
@@ -762,7 +771,7 @@ var TEXT = {   // 화면 문구: 02 최신본(R55 해요체, R51 '도장' 표기
               unlocked: '이번 판에 열린 것', none: '이번 판에 새로 열린 건 없습니다', nextUnlock: '다음에 열릴 사람: {name} · {cond}', newChar: '새 사람',
               fadedBubble: '곽 씨: "바랜 분필 자국이네. 앞서 다녀간 이가 그은 거라 늘 맞네."', boxBubble: '곽 씨: "촛불이 흔들리는군. 이 층 어딘가에 옛 연장함이 묻혀 있네."',
               progress: '{name}까지 {amt} 중 {have}' },
-  charLock: { surveyor: '첫 판 안내를 마치면 열립니다', defuser: '처음 완납하면 열립니다', gambler: '한 판에 도장 셋을 찍으면 열립니다', blaster: '달못 4호 갱을 완납하면 열립니다',
+  charLock: { surveyor: '첫 판 안내를 마치면 열립니다', defuser: '처음 완납하면 열립니다', gambler: '한 판에 도장 셋을 찍으면 열립니다', blaster: '달못 2호 갱을 완납하면 열립니다',
               jeweler: '금잔을 처음 캐면 열립니다', veiner: '한 층에서 O를 다섯 번 맞히면 열립니다', foreman: '처음 쓰러지면 열립니다',
               carpenter: '발파로 지뢰를 모두 합쳐 100개 터뜨리면 열립니다', powderman: '한 층에서 X를 열 번 그어 모두 맞히면 열립니다' },
   // 새 캐릭터 다섯의 스킬 한 줄(판 위 기록)
@@ -880,6 +889,7 @@ var TEXT = {   // 화면 문구: 02 최신본(R55 해요체, R51 '도장' 표기
            screenNudge: '빛나는 단추를 누르게.',
            stair: '저기 계단이 보이지? 바위를 다 깰 필요는 없네. 촛불은 보물과 계단 가는 길에 쓰게. 계단 바위를 캐고, 올라서서 한 번 더 누르게.', fork: '여기서 다음 층을 고르네. 내려가면 촛불이 들고 이 층으로는 돌아올 수 없네. 아직 캘 게 남아 보이니 오늘은 더 파기를 누르게.',
            forkDone: '계단은 언제든 다시 누르면 됩니다. 이제 마음껏 캐십시오.', nudge: '거기 말고 빛나는 데를 누르게.', forkNudge: '아직 내려가지 말고 더 파기를 누르게.', who: '곽 씨', note: '곽 씨의 낙서', ok: '확인', close: '닫기', tipWho: '처음' },
+  gradePenText: { candle: '하루 촛불이 {n}입니다', capMinus: '콤보가 {n}개 단계 덜 오릅니다', mines: '층마다 지뢰가 {n}개 더 묻힙니다', stair: '계단을 내려갈 때 촛불이 {n} 더 듭니다', shopMinus: '상점 진열이 {n}개 줄어듭니다', collapseAll: '쓰러지면 오늘 주머니를 모두 잃습니다', noGift: '도장 선물이 없습니다', hp: '체력이 {n} 줄어듭니다', none: '불리한 조건이 없습니다', added: '새로' },
   blasterMiss: '지뢰가 아닌 X가 {k}칸 섞여 있었습니다. 촛불 -{n}.',
   fuse: { talk: '옛 연장이 섞였으니 이 둘은 합칠 수 있겠네. 공짜로 해 주지.', hint: '곽 씨: "이건 옛 연장과 만나면 무언가와 합쳐질 것 같네."', boxHint: '곽 씨: "옛 연장이군. 무언가와 합쳐질 것 같네."', recipe: '합치기: {mate} 합치면 {name} · 둘 중 하나는 연장함에서 나온 것', old: '연장함에서 나온 옛 연장', button: '합치기', done: '곽 씨가 {a} {b} 합쳐 {name} 만들었습니다' },
   chunkShownFloor: '큰 덩이 층 · 금빛 테두리가 덩이 자리입니다. 숫자는 덩이를 칸마다 따로 셉니다',
@@ -1021,7 +1031,7 @@ var TREASURE_NAMES = { 1: '금 알갱이', 2: '청록 보석', 3: '금잔' };
 
 // ---------- 프리셋: v21(2차 기획 v2.1 그대로) / v22(재미 보고서 2~4주차, 기본) ----------
 // 봇이 두 방식을 같은 씨앗으로 비교할 수 있게 v2.1 값을 그대로 남겨 둬요. applyPreset('v21')이면 v2.1과 같은 판이 나와요
-var PRESET_KEYS = ['streakLadder', 'streakCapIdx', 'streakCapPlusHat', 'streakCapPlusLastCard', 'ruleTune', 'payments', 'stages', 'chunks', 'rulePool', 'stairShown', 'countsShown', 'features', 'toolSet', 'voidCompare', 'gift', 'tutorialShopDay1', 'gradeMul', 'shop'];
+var PRESET_KEYS = ['gradeNames', 'streakLadder', 'streakCapIdx', 'streakCapPlusHat', 'streakCapPlusLastCard', 'ruleTune', 'payments', 'stages', 'chunks', 'rulePool', 'stairShown', 'countsShown', 'features', 'toolSet', 'voidCompare', 'gift', 'tutorialShopDay1', 'gradeMul', 'shop'];
 function cloneJ(o) { return JSON.parse(JSON.stringify(o)); }
 var PRESETS = { v21: { config: {}, text: { opening1: TEXT.opening[1].cap, later22: TUTORIAL.later['2-2'].text, later33: TUTORIAL.later['3-3'].text, gravel: TEXT.bubbles.gravel } } };
 PRESET_KEYS.forEach(function (k) { PRESETS.v21.config[k] = cloneJ(CONFIG[k]); });
@@ -1054,7 +1064,8 @@ PRESETS.v22 = {
     voidCompare: { 1: 1110, 2: 2420, 3: 3130, 4: 4350, 5: 5250 },   // 그 도장을 찍은 판의 그 구간 수입 평균(세 정책 400판, 05 8.12)
     gift: { n: 3, rarity: '일반', tutorial: ['gloves', 'lonelamp', 'dripdish'] },   // R135: 내기 분필·긴 도화선은 캐릭터만
     tutorialShopDay1: ['firstdig', 'amulet', 'nuggetbag'],   // 청진 망치·감정 렌즈를 뺀 뒤(R129)
-    gradeMul: [1, 1, 1, 1, 1, 1, 1]   // R132: 등급 차이는 불리함(gradePenalty)만. 도장 값은 등급과 상관없이 같음(05 8.18)
+    gradeNames: ['달못 1호 갱', '달못 2호 갱', '달못 3호 갱', '달못 4호 갱', '달못 5호 갱', '달못 6호 갱', '달못 7호 갱', '달못 8호 갱', '달못 9호 갱'],   // R151: 아홉 등급, 번호 = 등급
+    gradeMul: [1, 1, 1, 1, 1, 1, 1, 1, 1]   // R132: 등급 차이는 불리함(gradePenalty)만. 도장 값은 등급과 상관없이 같음(05 8.18)
   },
   text: { opening1: '15일 안에 다섯 번 나눠 내십시오. 사흘마다 도장을 찍어 드립니다. 도장 다섯 개면 광산은 손님 것입니다.',
           later22: '숫자로 못 가르는 두 칸입니다. 걸어 보든지, 다른 쪽부터 풀든지 고르십시오.',
@@ -1820,7 +1831,7 @@ var Core = (function () {
     seed = (seed == null ? (Date.now() & 0x7fffffff) : seed) >>> 0;
     var run = {
       seed: seed, day: 1, cash: 0, paid: 0, stamps: 0, tutorial: !!opts.tutorial, record: !!opts.record, char: opts.tutorial ? 'miner' : (CHAR_IDS_OK(opts.char) || 'miner'),
-      grade: Math.max(1, Math.min(3, opts.grade || 1)), daily: opts.daily || null, preset: CONFIG.preset,
+      grade: Math.max(1, Math.min(CONFIG.gradeNames.length, opts.grade || 1)), daily: opts.daily || null, preset: CONFIG.preset,
       owned: [], paidFor: {}, cons: [], consumables: [], toolState: {}, toolRun: {}, phase: opts.tutorial ? 'deed' : 'deed', d: null, room: null,
       shop: null, settle: null, payment: null, final: null, gang: null, orders: [], order: null,
       log: [], logSeq: 0, fx: [], history: [], eventCounts: {},
@@ -1965,7 +1976,7 @@ var Core = (function () {
     if (run.phase !== 'board' && run.phase !== 'deed' && run.phase !== 'ready' && run.phase !== 'gift') return { ok: false };
     if (run.orders.length && !run.order) chooseOrder(run, 0);
     var cm = CONFIG.candleMax + (gradePen(run).candle || 0) + (gang(run, 'shallow') ? 10 : 0) - (gang(run, 'rough') ? 10 : 0) + (charOf(run).candleDelta || 0) + keepSum(run, 'candle');
-    var hm = Math.max(1, CONFIG.hpMax + keepSum(run, 'hp'));
+    var hm = Math.max(1, CONFIG.hpMax + keepSum(run, 'hp') + (gradePen(run).hp || 0));
     var pay = paymentFor(run.day, run);
     var chunkSrc = pay && (CONFIG.chunks[run.day] || (run.endless ? CONFIG.chunks[CONFIG.days] : null)), chunkSpec = chunkSrc ? Object.assign({}, chunkSrc) : null;   // 끝없는 도장 날은 마지막 도장 날 덩이
     if (chunkSpec) chunkSpec.value = Math.round(chunkSpec.value * gradeMulOf(run));   // 등급 배수는 큰 덩이 값에도(01 14.2)
@@ -2010,7 +2021,7 @@ var Core = (function () {
     var chunk = (d.chunkSpec && d.chunkSpec.depth === depth && !d.chunkDone) ? d.chunkSpec : null;
     return { depth: depth, rule: rule, sx: sx, sy: sy, seed: hashSeed(run.seed, run.day, depth, RULE_IDS.indexOf(rule) + 1),   // 시드 열쇠: 날, 깊이, 광맥. 같은 시드에 같은 길이면 같은 층(reviews/15 4장)
              chunk: chunk, twin: twinDay(run), gangId: run.gang && run.gang.id, rowShift: stage(run).rowShift,
-             extraM: (d.pendingBonus === 'more' ? CONFIG.forkBonus.moreMines : 0) + endlessMines(run), extraT: d.pendingBonus === 'more' ? CONFIG.forkBonus.moreTreasures : 0 };
+             extraM: (d.pendingBonus === 'more' ? CONFIG.forkBonus.moreMines : 0) + endlessMines(run) + (gradePen(run).mines || 0), extraT: d.pendingBonus === 'more' ? CONFIG.forkBonus.moreTreasures : 0 };
   }
   // 갈림길 카드의 "보물 n개쯤 · 지뢰 n개쯤"(층 생성 값)
   function floorEstimate(run, depth, rule, bonus) {
@@ -2800,7 +2811,7 @@ var Core = (function () {
     return { ok: false };
   }
   function onStair(run) { var d = run.d; if (!d || !d.floor || !d.floor.stair || d.floor.stair.blocked) return false; return d.px === d.floor.stair.x && d.py === d.floor.stair.y && d.floor.stair.found; }
-  function travelCost(run, depth) { return Math.max(1, CONFIG.travelBase + depth - (gang(run, 'deep') ? 1 : 0) + keepSum(run, 'travel')); }
+  function travelCost(run, depth) { return Math.max(1, CONFIG.travelBase + depth - (gang(run, 'deep') ? 1 : 0) + keepSum(run, 'travel') + (gradePen(run).stair || 0)); }
   // 이번에 내려가면 드는 촛불(계단 표처럼 도구가 바꾼 값). preview라 도구 상태는 그대로예요
   function descendCost(run, depth) { var c = travelCost(run, depth); if (!run.d) return c; return emit(run, 'on_descend_cost', { depth: depth, cost: c, preview: true }).cost; }
 
@@ -2953,7 +2964,7 @@ var Core = (function () {
     if (reason !== 'collapse') orderEvent(run, 'dayEnd', { reason: reason, candle: d.candle, depth: d.floor.depth });
     emit(run, 'on_floor_leave', { depth: d.floor.depth, reason: reason });
     emit(run, 'on_day_end', { reason: reason });
-    var lossRate = reason === 'collapse' ? (gang(run, 'idle') ? 0.25 : keepWith(run, 'collapseLoss') ? keepWith(run, 'collapseLoss').collapseLoss : CONFIG.collapseLoss) : 0;
+    var lossRate = reason === 'collapse' ? (gradePen(run).collapseAll ? 1 : gang(run, 'idle') ? 0.25 : keepWith(run, 'collapseLoss') ? keepWith(run, 'collapseLoss').collapseLoss : CONFIG.collapseLoss) : 0;
     var lost = Math.floor(d.pocket * lossRate);
     var gross = d.pocket, net = gross - lost;
     if (reason === 'collapse') run.stats.collapses++;
@@ -3057,7 +3068,7 @@ var Core = (function () {
     if (!P.ok) return run.endless ? finish(run, true) : finish(run, false);   // 끝없는 갱에서 못 내면 거기까지(이미 완납한 판)
     if (run.endless) addEndlessPay(run);
     else if (run.day >= CONFIG.days || run.stamps >= pays(run).length) return finish(run, true);
-    if (feat('stampReward')) {   // 도장 선물: 셋 중 하나 또는 금고 돈
+    if (feat('stampReward') && !gradePen(run).noGift) {   // 도장 선물: 셋 중 하나 또는 금고 돈(등급 8부터 없음)
       run.giftOpts = rewardOpts(run); run.giftCash = (CONFIG.stampReward.cash[Math.min(run.stamps, CONFIG.stampReward.cash.length) - 1] || 0) * (owns(run, 'giftwrap') ? CONFIG.giftWrapMul : 1);   // 선물 보자기: 금고 돈 두 배
       run.giftDone = false; run.giftNext = 'shop'; run.giftKind = 'stamp'; run.phase = 'gift';
       return { ok: true, reward: true };
@@ -3130,7 +3141,7 @@ var Core = (function () {
     if (owns(run, 'haggle')) return CONFIG.haggle.start + CONFIG.haggle.up * n;   // 흥정 수첩: 20, 40, 60 …
     return S.reroll + (S.rerollUp || 0) * n;
   }
-  function shopToolCount(run) { return CONFIG.shop.tools + (owns(run, 'shelf') ? CONFIG.shelfPlus : 0); }   // 진열대: 한 자리 더
+  function shopToolCount(run) { return Math.max(1, CONFIG.shop.tools + (owns(run, 'shelf') ? CONFIG.shelfPlus : 0) - (gradePen(run).shopMinus || 0)); }   // 진열대: 한 자리 더
   function servicePrice(run) { return CONFIG.shop.merchantService.price; }
   function buy(run, slot) {
     var merchant = run.phase === 'room' && run.room && run.room.kind === 'merchant';
@@ -3471,7 +3482,7 @@ var Core = (function () {
     W: W, H: H, newRun: newRun, prepareDay: prepareDay, chooseOrder: chooseOrder, startDay: startDay,
     move: move, hit: hit, mark: mark, chord: chord, chordInfo: chordInfo, rateText: rateText, stampNames: stampNames, payments: pays, applyPreset: applyPreset, poolList: poolList, toolPool: toolPool,
     dailySeed: function (dateStr) { var p = String(dateStr).split('-').map(Number); return hashSeed(p[0] || 0, p[1] || 0, p[2] || 0, 0xDA11) % SEED_MAX; }, probe: probe, ignite: ignite, useCons: useCons, travelTo: travelTo, approach: approach,
-    onStair: onStair, descend: descend, travelCost: travelCost, descendCost: descendCost, moveTool: moveTool, mimicTarget: mimicTarget, emptySlots: emptySlots, shopToolCount: shopToolCount, springChoose: springChoose, merchantService: merchantService, leaveRoom: leaveRoom,
+    onStair: onStair, descend: descend, travelCost: travelCost, shopToolCount: shopToolCount, descendCost: descendCost, moveTool: moveTool, mimicTarget: mimicTarget, emptySlots: emptySlots, shopToolCount: shopToolCount, springChoose: springChoose, merchantService: merchantService, leaveRoom: leaveRoom,
     returnUp: returnUp, afterSettle: afterSettle, afterPayment: afterPayment, buy: buy, sellBack: sellBack, sellPrice: sellPrice, reroll: reroll,
     slotsOf: slotsOf, slotsUsed: slotsUsed, CONS_BY_ID: CONS_BY_ID, CONSUMABLES: CONSUMABLES, addConsumable: addConsumable, consumableCount: consumableCount, consumableTotal: consumableTotal,
     consumableFits: consumableFits, useConsumable: useConsumable, useTool: useTool, sureCells: sureCells, scaleSplit: scaleSplit, dowseCount: dowseCount, discardConsumable: discardConsumable, mapTargets: mapTargets, toolValue: toolValue, canRemove: canRemove, chooseBox: chooseBox, boxPassValue: boxPassValue, fuse: fuse, fusionsReady: fusionsReady,
