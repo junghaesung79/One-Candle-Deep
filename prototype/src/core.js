@@ -859,7 +859,10 @@ var TEXT = {   // 화면 문구: 02 최신본(R55 해요체, R51 '도장' 표기
   faded: { first: '벽에 바랜 분필 자국이 남아 있습니다. 앞서 다녀간 광부가 그은 거라 늘 맞습니다', locked: '오래된 자국이라 지워지지 않습니다' },
   unknownTool: '이름 모를 연장', unknownKeep: '이름 모를 유물', revealed: '이름이 열렸습니다',
   // 첫 판 첫 보물 강제 튜토리얼(R142): 화면을 어둡게 하고 빛나는 칸만 남겨 캐게 해요. 곽 씨 하게체, 끝 줄은 합니다체
-  coach: { say: '지뢰찾기 숫자와는 다르네. 숫자는 지뢰와 보물을 함께 세지. 빛나는 칸을 캐 보게.', nudge: '거기 말고 빛나는 데를 캐 보게.', done: '숫자 1이 센 것은 이 보물이었습니다.' },
+  coach: { treasure: '지뢰찾기 숫자와는 다르네. 숫자는 지뢰와 보물을 함께 세지. 빛나는 칸을 캐 보게.', treasureDone: '숫자 1이 센 것은 이 보물이었습니다.',
+           mine: '이번엔 빛나는 이 칸을 캐 보게. 무엇이 나와도 괜찮네.', mineDone: '지뢰였네. 다치면 체력이 줄고, 셋을 다 잃으면 쓰러지네. 처음이니 붕대를 감아 주지. 지뢰가 확실한 칸에는 오른쪽 클릭으로 X를 그어 두게.',
+           stair: '저기 계단이 보이지? 계단 바위를 캐고, 올라서서 한 번 더 누르게.', fork: '여기서 다음 층을 고르네. 내려가면 촛불이 들고 이 층으로는 돌아올 수 없네. 아직 캘 게 남아 보이니 오늘은 더 파기를 누르게.',
+           forkDone: '계단은 언제든 다시 누르면 됩니다. 이제 마음껏 캐십시오.', nudge: '거기 말고 빛나는 데를 누르게.', forkNudge: '아직 내려가지 말고 더 파기를 누르게.', who: '곽 씨' },
   blasterMiss: '지뢰가 아닌 X가 {k}칸 섞여 있었습니다. 촛불 -{n}.',
   fuse: { talk: '옛 연장이 섞였으니 이 둘은 합칠 수 있겠네. 공짜로 해 주지.', hint: '곽 씨: "이건 옛 연장과 만나면 무언가와 합쳐질 것 같네."', boxHint: '곽 씨: "옛 연장이군. 무언가와 합쳐질 것 같네."', recipe: '합치기: {mate} 합치면 {name} · 둘 중 하나는 연장함에서 나온 것', old: '연장함에서 나온 옛 연장', button: '합치기', done: '곽 씨가 {a} {b} 합쳐 {name} 만들었습니다' },
   chunkShownFloor: '큰 덩이 층 · 금빛 테두리가 덩이 자리입니다. 숫자는 덩이를 칸마다 따로 셉니다',
@@ -971,10 +974,9 @@ var TUTORIAL = {
       'm..g..m..g..m..',
       '..m....m...m..m'],
       graffiti: [
-        { x: 7, y: 4, w: 3, text: '저도 여기서 한 번 데었습니다. 곡괭이 불꽃도 같이 꺼졌습니다.', after: 'mine', mine: [11, 5] },   // 06 장면 4: 지뢰가 터진 뒤에만
         { x: 9, y: 7, w: 3, text: '밑줄 그어진 숫자 옆에 계단이 있습니다.', stairHint: true },   // 계단이 보이면(stairShown) 빼요
         { x: 9, y: 0, w: 5, text: '빛이 새는 쪽에 계단이 있습니다.', stairHint: true }],
-      glow: [[5, 3]] },
+      glow: [[5, 3]], coach: { treasure: [5, 3], mine: [11, 5] } },   // 첫 보물·첫 지뢰 강제 튜토리얼 자리(R142, R143)
     2: { rule: 'pair', options: ['plain', 'pair'], bonus: { plain: 'candle', pair: 'streak' }, start: [13, 5],
          maps: {
            pair: ['...............', '...............', 'm..m..m........', '...........g...', '......m...mg...', 'g......m..m..@.',
@@ -2097,6 +2099,7 @@ var Core = (function () {
     f.tutorial = true;
     if (T.graffiti) f.graffiti = T.graffiti.filter(function (g) { return !(g.stairHint && CONFIG.stairShown); }).map(function (g) { return Object.assign({}, g); });
     if (T.glow) f.glow = (T.glow.slice ? T.glow : (T.glow[rule] || [])).slice();
+    if (T.coach) f.coach = JSON.parse(JSON.stringify(T.coach));
     if (depth === 2) {   // 낙서 5(짝 광맥 판, 입구), 6(두 판 모두, 계단 가는 길, 첫 보물을 캐면 보인다)
       if (T.graffitiRule[rule]) placeGraffiti(f, T.graffitiRule[rule]);
       placeGraffiti(f, T.graffiti2, { x: f.stair.x, y: f.stair.y }, { after: 'treasure' }, propagated(f));
@@ -2430,6 +2433,7 @@ var Core = (function () {
     return 'unknown';
   }
   function crewWage(run) { return Math.round((charOf(run).crewWage || 0) * stage(run).valueMul); }   // 갱 반장 일당(시세가 붙어요)
+  function tutorialHeal(run) { var d = run.d; if (!run.tutorial || !d) return; d.hp = d.hpMax; }   // 첫 판 첫 지뢰 강제 튜토리얼 뒤 체력을 되돌려요(R143)
   function hitCost(run) { return run.d.floor.awake ? CONFIG.awakeHitCost : CONFIG.hitCost; }
   function oCost(run) { var ch = charOf(run); return ch.oSkill === 'crew' && run.d && run.d.pocket >= crewWage(run) ? 0 : (run.d && run.d.floor ? hitCost(run) : CONFIG.hitCost) + (ch.oSkill === 'gentle' ? ch.oExtra || 0 : 0); }   // O 칸을 누를 때 드는 촛불(갱 반장 0, 세공사 +2)
   function hit(run, x, y) {
@@ -3455,7 +3459,7 @@ var Core = (function () {
     nextDay: nextDay, priceOf: priceOf, rerollPrice: rerollPrice, servicePrice: servicePrice, stage: stage, orderPocket: orderPocket, goalInfo: goalInfo, nextPayment: nextPayment, paymentFor: paymentFor,
     deduce: deduce, numAt: numAt, cellAt: cellAt, neighbors: neighbors, orthN: orthN, diagN: diagN, cheb: cheb, liveHaz: liveHaz, idx: idx,
     genFloor: genFloor, usefulCount: usefulCount, checkRule: checkRule, checkFloor: checkFloor, isSolvable: isSolvable, startChainSize: startChainSize, tallyRow: tallyRow, remaining: remaining, shownStair: shownStair, forkOptions: forkOptions,
-    gradePen: gradePen, hashSeed: hashSeed, rngFrom: rngFrom, fmt: fmt, josa: josa, streakMult: streakMult, streakCapIdx: streakCapIdx, hitCost: hitCost, oCost: oCost, crewWage: crewWage, igniteCost: igniteCost,
+    gradePen: gradePen, hashSeed: hashSeed, rngFrom: rngFrom, fmt: fmt, josa: josa, streakMult: streakMult, streakCapIdx: streakCapIdx, hitCost: hitCost, oCost: oCost, crewWage: crewWage, tutorialHeal: tutorialHeal, igniteCost: igniteCost,
     isBorder: isBorder, owns: owns, mut: mut, gang: gang, canAct: canAct,
     propagated: propagated, toGift: toGift, chooseGift: chooseGift, floorEstimate: floorEstimate, placeGraffiti: placeGraffiti, floorFromMap: floorFromMap, tutorialFloor: tutorialFloor, walkable: walkable, TUT_TEST: TUT_TEST, planRun: planRun,
     TOOL_BY_ID: TOOL_BY_ID, KEEP_BY_ID: KEEP_BY_ID, seedCode: seedCode, parseSeed: parseSeed, randomSeed: randomSeed, continueEndless: continueEndless, endlessMines: endlessMines, KEEPSAKES: KEEPSAKES, keepSum: keepSum, ORDER_BY_ID: ORDER_BY_ID, CHAR_BY_ID: CHAR_BY_ID, charOf: charOf, innate: innate, debugFillCandle: debugFillCandle, debugEndDay: debugEndDay, debugSkipDay: debugSkipDay,

@@ -442,33 +442,53 @@ function stairHinted(f, x, y) {
   if (CONFIG.stairShown || !f.stair || f.stair.found || Core.mut(run, 'sleepy')) return false;   // 계단이 보이면 밑줄을 쓰지 않아요
   return Core.cheb(f.stair.x, f.stair.y, x, y) === 1;
 }
-// ---------- 첫 보물 강제 튜토리얼(R142) ----------
-// 첫 판 Day 1 지하 1층: 빛나는 칸(보물)을 캘 때까지 화면을 어둡게 하고 그 칸만 남겨요. 다른 칸은 캐거나 표시할 수 없고, 이동은 돼요
-function coachCell() {
-  if (!run || !run.tutorial || run.coachDone || run.phase !== 'mine' || !run.d || run.day !== 1) return null;
-  var f = run.d.floor; if (!f || f.depth !== 1 || !f.glow || !f.glow.length) return null;
-  var q = f.glow[0], c = Core.cellAt(f, q[0], q[1]);
-  if (!c || c.cover === 'open') { run.coachDone = true; return null; }
-  return c;
+// ---------- 첫 판 강제 튜토리얼(R142, R143) ----------
+// 첫 판 Day 1 지하 1층: 보물 → 지뢰 → 계단 → 갈림길(더 파기) 차례로, 화면을 어둡게 하고 할 칸만 남겨요. 이동은 돼요
+function coachCellAt(f, q) { return q ? Core.cellAt(f, q[0], q[1]) : null; }
+function coachAdvance(step, doneText) {
+  run.coachStep = step; ui.coachPrev = doneText || null; ui.coachKey = null;
+  if (doneText) { run.log.push({ text: doneText, id: ++run.logSeq, kind: 'good' }); ui.hudDirty = true; }
 }
+function coachState() {
+  if (!run || !run.tutorial || run.day !== 1 || !run.d || run.phase !== 'mine') return null;
+  var f = run.d.floor; if (!f || f.depth !== 1 || !f.coach) return null;
+  var st = run.coachStep || 'treasure';
+  if (st === 'treasure') { var t = coachCellAt(f, f.coach.treasure); if (!t || t.cover === 'open') { coachAdvance('mine', TEXT.coach.treasureDone); st = 'mine'; } }
+  if (st === 'mine') { var m = coachCellAt(f, f.coach.mine); if (!m || m.cover === 'open') { Core.tutorialHeal(run); ui.hudDirty = true; coachAdvance('stair', TEXT.coach.mineDone); st = 'stair'; } }
+  if (st === 'stair' && ui.sub === 'fork') { coachAdvance('fork', null); st = 'fork'; }
+  if (st === 'fork' && ui.sub !== 'fork') { coachAdvance('done', TEXT.coach.forkDone); ui.coachDoneAt = performance.now(); st = 'done'; }
+  if (st === 'done') return null;
+  if (st === 'fork') return { step: 'fork' };
+  var q = st === 'treasure' ? f.coach.treasure : st === 'mine' ? f.coach.mine : f.stair ? [f.stair.x, f.stair.y] : null;
+  return q ? { step: st, cell: Core.cellAt(f, q[0], q[1]) } : null;
+}
+function coachCell() { var s = coachState(); return s && s.cell ? s.cell : null; }
 function coachSync() {
-  var c = coachCell(), on = !!c, box = $('coachBox');
+  var s = coachState(), on = !!(s && s.cell), box = $('coachBox');
   if (!box) {
     box = document.createElement('div'); box.id = 'coachBox'; stage.appendChild(box);
     ['coachDimR', 'coachDimB', 'coachDimT', 'coachDimL'].forEach(function (id) { var d = document.createElement('div'); d.id = id; d.className = 'coachDim'; stage.appendChild(d); });
   }
-  if (on && !ui.coachShown) { ui.coachShown = true; box.innerHTML = '<b>곽 씨</b>' + esc(TEXT.coach.say); }
-  var show = on || (ui.coachDoneAt && performance.now() - ui.coachDoneAt < 3200);
-  box.style.display = show ? 'block' : 'none'; box.classList.toggle('done', !on);
+  var key = on ? s.step : (ui.coachDoneAt && performance.now() - ui.coachDoneAt < 3200 ? 'done' : '');
+  if (key !== ui.coachKey) {
+    ui.coachKey = key;
+    if (key === 'done') box.innerHTML = esc(TEXT.coach.forkDone);
+    else if (on) box.innerHTML = (ui.coachPrev ? '<div class="prev">' + esc(ui.coachPrev) + '</div>' : '') + '<b>' + esc(TEXT.coach.who) + '</b>' + esc(TEXT.coach[s.step]);
+  }
+  box.style.display = key ? 'block' : 'none'; box.classList.toggle('done', key === 'done');
   ['coachDimR', 'coachDimB', 'coachDimT', 'coachDimL'].forEach(function (id) { $(id).style.display = on ? 'block' : 'none'; });
-  if (ui.coachWas && !on && run && run.coachDone && !ui.coachDoneAt) { ui.coachDoneAt = performance.now(); box.innerHTML = esc(TEXT.coach.done); run.log.push({ text: TEXT.coach.done, id: ++run.logSeq, kind: 'good' }); ui.hudDirty = true; if (!ui.bubble) nextBubble(); }
+  if (ui.coachWas && !on && !ui.bubble) nextBubble();
   ui.coachWas = on;
 }
-function coachNudge() { var box = $('coachBox'); if (!box) return; box.innerHTML = '<b>곽 씨</b>' + esc(TEXT.coach.nudge); box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); }
+function coachNudge(fork) {
+  var box = fork ? $('forkCoach') : $('coachBox'); if (!box) return;
+  box.innerHTML = '<b>' + esc(TEXT.coach.who) + '</b>' + esc(fork ? TEXT.coach.forkNudge : TEXT.coach.nudge);
+  box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+}
 function drawCoach(g, f, now) {
   var c = coachCell(); if (!c) return;
   var d = run.d;
-  g.fillStyle = 'rgba(8,6,12,0.72)';   // 빛나는 칸과 그 주변 8칸(숫자가 보여야 해요), 광부 자리만 밝게 남겨요
+  g.fillStyle = 'rgba(8,6,12,0.72)';   // 할 칸과 그 주변 8칸(숫자가 보여야 해요), 광부 자리만 밝게 남겨요
   for (var y = 0; y < BH; y++) for (var x = 0; x < BW; x++) {
     if (Core.cheb(x, y, c.x, c.y) <= 1 || (x === d.px && y === d.py)) continue;
     g.fillRect(x * T, y * T, T, T);
@@ -902,7 +922,7 @@ function updateHUD() {
     $('signText').textContent = R.sign;
     var rem = CONFIG.countsShown ? Core.remaining(f) : null;   // 재미 보고서 1주차: 이 층에 남은 보물·지뢰 수
     var boxH = f.box && f.box.state === 'buried' ? '<span data-term="옛 연장함" class="boxGlyph" style="display:inline-flex;align-items:center;gap:2px;margin-right:10px;font-size:13px;color:#ffd25a">' + iconHtml('icons.box', 20) + '연장함</span>' : '';   // 이 층에 옛 연장함이 묻혀 있어요(어느 칸인지는 안 보여요)
-    $('stairSt').innerHTML = (rem ? '<span data-term="남은 보물·지뢰" style="display:inline-flex;align-items:center;gap:2px;margin-right:10px;font-size:14px">' + iconHtml(SPR.ui && SPR.ui.treasure ? 'ui.treasure' : 'gem', 20) + '<b class="px">' + rem.t + '</b><span style="width:6px"></span>' + iconHtml('mine', 20) + '<b class="px">' + rem.m + '</b></span>' : '') + boxH + (f.stair && f.stair.found ? (f.stair.blocked ? iconHtml('icons.stairsDim', 24) + '<span style="font-size:12px;color:#a59fb3"> 막힘</span>' : iconHtml('icons.stairs', 24) + '<span style="font-size:12px;color:#c9b49c"> ' + (CONFIG.stairShown ? '계단 열림' : '계단 찾음') + '</span>') : iconHtml('icons.stairsDim', 24) + '<span style="font-size:12px;color:#a59fb3"> ' + (CONFIG.stairShown ? '계단 닫힘' : '계단 못 찾음') + '</span>');   // 그림만으로는 뜻을 알 수 없어 늘 글자를 붙여요
+    $('stairSt').innerHTML = (rem ? '<span data-term="남은 보물·지뢰" style="display:inline-flex;align-items:center;gap:2px;margin-right:10px;font-size:14px">' + iconHtml(SPR.ui && SPR.ui.treasure ? 'ui.treasure' : 'gem', 20) + '<b class="px">' + rem.t + '</b><span style="width:6px"></span>' + iconHtml('mine', 20) + '<b class="px">' + rem.m + '</b></span>' : '') + boxH + (f.stair && f.stair.found && f.stair.blocked ? iconHtml('icons.stairsDim', 24) + '<span style="font-size:12px;color:#a59fb3"> 막힘</span>' : CONFIG.stairShown ? '' : f.stair && f.stair.found ? iconHtml('icons.stairs', 24) + '<span style="font-size:12px;color:#c9b49c"> 계단 찾음</span>' : iconHtml('icons.stairsDim', 24) + '<span style="font-size:12px;color:#a59fb3"> 계단 못 찾음</span>');   // 계단이 처음부터 보이면(v22) 열림·닫힘 표시는 뺐어요(R143). 막힌 계단만 알려요   // 그림만으로는 뜻을 알 수 없어 늘 글자를 붙여요
   } else { $('floorName').textContent = '지상'; $('signIc').innerHTML = ''; $('signName').textContent = ''; $('signText').textContent = ''; $('stairSt').innerHTML = ''; }
   $('mutIcons').innerHTML = (d && d.mutations || []).map(function (m) { return '<span title="' + esc(MUTATIONS[m].name + ': ' + MUTATIONS[m].today) + '">' + iconHtml('muts.' + m, 24) + '</span>'; }).join('');
   // 판: 날짜(달력·설정 단추는 같은 줄)
@@ -1338,7 +1358,10 @@ function forkHtml() {   // 고를 때 다른 것만 보여요. 지금 콤보·�
     }
     h += '</div>';
   });
-  h += '</div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button id="oStay">더 파기</button><button class="primary" id="oGo">내려가기</button></div></div>';
+  var fc = run.coachStep === 'fork';   // 첫 판 강제 튜토리얼: 내려가기를 막고 더 파기를 누르게 해요(R143)
+  h += '</div>';   // 카드 줄 끝
+  if (fc) h += '<div id="forkCoach" class="forkCoach"><b>' + esc(TEXT.coach.who) + '</b>' + esc(TEXT.coach.fork) + '</div>';
+  h += '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button id="oStay"' + (fc ? ' class="coachOn"' : '') + '>더 파기</button><button class="primary" id="oGo"' + (fc ? ' style="opacity:0.35"' : '') + '>내려가기</button></div></div>';
   return h;
 }
 function bonusText(b) {
@@ -1978,6 +2001,7 @@ function deedGo() {
 }
 function boardGo() { if (performance.now() - ui.shownAt < 800) return; Core.chooseOrder(run, ui.sel); beginDay(); }
 function forkGo(i) {
+  if (run.coachStep === 'fork') { coachNudge(true); return; }   // 첫 판 강제 튜토리얼: 아직 내려가지 않아요
   var d = run.d, f = d.floor, o = f.forkOptions[i];
   if (!o) return;
   ui.sel = i;
@@ -2241,7 +2265,7 @@ document.addEventListener('keydown', function (e) {
   if (ui.sub === 'bag') { if (code === 'Tab') { ui.sub = null; renderOverlay(); } return; }
   if (ui.sub) return;
   if (code === 'Tab') { if (CONFIG.preset === 'v21') { ui.sub = 'bag'; renderOverlay(); } return; }   // v22: 가방에 보일 것은 머리 표지판과 도구 칸에 이미 있어요
-  if (code === 'KeyR' && !e.repeat) askReturn();
+  if (code === 'KeyR' && !e.repeat && !coachCell()) askReturn();
 });
 OV.addEventListener('click', function (e) {
   if (ui.sweep) { endSweep(); return; }
@@ -2266,7 +2290,7 @@ board.addEventListener('mousedown', function (e) {
   flushAll(); bubbleOnAction();
   var p = boardCell(e); if (!p) return;
   var cc = coachCell();
-  if (cc) {   // 강제 튜토리얼: 빛나는 칸을 캐거나 걸어가는 것만 돼요
+  if (cc) {   // 강제 튜토리얼: 할 칸을 캐거나 누르는 것과 걸어가는 것만 돼요
     var tc = Core.cellAt(run.d.floor, p.x, p.y);
     if (e.button !== 0 || (tc.cover !== 'open' && !(p.x === cc.x && p.y === cc.y))) { coachNudge(); return; }
   }
