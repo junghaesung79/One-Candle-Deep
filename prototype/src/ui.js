@@ -39,7 +39,7 @@ var NUMC = { 1: '#8fd3ff', 2: '#9be37a', 3: '#ffd25a', 4: '#ff9a4d', 5: '#ff6b6b
 var fmt = Core.fmt;
 // 숫자 폰트: Press Start 2P를 불러오면 판 숫자에도 쓰고, 못 불러오면 시스템 고정폭 글꼴로 그린다
 var NUMFONT = 'Consolas, Menlo, "Courier New", monospace', psReady = false;
-if (document.fonts && document.fonts.load) document.fonts.load('20px "Press Start 2P"').then(function () { psReady = document.fonts.check('20px "Press Start 2P"'); ui.hudDirty = true; }, function () {});
+if (document.fonts && document.fonts.load) document.fonts.load('20px "Press Start 2P"').then(function (faces) { psReady = !!(faces && faces.length); ui.hudDirty = true; }, function () {});   // 글꼴을 못 받았으면(인터넷 없음 등) check()가 참이어도 굵은 고정폭 글꼴로 그려요
 function numFont(px) { return psReady ? Math.round(px * 0.8) + 'px "Press Start 2P", ' + NUMFONT : 'bold ' + px + 'px ' + NUMFONT; }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
