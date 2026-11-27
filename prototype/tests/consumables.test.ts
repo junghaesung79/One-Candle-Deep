@@ -209,4 +209,22 @@ describe('소모품', () => {
     check(CONFIG.features.consumables === false, 'v21 has no consumables');
     Core.applyPreset('v22');
   });
+  it('모아 두는 도구는 가진 수만큼 세지고, 도장 선물 때는 도구를 팔아 칸을 비울 수 있어요', () => {
+    Core.applyPreset('v22');
+    const r = Core.newRun(9131);
+    Core.startDay(r);
+    const c0 = r.d.candleMax, h0 = r.d.hpMax, cap0 = Core.streakCapIdx(r);
+    r.owned = ['stubpack', 'bandbox', 'matchchest'];
+    Core.addConsumable(r, 'stub', 4); Core.addConsumable(r, 'bandage', 7); Core.addConsumable(r, 'matchstick', 8);
+    check(Core.consHoard(r, 'candle') === 4 && Core.consHoard(r, 'hp') === 2 && Core.consHoard(r, 'cap') === 2, 'stub 1 each, bandage per 3, match per 4');
+    check(Core.streakCapIdx(r) === Math.min(cap0 + 2, CONFIG.streakLadder.length - 1), 'match chest raises the combo cap now');
+    Core.debugSkipDay(r); Core.startDay(r);
+    check(r.d.candleMax === c0 + 4 && r.d.hpMax === h0 + 2, 'candle and hp counted at the start of the day');
+    r.owned = []; check(Core.consHoard(r, 'candle') === 0, 'no tool, no bonus');
+    // 도장 선물: 칸이 가득일 때 팔 수 있어요(선물 화면 밖에서는 상점과 도장 날만)
+    r.owned = ['gloves']; r.phase = 'gift'; r.giftKind = 'stamp';
+    check(Core.sellBack(r, 'gloves').ok && r.owned.length === 0, 'sell during the stamp gift');
+    r.owned = ['gloves']; r.giftKind = 'start';
+    check(!Core.sellBack(r, 'gloves').ok, 'not during other gifts');
+  });
 });

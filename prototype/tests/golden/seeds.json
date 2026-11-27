@@ -11,7 +11,7 @@
      "79dd9c89",
      "d2565714"
     ],
-    "shop": "veincollector,fusebundle,triosack"
+    "shop": "gobletstand,fusebundle,lonechest"
    },
    {
     "day": 2,
@@ -22,7 +22,7 @@
      "bf58c49e",
      "b2ee374c"
     ],
-    "shop": "waistpouch,dripdish,nervemark"
+    "shop": "fadedfuse,dripdish,countlamp"
    },
    {
     "day": 3,
@@ -33,7 +33,7 @@
      "6bc6f602",
      "9b0edce7"
     ],
-    "shop": "plumbline,firstknot,fadedfuse"
+    "shop": "crosspick,tornsleeve,fadedfuse"
    },
    {
     "day": 4,
@@ -44,7 +44,7 @@
      "722ff7fa",
      "c8e69855"
     ],
-    "shop": "firegloves,horseshoe,sootmap"
+    "shop": "fusebundle,horseshoe,nervemark"
    },
    {
     "day": 5,
@@ -55,7 +55,7 @@
      "dacf1918",
      "d03b3d3e"
     ],
-    "shop": "triosack,refiner,pick7"
+    "shop": "lonechest,refiner,pick7"
    },
    {
     "day": 6,
@@ -66,7 +66,7 @@
      "a71d6310",
      "42a0ccaf"
     ],
-    "shop": "bandcharm,nervemark,stubjar"
+    "shop": "colsledger,countlamp,junkbox"
    },
    {
     "day": 7,
@@ -88,7 +88,7 @@
      "518251b9",
      "29152e5e"
     ],
-    "shop": "interest,regular,colsledger"
+    "shop": "piggy,shortwick,stairchart"
    },
    {
     "day": 9,
@@ -99,7 +99,7 @@
      "c8bb8a5e",
      "04d64cd3"
     ],
-    "shop": "whetstone,pick7,colsledger"
+    "shop": "whetstone,pick7,stairchart"
    },
    {
     "day": 10,
@@ -110,7 +110,7 @@
      "8f83f11b",
      "383cbfdf"
     ],
-    "shop": "lonelamp,matchtin,nuggetbag"
+    "shop": "lonelamp,matchtin,dripdish"
    },
    {
     "day": 11,
@@ -121,7 +121,7 @@
      "a70cb06a",
      "8c8639f1"
     ],
-    "shop": "flint,giftwrap,tireless"
+    "shop": "flint,emptycharm,apron"
    },
    {
     "day": 12,
@@ -132,7 +132,7 @@
      "4aa94a7e",
      "404e61ff"
     ],
-    "shop": "gloves,junkbox,nervemark"
+    "shop": "gloves,windguard,countlamp"
    },
    {
     "day": 13,
@@ -143,7 +143,7 @@
      "cfebf6a9",
      "f69a8552"
     ],
-    "shop": "matchtin,crown,wedge"
+    "shop": "gravelbox,crown,wedge"
    },
    {
     "day": 14,
@@ -154,7 +154,7 @@
      "e28c2993",
      "66b6322c"
     ],
-    "shop": "firstknot,crosspick,surveybook"
+    "shop": "stubjar,triosack,charmthread"
    },
    {
     "day": 15,
@@ -178,7 +178,7 @@
      "34529d2e",
      "cf7f7e9e"
     ],
-    "shop": "flint,wickshears,ledger"
+    "shop": "firegloves,bundle,waistpouch"
    },
    {
     "day": 2,
@@ -189,7 +189,7 @@
      "0cc1a4fa",
      "123f976a"
     ],
-    "shop": "bandcharm,gravelbox,moonsieve"
+    "shop": "colsledger,fadebrush,moonsieve"
    },
    {
     "day": 3,
@@ -200,7 +200,7 @@
      "d259539c",
      "2fc5b7d1"
     ],
-    "shop": "gravelbox,herbbag,horseshoe"
+    "shop": "fadebrush,matchbundle,flint"
    },
    {
     "day": 4,
@@ -211,7 +211,7 @@
      "16a21d70",
      "3d4cc91a"
     ],
-    "shop": "crown,nervemark,firegloves"
+    "shop": "crown,countlamp,firegloves"
    },
    {
     "day": 5,
@@ -222,7 +222,7 @@
      "d1bc9735",
      "660df406"
     ],
-    "shop": "herbbag,interest,sootmap"
+    "shop": "wickshears,piggy,nervemark"
    },
    {
     "day": 6,
@@ -233,7 +233,7 @@
      "8dfa055a",
      "3ca32950"
     ],
-    "shop": "stairchart,waistpouch,counterfire"
+    "shop": "deeppocket,waistpouch,sparkbook"
    },
    {
     "day": 7,
@@ -244,7 +244,7 @@
      "fa03882a",
      "645e7a63"
     ],
-    "shop": "sieve,plumbline,goldtooth"
+    "shop": "sieve,triosack,piggy"
    },
    {
     "day": 8,
@@ -255,7 +255,7 @@
      "855897ee",
      "06d429e3"
     ],
-    "shop": "haggle,tallyrule,paireye"
+    "shop": "giftwrap,jewelglass,borderline"
    },
    {
     "day": 9,
@@ -266,7 +266,7 @@
      "c674074d",
      "6b73b2cf"
     ],
-    "shop": "deeppocket,lonelamp,crown"
+    "shop": "minecart,nuggetbag,amulet"
    },
    {
     "day": 10,
@@ -277,7 +277,7 @@
      "81c9034d",
      "fb1f0167"
     ],
-    "shop": "tallyrule,fadedfuse,whetstone"
+    "shop": "minepairbook,fadedfuse,whetstone"
    },
    {
     "day": 11,
@@ -288,7 +288,7 @@
      "f1377eed",
      "08d15e6c"
     ],
-    "shop": "tireless,kwakbox,colsledger"
+    "shop": "apron,kwakbox,deeppocket"
    },
    {
     "day": 12,
@@ -299,7 +299,7 @@
      "7dde5f96",
      "5dff59f5"
     ],
-    "shop": "chunkchisel,flint,fullset"
+    "shop": "crosspick,firegloves,herbbag"
    },
    {
     "day": 13,
@@ -310,7 +310,7 @@
      "cc3e6687",
      "cd871c70"
     ],
-    "shop": "lonechest,gravelbox,kwakmark"
+    "shop": "stairchart,fadebrush,interest"
    },
    {
     "day": 14,
@@ -321,7 +321,7 @@
      "56222a70",
      "140d2d66"
     ],
-    "shop": "flint,tallyrule,chunkchisel"
+    "shop": "firegloves,veincollector,plumbline"
    },
    {
     "day": 15,
@@ -345,7 +345,7 @@
      "680d3b75",
      "2dc2b983"
     ],
-    "shop": "flint,fadebrush,gravelbox"
+    "shop": "firegloves,fadebrush,gravelbox"
    },
    {
     "day": 2,
@@ -356,7 +356,7 @@
      "9ba6fd13",
      "1118fb92"
     ],
-    "shop": "horseshoe,fullset,herbbag"
+    "shop": "flint,herbbag,wickshears"
    },
    {
     "day": 3,
@@ -378,7 +378,7 @@
      "afeef5f5",
      "6f076c8d"
     ],
-    "shop": "stairchart,scale,apron"
+    "shop": "deeppocket,dowse,horseshoe"
    },
    {
     "day": 5,
@@ -389,7 +389,7 @@
      "78073245",
      "dfc91f81"
     ],
-    "shop": "tornsleeve,interest,deeppocket"
+    "shop": "stubjar,piggy,deeppick"
    },
    {
     "day": 6,
@@ -400,7 +400,7 @@
      "4e508888",
      "67d0ba29"
     ],
-    "shop": "quickhand,flint,herbbag"
+    "shop": "quickhand,firegloves,wickshears"
    },
    {
     "day": 7,
@@ -411,7 +411,7 @@
      "5f64a7b6",
      "31771436"
     ],
-    "shop": "bignum,jewelglass,resthand"
+    "shop": "dusk,chunkchisel,surveybook"
    },
    {
     "day": 8,
@@ -422,7 +422,7 @@
      "81ad819a",
      "89572024"
     ],
-    "shop": "herbbag,wickshears,fadebrush"
+    "shop": "matchbundle,bundle,nervemark"
    },
    {
     "day": 9,
@@ -433,7 +433,7 @@
      "c5df1926",
      "443c9f39"
     ],
-    "shop": "plumbline,herbbag,matchtin"
+    "shop": "triosack,atlas,bigtumble"
    },
    {
     "day": 10,
@@ -444,7 +444,7 @@
      "ead022d0",
      "70d27272"
     ],
-    "shop": "borderline,sparkbook,quickhand"
+    "shop": "tallyrule,resthand,gravelbox"
    },
    {
     "day": 11,
@@ -455,7 +455,7 @@
      "4442cfd8",
      "653b3410"
     ],
-    "shop": "wedge,dusk,emptycharm"
+    "shop": "wedge,pick7,herbbag"
    },
    {
     "day": 12,
@@ -466,7 +466,7 @@
      "0c66f5c7",
      "d37570f2"
     ],
-    "shop": "firegloves,amulet,dowse"
+    "shop": "fusebundle,amulet,borderline"
    },
    {
     "day": 13,
@@ -477,7 +477,7 @@
      "21b2dc7a",
      "48312f45"
     ],
-    "shop": "minecart,firegloves,fullset"
+    "shop": "kwakmark,fusebundle,herbbag"
    },
    {
     "day": 14,
@@ -488,7 +488,7 @@
      "4231dc1e",
      "53d4584a"
     ],
-    "shop": "busyhand,surveybook,bandcharm"
+    "shop": "tornsleeve,charmthread,colsledger"
    },
    {
     "day": 15,
@@ -512,7 +512,7 @@
      "7588c621",
      "62fb1b0b"
     ],
-    "shop": "herbbag,shortwick,stairchart"
+    "shop": "atlas,shortwick,deeppocket"
    },
    {
     "day": 2,
@@ -523,7 +523,7 @@
      "9a735ecc",
      "014e1153"
     ],
-    "shop": "countlamp,kwakbox,herbbag"
+    "shop": "scale,kwakbox,wickshears"
    },
    {
     "day": 3,
@@ -534,7 +534,7 @@
      "dd536ea0",
      "b1e00c6a"
     ],
-    "shop": "waistpouch,sparkbook,flint"
+    "shop": "waistpouch,resthand,flint"
    },
    {
     "day": 4,
@@ -545,7 +545,7 @@
      "ecc33918",
      "e2342684"
     ],
-    "shop": "quickhand,fadedfuse,crosspick"
+    "shop": "bigtumble,fadedfuse,crosspick"
    },
    {
     "day": 5,
@@ -556,7 +556,7 @@
      "dc2f2cda",
      "d800d996"
     ],
-    "shop": "matchtin,fullset,bigtumble"
+    "shop": "quickhand,herbbag,gravelbox"
    },
    {
     "day": 6,
@@ -567,7 +567,7 @@
      "5bc06577",
      "d283e13b"
     ],
-    "shop": "lonelamp,deeppocket,amulet"
+    "shop": "nuggetbag,deeppick,amulet"
    },
    {
     "day": 7,
@@ -578,7 +578,7 @@
      "36be6a07",
      "7362a353"
     ],
-    "shop": "busyhand,regular,bandcharm"
+    "shop": "tornsleeve,regular,lonechest"
    },
    {
     "day": 8,
@@ -589,7 +589,7 @@
      "0eef92f1",
      "63f90208"
     ],
-    "shop": "wickshears,atlas,belt"
+    "shop": "bundle,busyhand,regular"
    },
    {
     "day": 9,
@@ -600,7 +600,7 @@
      "b5b105e5",
      "aa5f88e0"
     ],
-    "shop": "waistpouch,kwakmark,crown"
+    "shop": "fadedfuse,goldtooth,crown"
    },
    {
     "day": 10,
@@ -611,7 +611,7 @@
      "04c7de6d",
      "78bebb2b"
     ],
-    "shop": "flint,sieve,fadedfuse"
+    "shop": "firegloves,sieve,fadedfuse"
    },
    {
     "day": 11,
@@ -633,7 +633,7 @@
      "79fe61c5",
      "5de77194"
     ],
-    "shop": "triosack,dusk,countlamp"
+    "shop": "bandcharm,pick7,countlamp"
    },
    {
     "day": 13,
@@ -655,7 +655,7 @@
      "258397f0",
      "25fcd69e"
     ],
-    "shop": "fullset,crackedhelm,nervemark"
+    "shop": "herbbag,crackedhelm,nervemark"
    },
    {
     "day": 15,
@@ -679,7 +679,7 @@
      "9f9133c5",
      "9c3a71c1"
     ],
-    "shop": "piggy,sparkbook,minepairbook"
+    "shop": "haggle,resthand,jewelglass"
    },
    {
     "day": 2,
@@ -690,7 +690,7 @@
      "4cd1fd10",
      "593616f9"
     ],
-    "shop": "interest,dripdish,minepairbook"
+    "shop": "piggy,dripdish,jewelglass"
    },
    {
     "day": 3,
@@ -701,7 +701,7 @@
      "5455c5b4",
      "8a51b780"
     ],
-    "shop": "bandcharm,belt,stairchart"
+    "shop": "colsledger,belt,deeppocket"
    },
    {
     "day": 4,
@@ -712,7 +712,7 @@
      "fd0f0a37",
      "b98a1025"
     ],
-    "shop": "lonelamp,crosspick,gloves"
+    "shop": "lonelamp,bandcharm,gloves"
    },
    {
     "day": 5,
@@ -723,7 +723,7 @@
      "949567f1",
      "18e12ae4"
     ],
-    "shop": "interest,deeppick,plumbline"
+    "shop": "piggy,minecart,crosspick"
    },
    {
     "day": 6,
@@ -734,7 +734,7 @@
      "2cfc669f",
      "c06438c4"
     ],
-    "shop": "gravelbox,sieve,giftwrap"
+    "shop": "gravelbox,sieve,emptycharm"
    },
    {
     "day": 7,
@@ -745,7 +745,7 @@
      "30025192",
      "22bbd236"
     ],
-    "shop": "flint,triosack,gloves"
+    "shop": "firegloves,bandcharm,gloves"
    },
    {
     "day": 8,
@@ -756,7 +756,7 @@
      "c6c55b7a",
      "3312f609"
     ],
-    "shop": "firstknot,crown,resthand"
+    "shop": "tornsleeve,amulet,surveybook"
    },
    {
     "day": 9,
@@ -767,7 +767,7 @@
      "19e9385c",
      "84e4a3c3"
     ],
-    "shop": "horseshoe,deeppocket,haggle"
+    "shop": "flint,deeppick,shelf"
    },
    {
     "day": 10,
@@ -778,7 +778,7 @@
      "02b49b33",
      "84028043"
     ],
-    "shop": "matchtin,fullset,veincollector"
+    "shop": "matchtin,herbbag,jewelglass"
    },
    {
     "day": 11,
@@ -789,7 +789,7 @@
      "7f45e54d",
      "9eef4647"
     ],
-    "shop": "windguard,surveybook,gravelbox"
+    "shop": "windguard,charmthread,fadebrush"
    },
    {
     "day": 12,
@@ -800,7 +800,7 @@
      "18f2661b",
      "6a670903"
     ],
-    "shop": "bandcharm,interest,matchtin"
+    "shop": "colsledger,piggy,matchtin"
    },
    {
     "day": 13,
@@ -811,7 +811,7 @@
      "35de4398",
      "8fdd9ad1"
     ],
-    "shop": "goldtooth,firstdig,regular"
+    "shop": "piggy,firstdig,regular"
    },
    {
     "day": 14,
@@ -822,7 +822,7 @@
      "222b197c",
      "2e676e4e"
     ],
-    "shop": "firstknot,borderline,minepairbook"
+    "shop": "stubjar,tallyrule,veincollector"
    },
    {
     "day": 15,

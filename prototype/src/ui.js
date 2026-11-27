@@ -509,7 +509,7 @@ function screenTutCoach() {
     }
   }
   if (p === 'payment' && !T.pay) return { key: 'pay', allow: '#oPay,#oPayNow,[data-psell],#oLoan', mark: '#oPay,#oPayNow', done: 'pay' };
-  if (p === 'gift' && !T.gift) return { key: 'gift', allow: '[data-gift],#oGift,#oGiftCash', mark: '', done: 'gift' };
+  if (p === 'gift' && !T.gift) return { key: 'gift', allow: '[data-gift],#oGift,#oGiftCash,[data-psell],[data-gdrop]', mark: '', done: 'gift' };
   return null;
 }
 function screenCoachDecorate() {
@@ -528,7 +528,7 @@ function screenCoachClick(e) {   // 밤 화면 강제 튜토리얼: 허락한 �
   if (t.id === 'coachNextS') { e.stopPropagation(); run.coachShop = sc.next; renderOverlay(); return; }
   if (t.id === 'tipOk') { e.stopPropagation(); if (!ui.tipAck) ui.tipAck = {}; ui.tipAck[ui.tipPending.k] = ui.tipPending.at; ui.tipPending = null; OV._key = ''; renderOverlay(); return; }
   if (!t.matches(sc.allow)) { e.stopPropagation(); e.preventDefault(); var b = $('screenCoach') || OV.querySelector('.tipNote.forced'); if (b && b.querySelector('.ct')) b.querySelector('.ct').textContent = TEXT.coach.screenNudge; if (b) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); } return; }
-  if (sc.done && !t.matches('[data-psell],[data-buy],[data-gift],[data-buyb]')) run.taught[sc.done] = true;   // 넘어가는 단추를 누르면 끝
+  if (sc.done && !t.matches('[data-psell],[data-gdrop],[data-buy],[data-gift],[data-buyb]')) run.taught[sc.done] = true;   // 넘어가는 단추를 누르면 끝
 }
 function coachTourPlace(box, el) {   // 화면 요소 둘러보기: 그 요소만 밝게 남기고 주변 넷을 어둡게, 안내 상자는 옆에
   var sr = stage.getBoundingClientRect(), k = sr.width / 1280, r = el.getBoundingClientRect();
@@ -1664,7 +1664,7 @@ function shopHtml(merchant) {
     var warn = np && np.day === run.day + (merchant ? 0 : 1) && left < np.amount;
     h += '<div class="card panel' + (ui.shopSel === i ? ' sel' : '') + '" data-buy="' + i + '" data-tool="' + id + '"' + rarAttr(id) + ' style="position:relative">' + '<div class="ic">' + iconHtml('icons.' + t.icon, 30) + '</div><div class="t"><div class="n' + (t.kind === 'passive' && !codex.seen[id] ? ' unknown' : '') + '">' + (t.kind === 'passive' ? tName(id) : t.name) +
       ' <span class="muted" style="font-size:12px;font-weight:400">' + axisName(t) + '</span></div><div class="d">' + esc(t.desc) + '</div>' +
-      (can ? '<div class="note">사면 금고 ' + fmt(left) + (np ? ' · 다음 도장까지 ' + fmt(short) + (warn ? ' <span class="badge">모자랍니다</span>' : '') : '') + '</div>' : '') + '</div><div class="p"' + (can ? '' : ' style="color:#6f6880"') + '>' + fmt(pr) + '</div>' +
+      (can ? '<div class="note">사면 금고 ' + fmt(left) + (np ? ' · 다음 도장까지 ' + fmt(short) : '') + '</div>' : '') + '</div><div class="p"' + (can ? '' : ' style="color:#6f6880"') + '>' + fmt(pr) + '</div>' +
       '<button ' + (can ? '' : 'disabled') + ' data-buyb="' + i + '">사기</button></div>';
   });
   if (!merchant) h += '<div style="display:flex;gap:10px;align-items:center"><button id="oReroll" ' + (run.cash >= Core.rerollPrice(run) ? '' : 'disabled') + '>다른 물건 ' + Core.rerollPrice(run) + '</button>' + (CONFIG.shop.cons ? '<span class="note">도구 세 자리만 바뀝니다</span>' : '') + '</div>';
@@ -2001,7 +2001,9 @@ function bindOverlay() {
   on('oBoxTake', function () { boxGo(ui.boxSel || 0); }); on('oBoxPass', function () { boxGo(-1); });
   on('oGuide', function () { ui.sub = 'guide'; renderOverlay(); }); on('tGuide', function () { ui.sub = 'guide'; renderOverlay(); }); on('oGuideClose', function () { ui.sub = null; renderOverlay(); });
   on('oCodex', function () { ui.sub = 'codex'; renderOverlay(); }); on('oCodexClose', function () { ui.sub = null; renderOverlay(); });
-  q = ovAll('[data-psell]');   // 도장 날 모자랄 때 도구를 팔아 채우기
+  q = ovAll('[data-gdrop]');   // 도장 선물: 칸이 가득이면 소모품을 버려 비워요(R152)
+  for (i = 0; i < q.length; i++) q[i].onclick = function (ev) { ev.stopPropagation(); var cid = this.dataset.gdrop; askConfirm(Core.josa(Core.CONS_BY_ID[cid].name, '을', '를') + ' 버리시겠습니까? 돈은 없습니다', function () { Core.discardConsumable(run, cid); ui.hudDirty = true; renderOverlay(); }, { yes: '버리기', no: '두기' }); };
+  q = ovAll('[data-psell]');   // 도장 날 모자랄 때, 도장 선물 칸이 가득일 때 도구를 팔아 채우기
   for (i = 0; i < q.length; i++) q[i].onclick = function (ev) { ev.stopPropagation(); var sid = this.dataset.psell; askConfirm(Core.josa(Core.TOOL_BY_ID[sid].name, '을', '를') + ' 파시겠습니까? 금고 +' + Core.sellPrice(run, sid), function () { Core.sellBack(run, sid); ui.hudDirty = true; renderOverlay(); }); };
   on('oLoan', function () { if (Core.takeLoan(run).ok) { ui.payT0 = performance.now(); renderOverlay(); ui.hudDirty = true; } });
   on('oPayNow', function () { if (Core.payNow(run).ok) { renderOverlay(); ui.hudDirty = true; } });
@@ -2022,7 +2024,7 @@ function mimicLine(id) {
 function axisName(t) { return t.kind === 'consumable' ? '한 번 쓰는 물건' : TEXT.axisName[t.axis || ''] || TEXT.axisName['']; }   // 02 6.11: 화면에 '축'을 쓰지 않는다
 function synergyLine(t) {
   var same = run.owned.filter(function (id) { var o = Core.TOOL_BY_ID[id]; return o.axis && o.axis === t.axis && id !== t.id; });
-  var out = same.length ? '<br><span class="sub">엮임: 같은 ' + axisName(t) + ' ' + same.map(function (id) { return Core.TOOL_BY_ID[id].name; }).join(', ') + '</span>' : '';
+  var out = '';   // R152: 엮임(같은 갈래 도구) 표시는 뺐어요. 엮는 것은 플레이어가 찾아요
   if (CONFIG.features.fusion && !run.tutorial) {   // 합쳐지는 재료: 만들어 본 적이 있으면 짝과 결과를, 없으면 귀띔만
     var fu = TOOLS.filter(function (q) { return q.fusion && q.fusion.indexOf(t.id) >= 0; })[0];
     if (fu) { var mate = Core.TOOL_BY_ID[fu.fusion[0] === t.id ? fu.fusion[1] : fu.fusion[0]]; out += '<br><span class="acc">' + esc(codex.seen[fu.id] ? TEXT.fuse.recipe.replace('{mate}', Core.josa(mate.name, '과', '와')).replace('{name}', fu.name) : TEXT.fuse.hint) + '</span>'; }
@@ -2113,7 +2115,9 @@ function giftHtml() {
   var h = '<div class="dim" style="background:#14121a"></div><div class="dlg" style="width:900px"><h2>' + (stampR ? TEXT.reward.title + ' (' + run.stamps + '개째)' : TEXT.gift.title) + '</h2>';
   var q = stampR ? TEXT.reward.enter + ' ' + TEXT.reward.cashEnter.replace('{cash}', fmt(run.giftCash)) : run.tutorial ? TEXT.gift.enter : TEXT.gift.enter + ' ' + TEXT.gift.enter2;
   if (stampR) h += tipNote('gift');
-  h += '<div class="quote">중개인 구 실장: "' + esc(q) + '"</div>' + (stampR && full ? '<div class="note" style="margin-top:6px">' + esc(TEXT.reward.full) + '</div>' : '') + '<div style="display:flex;gap:14px;margin-top:10px;' + (stampR && full ? 'opacity:0.45' : '') + '">';
+  h += '<div class="quote">중개인 구 실장: "' + esc(q) + '"</div>' + (stampR && full ? '<div class="note" style="margin-top:6px">' + esc(TEXT.reward.full) + '</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' +
+      run.owned.map(function (id) { var t = Core.TOOL_BY_ID[id], rm = Core.canRemove(run, id, false); return '<button data-psell="' + id + '"' + (rm ? '' : ' disabled') + ' style="display:flex;align-items:center;gap:4px;padding:4px 8px">' + iconHtml('icons.' + t.icon, 18) + esc(t.name) + ' 팔기 +' + fmt(Core.sellPrice(run, id)) + '</button>'; }).join('') +
+      (run.consumables || []).map(function (e) { var k = Core.CONS_BY_ID[e.id]; return '<button data-gdrop="' + e.id + '" style="display:flex;align-items:center;gap:4px;padding:4px 8px">' + iconHtml('icons.' + k.icon, 18) + esc(k.name) + ' ×' + e.n + ' 버리기</button>'; }).join('') + '</div>' : '') + '<div style="display:flex;gap:14px;margin-top:10px;' + (stampR && full ? 'opacity:0.45' : '') + '">';
   run.giftOpts.forEach(function (id, i) {
     var t = Core.TOOL_BY_ID[id];
     h += '<div class="fork panel' + (ui.sel === i ? ' sel' : '') + '" data-gift="' + i + '"' + rarAttr(id) + ' style="min-height:210px;position:relative">' + iconHtml('icons.' + t.icon, 40) +

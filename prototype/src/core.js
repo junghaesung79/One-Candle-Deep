@@ -676,6 +676,13 @@ var TOOLS = [
   { id: 'junkbox', axis: '소모품', rarity: '고급', name: '잡동사니 상자', short: '잡동사니 상자', price: 210, kind: 'passive', icon: 'csJunk', sets: ['22'],
     desc: '서로 다른 소모품을 세 가지 이상 가지고 있으면 보물 값이 20% 높습니다',
     hooks: { on_treasure: function (ctx, ev) { if ((ctx.run.consumables || []).filter(function (e) { return e.n > 0; }).length >= 3) ev.bonus += 0.2; } } },
+  // 모아 두는 도구(R152): 소모품을 쓰지 않고 쥐고 있을수록 세져요. 셈은 consHoard 한 곳에서
+  { id: 'stubpack', axis: '소모품', rarity: '고급', name: '몽당초 꾸러미', short: '몽당초 꾸러미', price: 180, kind: 'passive', icon: 'csStubPack', sets: ['22'],
+    desc: '하루를 시작할 때 가진 몽당초 하나마다 그날 촛불이 1 많습니다', hoard: { cons: 'stub', per: 1, stat: 'candle' } },
+  { id: 'bandbox', axis: '소모품', rarity: '고급', name: '붕대 상자', short: '붕대 상자', price: 190, kind: 'passive', icon: 'csBandBox', sets: ['22'],
+    desc: '하루를 시작할 때 가진 붕대 셋마다 그날 체력이 1 많습니다', hoard: { cons: 'bandage', per: 3, stat: 'hp' } },
+  { id: 'matchchest', axis: '소모품', rarity: '희귀', name: '성냥 궤', short: '성냥 궤', price: 240, kind: 'passive', icon: 'csMatchChest', sets: ['22'],
+    desc: '가진 성냥 넷마다 콤보가 1개 단계 더 높이까지 오릅니다', hoard: { cons: 'matchstick', per: 4, stat: 'cap' } },
   { id: 'windguard', axis: '소모품', rarity: '일반', name: '바람막이', short: '바람막이', price: 110, kind: 'passive', icon: 'csLantern', sets: ['22'],
     desc: '촛불이 5 이하일 때 몽당초를 켜면 촛불이 3이 아니라 6 늘어납니다',
     hooks: { on_consumable_use: function (ctx, ev) { var d = ctx.run.d; if (ev.id === 'stub' && d && d.candle <= 5) { ev.candle = (ev.candle || 0) * 2; ctx.proc('바람막이 · 촛불 두 배'); } } } },
@@ -849,7 +856,7 @@ var TEXT = {   // 화면 문구: 02 최신본(R55 해요체, R51 '도장' 표기
   stairShown: '계단 자리는 처음부터 보입니다. 가는 길을 숫자로 찾습니다',
   candleOut: '촛불이 다 탔습니다. 오늘은 여기까지입니다',
   chord: { need: '주변에 그은 X·O 수가 숫자와 같을 때 한꺼번에 열 수 있습니다', none: '주변에 열 칸이 없습니다', hint: '한 번 더 누르면 주변 칸을 한꺼번에 엽니다 · 촛불 −{n}' },
-  reward: { title: '도장 선물', enter: '도장 기념입니다. 셋 중 하나 가져가세요.', cashEnter: '도구가 싫으시면 금고에 {cash} 넣어 드리겠습니다.', button: '이걸로 받기', cash: '금고에 {cash} 받기', full: '도구 칸이 가득이라 금고로 받습니다' },
+  reward: { title: '도장 선물', enter: '도장 기념입니다. 셋 중 하나 가져가세요.', cashEnter: '도구가 싫으시면 금고에 {cash} 넣어 드리겠습니다.', button: '이걸로 받기', cash: '금고에 {cash} 받기', full: '도구 칸이 가득입니다. 도구를 팔거나 소모품을 버려 칸을 비우면 고를 수 있습니다' },
   // 판 위 옛 연장함(곽 씨 대사는 하게체)
   box: { arrive: '촛불이 크게 흔들립니다. 이 층 어딘가에 옛 연장함이 묻혀 있습니다', dug: '옛 연장함을 캤습니다. 안에 든 도구 하나를 고릅니다', scorched: '그을린 연장함입니다. 쓸 만한 건 하나뿐입니다',
          melt: '불이 닿은 옛 연장함이 녹아 버렸습니다', title: '옛 연장함', kwak: ['내 형님들 시절 물건이로군. 하나 골라 가게.', '녹은 털어 냈네. 쓸 만한 걸로 골라.', '이런 게 아직 묻혀 있었구먼.'],
@@ -1095,6 +1102,9 @@ var Core = (function () {
   // 본뜬 연장: run.owned에서 바로 오른쪽 도구. 소모품 칸이나 빈 칸이면 없음. 본뜬 연장은 하나만 가질 수 있어요
   function mimicTarget(run) { var o = run.owned || [], k = o.indexOf('mimic'); var t = k >= 0 ? o[k + 1] : null; return t && TOOL_BY_ID[t] ? t : null; }
   function mimicHas(run, id) { var mt = mimicTarget(run); if (!mt) return false; return mt === id || (TOOL_BY_ID[mt].fusion || []).indexOf(id) >= 0; }
+  function consHoard(run, stat) {   // 모아 두는 도구: 가진 소모품 수를 능력치로 바꿔요(몽당초 꾸러미, 붕대 상자, 성냥 궤)
+    return (run.owned || []).reduce(function (a, id) { var h = TOOL_BY_ID[id] && TOOL_BY_ID[id].hoard; return h && h.stat === stat ? a + Math.floor(consumableCount(run, h.cons) / h.per) : a; }, 0);
+  }
   function keepWith(run, key) { var id = (run.keeps || []).filter(function (k) { return KEEP_BY_ID[k][key] != null; })[0]; return id ? KEEP_BY_ID[id] : null; }
   // ---------- 캐릭터와 스킬 ----------
   // 캐릭터는 '숫자로 확정할 수 없는 칸을 다루는 방식'이 서로 달라요. 스킬은 X 칸·O 칸을 누를 때만 움직여요(새 버튼 없음).
@@ -1271,7 +1281,7 @@ var Core = (function () {
 
   // ---------- 콤보 ----------
   function streakCapIdx(run) {   // 상한 = 기본 상한 + 더하는 단계 수. 도구 문장은 늘 'n개 단계 더 높이까지'로 적는다(0단계부터 세므로 자리 숫자는 헷갈림)
-    var d = run.d, cap = CONFIG.streakCapIdx + (owns(run, 'crown') ? CONFIG.streakCapPlusHat : 0) + (mimicHas(run, 'crown') ? CONFIG.streakCapPlusHat : 0) + (charOf(run).capPlus || 0) + keepSum(run, 'capPlus') - (gradePen(run).capMinus || 0);
+    var d = run.d, cap = CONFIG.streakCapIdx + (owns(run, 'crown') ? CONFIG.streakCapPlusHat : 0) + (mimicHas(run, 'crown') ? CONFIG.streakCapPlusHat : 0) + (charOf(run).capPlus || 0) + keepSum(run, 'capPlus') - (gradePen(run).capMinus || 0) + consHoard(run, 'cap');
     if (d && d.hp === 1 && owns(run, 'lastcard')) cap += CONFIG.streakCapPlusLastCard * (mimicHas(run, 'lastcard') ? 2 : 1);   // 합친 도구는 재료도 가진 것으로 쳐요. 본뜬 연장이 베끼면 한 번 더
     return Math.min(cap, CONFIG.streakLadder.length - 1);
   }
@@ -1975,8 +1985,8 @@ var Core = (function () {
   function startDay(run) {
     if (run.phase !== 'board' && run.phase !== 'deed' && run.phase !== 'ready' && run.phase !== 'gift') return { ok: false };
     if (run.orders.length && !run.order) chooseOrder(run, 0);
-    var cm = CONFIG.candleMax + (gradePen(run).candle || 0) + (gang(run, 'shallow') ? 10 : 0) - (gang(run, 'rough') ? 10 : 0) + (charOf(run).candleDelta || 0) + keepSum(run, 'candle');
-    var hm = Math.max(1, CONFIG.hpMax + keepSum(run, 'hp') + (gradePen(run).hp || 0));
+    var cm = CONFIG.candleMax + (gradePen(run).candle || 0) + (gang(run, 'shallow') ? 10 : 0) - (gang(run, 'rough') ? 10 : 0) + (charOf(run).candleDelta || 0) + keepSum(run, 'candle') + consHoard(run, 'candle');
+    var hm = Math.max(1, CONFIG.hpMax + keepSum(run, 'hp') + (gradePen(run).hp || 0) + consHoard(run, 'hp'));
     var pay = paymentFor(run.day, run);
     var chunkSrc = pay && (CONFIG.chunks[run.day] || (run.endless ? CONFIG.chunks[CONFIG.days] : null)), chunkSpec = chunkSrc ? Object.assign({}, chunkSrc) : null;   // 끝없는 도장 날은 마지막 도장 날 덩이
     if (chunkSpec) chunkSpec.value = Math.round(chunkSpec.value * gradeMulOf(run));   // 등급 배수는 큰 덩이 값에도(01 14.2)
@@ -3171,8 +3181,8 @@ var Core = (function () {
     return Math.floor((run.paidFor[id] != null ? run.paidFor[id] : TOOL_BY_ID[id].price) * CONFIG.shop.sellBack / 10) * 10;   // 선물로 받은 도구는 0
   }
   function sellBack(run, id) {
-    var payPending = run.phase === 'payment' && run.payment && run.payment.pending;
-    if ((run.phase !== 'shop' && !payPending) || run.owned.indexOf(id) < 0 || !(feat('sellBack') || feat('toolSell'))) return { ok: false };
+    var payPending = run.phase === 'payment' && run.payment && run.payment.pending, giftFull = run.phase === 'gift' && run.giftKind === 'stamp';   // 도장 선물 때도 칸을 비우려고 팔 수 있어요(R152)
+    if ((run.phase !== 'shop' && !payPending && !giftFull) || run.owned.indexOf(id) < 0 || !(feat('sellBack') || feat('toolSell'))) return { ok: false };
     if (!canRemove(run, id, false)) return { ok: false, belt: true };
     var v = sellPrice(run, id);
     run.cash += v; removeTool(run, id); run.stats.sold++;
@@ -3490,7 +3500,7 @@ var Core = (function () {
     nextDay: nextDay, priceOf: priceOf, rerollPrice: rerollPrice, servicePrice: servicePrice, stage: stage, orderPocket: orderPocket, goalInfo: goalInfo, nextPayment: nextPayment, paymentFor: paymentFor,
     deduce: deduce, numAt: numAt, cellAt: cellAt, neighbors: neighbors, orthN: orthN, diagN: diagN, cheb: cheb, liveHaz: liveHaz, idx: idx,
     genFloor: genFloor, usefulCount: usefulCount, checkRule: checkRule, checkFloor: checkFloor, isSolvable: isSolvable, startChainSize: startChainSize, tallyRow: tallyRow, remaining: remaining, shownStair: shownStair, forkOptions: forkOptions,
-    gradePen: gradePen, hashSeed: hashSeed, rngFrom: rngFrom, fmt: fmt, josa: josa, streakMult: streakMult, streakCapIdx: streakCapIdx, hitCost: hitCost, oCost: oCost, crewWage: crewWage, tutorialHeal: tutorialHeal, igniteCost: igniteCost,
+    gradePen: gradePen, consHoard: consHoard, hashSeed: hashSeed, rngFrom: rngFrom, fmt: fmt, josa: josa, streakMult: streakMult, streakCapIdx: streakCapIdx, hitCost: hitCost, oCost: oCost, crewWage: crewWage, tutorialHeal: tutorialHeal, igniteCost: igniteCost,
     isBorder: isBorder, owns: owns, mut: mut, gang: gang, canAct: canAct,
     propagated: propagated, toGift: toGift, chooseGift: chooseGift, floorEstimate: floorEstimate, placeGraffiti: placeGraffiti, floorFromMap: floorFromMap, tutorialFloor: tutorialFloor, walkable: walkable, TUT_TEST: TUT_TEST, planRun: planRun,
     TOOL_BY_ID: TOOL_BY_ID, KEEP_BY_ID: KEEP_BY_ID, seedCode: seedCode, parseSeed: parseSeed, randomSeed: randomSeed, continueEndless: continueEndless, endlessMines: endlessMines, KEEPSAKES: KEEPSAKES, keepSum: keepSum, ORDER_BY_ID: ORDER_BY_ID, CHAR_BY_ID: CHAR_BY_ID, charOf: charOf, innate: innate, debugFillCandle: debugFillCandle, debugEndDay: debugEndDay, debugSkipDay: debugSkipDay,
