@@ -552,7 +552,7 @@ function coachSync() {
     if (!eel) eel = $('boardWrap');
     if ('ev:' + ev.key !== ui.coachKey) {
       ui.coachKey = 'ev:' + ev.key;
-      box.innerHTML = '<b>' + esc(TEXT.coach.tipWho) + '</b>' + esc(ev.text) + '<div class="coachNext"><span></span><button id="coachNextB" class="primary">' + esc(TEXT.coach.ok) + '</button></div>';
+      box.innerHTML = '<b>' + esc(ev.who || TEXT.coach.tipWho) + '</b>' + esc(ev.text) + '<div class="coachNext"><span></span><button id="coachNextB" class="primary">' + esc(TEXT.coach.ok) + '</button></div>';
       $('coachNextB').onclick = function () { ui.evCur = null; ui.coachKey = null; };
     }
     box.style.display = 'block'; box.classList.remove('done', 'note'); box.classList.add('tour');
@@ -669,7 +669,7 @@ function drawBoard(now) {
     if (gr.logged || !graffitiVisible(f, gr, d, now)) return;
     gr.logged = true;
     if (!gr.text) return;
-    if (run.tutorial) { (ui.noteQ || (ui.noteQ = [])).push(gr.text); return; }   // 첫 판: 가르치는 말은 곽 씨 안내 상자로(R144). 기록 칸에는 일어난 일만
+    if (run.tutorial) { (ui.evQ || (ui.evQ = [])).push({ key: 'gr:' + gr.x + ',' + gr.y, text: gr.text, who: TEXT.coach.note, anchor: { cell: { x: gr.x, y: gr.y } } }); return; }   // 첫 판: 낙서도 그 자리를 밝히고 확인(R148, R149). 기록 칸에는 일어난 일만
     run.log.push({ text: gr.text, id: ++run.logSeq, kind: 'note' }); ui.hudDirty = true;
   });
   // 3) 숫자(평소 전체, 좁은 빛 바깥은 흐리게, 불씨는 전부 가림)
@@ -931,7 +931,7 @@ function graffitiVisible(f, gr, d, now) {
   if (gr.after === 'mine' && (gr.mine ? Core.cellAt(f, gr.mine[0], gr.mine[1]).cover !== 'open' : !ui.seenMine)) return false;   // 06 장면 4: 지뢰가 터진 뒤에만
   if (gr.after === 'treasure' && !f.treasuresDug) return false;
   if (gr.watch && !gr.watch.every(function (q) { return Core.neighbors(f, q[0], q[1]).some(function (n) { return n.cover === 'open' && !anim.pend[n.y * BW + n.x]; }); })) return false;
-  if (gr.stairWall && !(f.stair && f.stair.found)) return false;
+  if (gr.stairWall && !(f.stair && (f.stair.found || CONFIG.stairShown))) return false;   // 계단이 처음부터 보이면 막힌 계단 낙서도 도착할 때
   var p = anim.pend[gr.y * BW + gr.x]; if (p && now < p.t) return false;   // 연쇄가 그 자리에 닿은 뒤에 보인다
   return true;
 }
@@ -1037,7 +1037,7 @@ function updateHUD() {
     $('signText').textContent = R.sign;
     var rem = CONFIG.countsShown ? Core.remaining(f) : null;   // 재미 보고서 1주차: 이 층에 남은 보물·지뢰 수
     var boxH = f.box && f.box.state === 'buried' ? '<span data-term="옛 연장함" class="boxGlyph" style="display:inline-flex;align-items:center;gap:2px;margin-right:10px;font-size:13px;color:#ffd25a">' + iconHtml('icons.box', 20) + '연장함</span>' : '';   // 이 층에 옛 연장함이 묻혀 있어요(어느 칸인지는 안 보여요)
-    $('stairSt').innerHTML = (rem ? '<span data-term="남은 보물·지뢰" style="display:inline-flex;align-items:center;gap:2px;margin-right:10px;font-size:14px">' + iconHtml(SPR.ui && SPR.ui.treasure ? 'ui.treasure' : 'gem', 20) + '<b class="px">' + rem.t + '</b><span style="width:6px"></span>' + iconHtml('mine', 20) + '<b class="px">' + rem.m + '</b></span>' : '') + boxH + (f.stair && f.stair.found && f.stair.blocked ? iconHtml('icons.stairsDim', 24) + '<span style="font-size:12px;color:#a59fb3"> 막힘</span>' : CONFIG.stairShown ? '' : f.stair && f.stair.found ? iconHtml('icons.stairs', 24) + '<span style="font-size:12px;color:#c9b49c"> 계단 찾음</span>' : iconHtml('icons.stairsDim', 24) + '<span style="font-size:12px;color:#a59fb3"> 계단 못 찾음</span>');   // 계단이 처음부터 보이면(v22) 열림·닫힘 표시는 뺐어요(R143). 막힌 계단만 알려요   // 그림만으로는 뜻을 알 수 없어 늘 글자를 붙여요
+    $('stairSt').innerHTML = (rem ? '<span data-term="남은 보물·지뢰" style="display:inline-flex;align-items:center;gap:2px;margin-right:10px;font-size:14px">' + iconHtml(SPR.ui && SPR.ui.treasure ? 'ui.treasure' : 'gem', 20) + '<b class="px">' + rem.t + '</b><span style="width:6px"></span>' + iconHtml('mine', 20) + '<b class="px">' + rem.m + '</b></span>' : '') + boxH + (CONFIG.stairShown ? '' : f.stair && f.stair.found ? iconHtml('icons.stairs', 24) + '<span style="font-size:12px;color:#c9b49c"> 계단 찾음</span>' : iconHtml('icons.stairsDim', 24) + '<span style="font-size:12px;color:#a59fb3"> 계단 못 찾음</span>');   // 계단이 처음부터 보이면(v22) 계단 표시는 모두 뺐어요(R143, R149). 막힌 까닭은 도착할 때 낙서 안내와 계단을 누를 때 말해요   // 그림만으로는 뜻을 알 수 없어 늘 글자를 붙여요
   } else { $('floorName').textContent = '지상'; $('signIc').innerHTML = ''; $('signName').textContent = ''; $('signText').textContent = ''; $('stairSt').innerHTML = ''; }
   $('mutIcons').innerHTML = (d && d.mutations || []).map(function (m) { return '<span title="' + esc(MUTATIONS[m].name + ': ' + MUTATIONS[m].today) + '">' + iconHtml('muts.' + m, 24) + '</span>'; }).join('');
   // 판: 날짜(달력·설정 단추는 같은 줄)
@@ -2283,6 +2283,7 @@ function modeClick(p) {
 function clickCell(p) {
   var d = run.d, f = d.floor, c = Core.cellAt(f, p.x, p.y);
   if (ui.mode) { modeClick(p); return; }
+  if (c.stair && f.stair && f.stair.blocked) { say(TEXT.ops.stairBlocked, p); return; }   // 막힌 계단: '가는 길이 없습니다' 대신 까닭을 말해요
   if (c.cover !== 'open') {
     var adj = Core.cheb(d.px, d.py, p.x, p.y) === 1, aimedHere = ui.aim && ui.aim.x === p.x && ui.aim.y === p.y;
     if (!adj && !settings.aim) { var ra0 = Core.approach(run, p.x, p.y); if (!ra0.ok) { noPath(p); return; } adj = true; }   // R93: 조준이 꺼져 있으면 떨어진 칸도 걸어가서 바로
