@@ -303,7 +303,7 @@
 #coachBox b { color: #ffd25a; margin-right: 10px; } #coachBox .prev { color: #7fd17f; font-size: 14px; margin-bottom: 4px; }
 .forkCoach { margin-top: 14px; padding: 10px 14px; background: #2a2418; border: 2px solid #ffd25a; font-size: 15px; line-height: 21px; font-weight: 700; } .forkCoach b { color: #ffd25a; margin-right: 10px; } .forkCoach.shake { animation: coachShake 0.25s; }
 button.coachOn { border-color: #ffd25a; color: #ffd25a; background: #3a3220; animation: coachPulse 1s infinite; } @keyframes coachPulse { 50% { box-shadow: 0 0 0 4px rgba(255,210,90,0.35); } } #coachBox.done { border-color: #7fd17f; } #coachBox.note { border-color: #a8781c; font-weight: 400; }
-#coachBox.tour { z-index: 11; } .coachNext { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-weight: 400; } .coachNext button { font-size: 14px; padding: 6px 18px; }
+#coachBox.tour { z-index: 11; } .tipNote.forced { border: 2px solid #ffd25a; background: #2a2418; font-size: 14px; } .tipNote.forced.shake { animation: coachShake 0.25s; } .coachNext { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-weight: 400; } .coachNext button { font-size: 14px; padding: 6px 18px; }
 #coachFrame { position: absolute; display: none; z-index: 10; border: 2px solid #ffd25a; box-sizing: border-box; pointer-events: none; box-shadow: 0 0 0 3px rgba(255,210,90,0.25); } #coachBox.note b { font-weight: 700; }
 #coachBox.shake { animation: coachShake 0.25s; } @keyframes coachShake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 #cmodal { position: absolute; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; background: rgba(5,4,8,0.72); }

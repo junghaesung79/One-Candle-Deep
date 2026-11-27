@@ -129,7 +129,7 @@ function startNewRun(tutorial, o) {
 function ruleSeen(r) { ui.rulesSeen[r] = true; if (!settings.rulesSeen) settings.rulesSeen = {}; if (!settings.rulesSeen[r]) { settings.rulesSeen[r] = 1; saveSettings(); } }
 function resetView() {
   sched = []; ui.flys.forEach(function (f) { if (f.el.parentNode) f.el.remove(); }); ui.flys = []; ui.pocketPending = 0;
-  ui.sub = null; ui.sel = 0; ui.bubblesSeen = {}; ui.pairHints = 0; ui.seenMine = false; ui.firstBreakDone = false; ui.rulesSeen = {}; ui.bubbleQ = []; hideBubble(); ui.noteQ = []; ui.note = null; ui.coachPrev = null; ui.coachDoneAt = 0; ui.coachKey = null;
+  ui.sub = null; ui.sel = 0; ui.bubblesSeen = {}; ui.pairHints = 0; ui.seenMine = false; ui.firstBreakDone = false; ui.rulesSeen = {}; ui.bubbleQ = []; hideBubble(); ui.noteQ = []; ui.note = null; ui.evQ = []; ui.evCur = null; ui.coachPrev = null; ui.coachDoneAt = 0; ui.coachKey = null;
   ui.shownAt = performance.now(); ui.mode = null; ui.aim = null; ui.judge = null;
   anim.pend = {}; anim.pops = [];
 }
@@ -248,7 +248,7 @@ function drainFx() {
         ui.pocketPending += e.total;
         addFly({ x: p.x, y: p.y - 10, showAt: t0, flyAt: t0 + 300, size: 15, color: '#c9c3d6', pocket: e.total,
                  steps: [{ t: t0, h: iconHtml('pebble', 24) + '자갈 +' + e.total }] });
-        if (e.floorStart && run.tutorial && run.day === 1 && run.d.floor.depth === 1) after(1800, function () { bubble('gravel', TEXT.bubbles.gravel, { el: 'pocketBox', below: true }); });
+        if (run.tutorial) after(e.floorStart ? 1800 : 600, function () { bubble('gravel', TEXT.bubbles.gravel, { el: 'pocketBox', below: true }); });   // 첫 판에서 처음 자갈이 나온 때(R148)
         break;
       }
       case 'gain': {
@@ -377,12 +377,14 @@ var TIP_OF_BUBBLE = { gold: 'chunk', faded: 'faded', boxHere: 'box' };
 function tipSeen(k) { return !!((settings.tips || {})[k] || (settings.bubblesOnce || {})[k] || (k === 'chunk' && (settings.bubblesOnce || {}).gold) || (k === 'box' && (settings.bubblesOnce || {}).boxHere)); }
 function markTip(k) { if (!settings.tips) settings.tips = {}; if (settings.tips[k]) return; settings.tips[k] = true; saveSettings(); }
 // 장면 안 '처음' 한 줄: 처음 만난 장면에서만 보이고, 그 장면에 머무는 동안은 그대로 남아요
-function tipNote(k) {
+function tipNote(k) {   // R148: 처음 만나는 장면 안내는 강제(확인을 눌러야 그 장면의 다른 단추가 눌려요)
   var at = run.phase + ':' + run.day + ':' + run.stamps;
   if (tipSeen(k) && ui.tipAt[k] !== at) return '';
-  markTip(k); ui.tipAt[k] = at;
+  if (!ui.tipAck) ui.tipAck = {};
+  if (ui.tipAck[k] === at) return '';
+  markTip(k); ui.tipAt[k] = at; ui.tipPending = { k: k, at: at };
   var M = TEXT.guide.meet[k];
-  return '<div class="tipNote"><b>' + esc(TEXT.guide.note) + ' · ' + esc(M[0]) + '</b>' + esc(M[1]) + '</div>';
+  return '<div class="tipNote forced"><b>' + esc(TEXT.guide.note) + ' · ' + esc(M[0]) + '</b>' + esc(M[1]) + '<div class="coachNext"><span></span><button id="tipOk" class="primary">' + esc(TEXT.coach.ok) + '</button></div></div>';
 }
 function bubble(key, text, anchor) {
   if (ui.bubblesSeen[key]) return;
@@ -391,8 +393,7 @@ function bubble(key, text, anchor) {
   if (!anyRun && !(run && run.tutorial)) return;
   if (anyRun && !run.tutorial) { if (!settings.bubblesOnce) settings.bubblesOnce = {}; if (settings.bubblesOnce[key]) return; settings.bubblesOnce[key] = true; saveSettings(); }
   ui.bubblesSeen[key] = true;
-  ui.bubbleQ.push({ key: key, text: text, anchor: anchor, at: performance.now() });
-  if (!ui.bubble) nextBubble();
+  (ui.evQ || (ui.evQ = [])).push({ key: key, text: text, anchor: anchor });   // R148: 말풍선 대신 강제 튜토리얼(밝히고 확인)
 }
 function nextBubble() {
   if (coachState()) return;   // 강제 튜토리얼 동안은 말풍선을 미뤄요
@@ -445,20 +446,30 @@ function coachAdvance(step, doneText) {
   run.coachStep = step; ui.coachPrev = doneText || null; ui.coachKey = null;
   if (doneText) { run.log.push({ text: doneText, id: ++run.logSeq, kind: 'good' }); ui.hudDirty = true; }
 }
+// 게임 시스템은 강제 튜토리얼로(R148): 첫 판의 정해진 단계 → 처음 만나는 장면(말풍선 자리) → 주변 한꺼번에 열기 차례
 function coachState() {
-  if (!run || !run.tutorial || run.day !== 1 || !run.d || run.phase !== 'mine') return null;
+  if (!run || run.phase !== 'mine' || !run.d) return null;
+  var t = coachTutState(); if (t) return t;
+  if (!ui.evCur && ui.evQ && ui.evQ.length) ui.evCur = ui.evQ.shift();
+  if (ui.evCur) return { step: 'event', ev: ui.evCur };
+  return coachChord();
+}
+function coachTutState() {
+  if (!run.tutorial || run.day !== 1) return null;
   var f = run.d.floor; if (!f || f.depth !== 1 || !f.coach) return null;
   var st = run.coachStep || 'tour0';
   if (st.indexOf('tour') === 0) { var ti = +st.slice(4); if (ti < TEXT.coach.tour.length) return { step: 'tour', i: ti }; run.coachStep = st = 'treasure'; }
   if (st === 'treasure') { var t = coachCellAt(f, f.coach.treasure); if (!t || t.cover === 'open') { coachAdvance('mine', TEXT.coach.treasureDone); st = 'mine'; } }
-  if (st === 'mine') { var m = coachCellAt(f, f.coach.mine); if (!m || m.cover === 'open') { Core.tutorialHeal(run); ui.hudDirty = true; coachAdvance('mark', TEXT.coach.mineDone); st = 'mark'; } }
+  if (st === 'mine') { var m = coachCellAt(f, f.coach.mine); if (!m || m.cover === 'open') { Core.tutorialHeal(run); ui.hudDirty = true; coachAdvance('markO', TEXT.coach.mineDone); st = 'markO'; } }
+  if (st === 'markO') { var oc = coachCellAt(f, f.coach.oCell); if (!oc || oc.cover === 'open') st = run.coachStep = 'mark'; else if (oc.mark === 2) { coachAdvance('digO', null); st = 'digO'; } }
+  if (st === 'digO') { var od = coachCellAt(f, f.coach.oCell); if (!od || od.cover === 'open') { coachAdvance('mark', null); st = 'mark'; } }
   if (st === 'mark') { var mk = coachCellAt(f, f.coach.blast); if (!mk || mk.cover === 'open') st = 'stair'; else if (mk.mark === 1) { coachAdvance('blast', null); st = 'blast'; } }
   if (st === 'blast') { var bl = coachCellAt(f, f.coach.blast); if (!bl || bl.cover === 'open') { coachAdvance('stair', TEXT.coach.blastDone); st = 'stair'; } }
   if (st === 'stair' && ui.sub === 'fork') { coachAdvance('fork', null); st = 'fork'; }
   if (st === 'fork' && ui.sub !== 'fork') { coachAdvance('done', TEXT.coach.forkDone); ui.coachDoneAt = performance.now(); st = 'done'; }
-  if (st === 'done') return coachChord();
+  if (st === 'done') return null;
   if (st === 'fork') return { step: 'fork' };
-  var q = st === 'treasure' ? f.coach.treasure : st === 'mine' ? f.coach.mine : st === 'mark' || st === 'blast' ? f.coach.blast : f.stair ? [f.stair.x, f.stair.y] : null;
+  var q = st === 'treasure' ? f.coach.treasure : st === 'mine' ? f.coach.mine : st === 'markO' || st === 'digO' ? f.coach.oCell : st === 'mark' || st === 'blast' ? f.coach.blast : f.stair ? [f.stair.x, f.stair.y] : null;
   return q ? { step: st, cell: Core.cellAt(f, q[0], q[1]) } : null;
 }
 function coachCell() { var s = coachState(); return s && s.cell ? s.cell : null; }
@@ -471,6 +482,11 @@ function coachChord() {
 }
 // 밤 화면 강제 튜토리얼(R146): 첫 판에서 처음 여는 상점·도장 날·도장 선물. 곽 씨 안내를 붙이고 누를 단추만 남겨요
 function screenCoach() {
+  var t = screenTutCoach(); if (t) { ui.tipPending = null; return t; }
+  if (ui.tipPending && OV.querySelector('#tipOk')) return { key: null, allow: '#tipOk', mark: '', tip: true };
+  return null;
+}
+function screenTutCoach() {
   if (!run || !run.tutorial || ui.title || ui.sub) return null;
   var T = run.taught || (run.taught = {}), p = run.phase;
   if (p === 'shop' && !(run.deedLater && !run.deedHanded)) {
@@ -495,7 +511,7 @@ function screenCoach() {
   return null;
 }
 function screenCoachDecorate() {
-  var sc = screenCoach(); if (!sc) return;
+  var sc = screenCoach(); if (!sc || sc.tip) return;
   var dlg = OV.querySelectorAll('.dlg'); dlg = dlg[dlg.length - 1]; if (!dlg) return;
   var box = document.createElement('div'); box.id = 'screenCoach'; box.className = 'forkCoach';
   box.innerHTML = '<b>' + esc(TEXT.coach.who) + '</b><span class="ct">' + esc(TEXT.coach[sc.key]) + '</span>' + (sc.next ? '<div class="coachNext"><span></span><button id="coachNextS" class="primary">' + esc(TEXT.coach.next) + '</button></div>' : '');
@@ -508,7 +524,8 @@ function screenCoachClick(e) {   // 밤 화면 강제 튜토리얼: 허락한 �
   var sc = screenCoach(); if (!sc) return;
   var t = e.target.closest('button,[data-buy],[data-gift],[data-tool],[data-fork]'); if (!t) return;
   if (t.id === 'coachNextS') { e.stopPropagation(); run.coachShop = sc.next; renderOverlay(); return; }
-  if (!t.matches(sc.allow)) { e.stopPropagation(); e.preventDefault(); var b = $('screenCoach'); if (b) { b.querySelector('.ct').textContent = TEXT.coach.screenNudge; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); } return; }
+  if (t.id === 'tipOk') { e.stopPropagation(); if (!ui.tipAck) ui.tipAck = {}; ui.tipAck[ui.tipPending.k] = ui.tipPending.at; ui.tipPending = null; OV._key = ''; renderOverlay(); return; }
+  if (!t.matches(sc.allow)) { e.stopPropagation(); e.preventDefault(); var b = $('screenCoach') || OV.querySelector('.tipNote.forced'); if (b && b.querySelector('.ct')) b.querySelector('.ct').textContent = TEXT.coach.screenNudge; if (b) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); } return; }
   if (sc.done && !t.matches('[data-psell],[data-buy],[data-gift],[data-buyb]')) run.taught[sc.done] = true;   // 넘어가는 단추를 누르면 끝
 }
 function coachTourPlace(box, el) {   // 화면 요소 둘러보기: 그 요소만 밝게 남기고 주변 넷을 어둡게, 안내 상자는 옆에
@@ -528,6 +545,20 @@ function coachSync() {
     box = document.createElement('div'); box.id = 'coachBox'; stage.appendChild(box);
     ['coachDimR', 'coachDimB', 'coachDimT', 'coachDimL'].forEach(function (id) { var d = document.createElement('div'); d.id = id; d.className = 'coachDim'; stage.appendChild(d); });
     var fr = document.createElement('div'); fr.id = 'coachFrame'; stage.appendChild(fr);
+  }
+  if (s && s.step === 'event') {   // 처음 만나는 장면(옛 말풍선): 그 요소나 칸만 밝히고 확인을 눌러야 넘어가요
+    var ev = s.ev, eel = ev.anchor && ev.anchor.el ? $(ev.anchor.el) : null;
+    if (!eel && ev.anchor && ev.anchor.cell) { eel = $('coachCellMark'); if (!eel) { eel = document.createElement('div'); eel.id = 'coachCellMark'; eel.style.position = 'absolute'; eel.style.pointerEvents = 'none'; stage.appendChild(eel); } eel.style.left = (BOX + ev.anchor.cell.x * T) + 'px'; eel.style.top = (BOY + ev.anchor.cell.y * T) + 'px'; eel.style.width = T + 'px'; eel.style.height = T + 'px'; }
+    if (!eel) eel = $('boardWrap');
+    if ('ev:' + ev.key !== ui.coachKey) {
+      ui.coachKey = 'ev:' + ev.key;
+      box.innerHTML = '<b>' + esc(TEXT.coach.tipWho) + '</b>' + esc(ev.text) + '<div class="coachNext"><span></span><button id="coachNextB" class="primary">' + esc(TEXT.coach.ok) + '</button></div>';
+      $('coachNextB').onclick = function () { ui.evCur = null; ui.coachKey = null; };
+    }
+    box.style.display = 'block'; box.classList.remove('done', 'note'); box.classList.add('tour');
+    ['coachDimR', 'coachDimB', 'coachDimT', 'coachDimL'].forEach(function (id) { $(id).style.display = 'block'; });
+    coachTourPlace(box, eel);
+    ui.coachWas = true; return;
   }
   if (tour) {
     var el = $(TEXT.coach.tour[s.i][0]), N = TEXT.coach.tour.length;
@@ -562,7 +593,7 @@ function coachSync() {
 }
 function coachNudge(step) {
   var fork = step === true, box = fork ? $('forkCoach') : $('coachBox'); if (!box) return;
-  var t = fork ? TEXT.coach.forkNudge : step === 'chord' ? TEXT.coach.chordNudge : step === 'mark' ? TEXT.coach.markNudge : step === 'blast' ? TEXT.coach.blastNudge : TEXT.coach.nudge;
+  var t = fork ? TEXT.coach.forkNudge : step === 'chord' ? TEXT.coach.chordNudge : step === 'markO' ? TEXT.coach.markONudge : step === 'digO' ? TEXT.coach.digONudge : step === 'mark' ? TEXT.coach.markNudge : step === 'blast' ? TEXT.coach.blastNudge : TEXT.coach.nudge;
   box.innerHTML = '<b>' + esc(TEXT.coach.who) + '</b>' + esc(t);
   box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
 }
@@ -1126,7 +1157,7 @@ function updateHUD() {
   if (ui.mode) lg.innerHTML = '<span class="acc" style="font-weight:700">' + esc(ui.mode.kind === 'probe' ? TEXT.ops.probe : ui.mode.kind === 'cuse' ? TEXT.cons.armed : ui.mode.kind === 'tuse' ? Core.TOOL_BY_ID[ui.mode.id].active.aim : TEXT.ops.powder) + '</span>';   // 고르기 상태 안내(화면 아래 한 줄)
   else if (ui.judge && d && run.phase === 'mine') lg.innerHTML = iconHtml('mine', 20) + ' <b class="' + (ui.judge.kind === 'known' ? 'warnTxt' : 'acc') + '">' + esc(ui.judge.text) + '</b>';
   else if (d && d.embersOn) lg.innerHTML = '<span class="warnTxt" style="font-weight:700">불씨 다섯 번입니다. 지뢰를 터뜨리면 쓰러집니다</span><span class="sep">|</span><span class="muted">' + TEXT.ember.bar + '</span>';
-  else lg.innerHTML = run.tutorial ? '<span class="px" style="color:' + NUMC[2] + ';font-size:16px">2</span> ' + iconHtml('mine', 20) + iconHtml(SPR.ui && SPR.ui.treasure ? 'ui.treasure' : 'gem', 20) + ' <b>숫자 = 주변 8칸의 지뢰 + 보물</b><span class="sep">|</span><span class="muted">오른쪽 클릭: 분필 X → O → 지움</span>' : '';   // 첫 판에서 배웠으면 줄만 남겨요
+  else lg.innerHTML = '';   // R148: 숫자 뜻과 분필 조작은 강제 튜토리얼이 가르쳐서 이 줄은 뺐어요   // 첫 판에서 배웠으면 줄만 남겨요
   var o = run.order, ol = '';
   if (o) { var def = Core.ORDER_BY_ID[o.id]; ol = '주문: ' + esc(def.text) + ' (' + Math.min(o.prog, def.goal) + '/' + def.goal + ')' + (o.done ? ' <span class="acc">달성</span>' : o.failed ? ' <span class="muted">못 이룸</span>' : ''); }
   $('orderLine').innerHTML = ol;
@@ -2376,11 +2407,11 @@ board.addEventListener('mousedown', function (e) {
   flushAll(); bubbleOnAction();
   var p = boardCell(e); if (!p) return;
   var cs = coachState();
-  if (cs && cs.step === 'tour') return;   // 화면 둘러보기 동안 판은 쉬어요
+  if (cs && (cs.step === 'tour' || cs.step === 'event')) return;   // 화면 둘러보기·처음 만나는 장면 동안 판은 쉬어요
   var cc = cs && cs.cell;
   if (cc) {   // 강제 튜토리얼: 할 칸에 할 일(캐기·X 긋기·발파)과 걸어가는 것만 돼요
     var tc = Core.cellAt(run.d.floor, p.x, p.y), onT = p.x === cc.x && p.y === cc.y;
-    var okClick = cs.step === 'mark' ? (e.button === 2 ? onT : tc.cover === 'open') : cs.step === 'chord' ? (e.button === 0 && onT) : (e.button === 0 && (tc.cover === 'open' || onT));
+    var okClick = cs.step === 'mark' || cs.step === 'markO' ? (e.button === 2 ? onT : tc.cover === 'open') : cs.step === 'chord' ? (e.button === 0 && onT) : (e.button === 0 && (tc.cover === 'open' || onT));
     if (!okClick) { coachNudge(cs.step); return; }
     if (cs.step === 'chord') { if (!run.taught) run.taught = {}; run.taught.chord = true; }
   }
