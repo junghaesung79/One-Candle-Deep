@@ -89,6 +89,8 @@
   .panel[data-rar="5"], .slot[data-rar="5"] { border-color: #d9a62a; }   /* 희귀도 색(관습 순서, R125): 일반 회색, 고급 녹색, 희귀 청색, 합침 보라, 유물 금색 */
   .tipNote { background: #2a2418; border: 1px solid #a8781c; padding: 6px 10px; margin: 6px 0 8px; font-size: 13px; line-height: 18px; color: #efe7d6; }   /* 처음 만남 풀이 한 줄(R124) */
   .tipNote b { color: #ffd25a; margin-right: 6px; }
+  .dlg .tipNote.forced { position: absolute; left: 22px; right: 22px; bottom: 58px; z-index: 6; margin: 0; padding: 10px 14px; box-shadow: 0 6px 24px rgba(0,0,0,0.6); }   /* '처음' 안내는 창 위에 겹쳐 떠요. 확인을 눌러도 창 안 줄이 움직이지 않게 */
+  .dlg:has(.tipNote.forced)::after { content: ''; position: absolute; inset: 0; background: rgba(11,10,16,0.55); z-index: 5; pointer-events: none; }   /* 안내가 떠 있는 동안 창을 어둡게 */
   .gRow { display: flex; gap: 12px; padding: 5px 0; border-bottom: 1px solid #2a2633; font-size: 14px; line-height: 20px; } .gRow b { flex: none; width: 150px; color: #ffd25a; } .gRow.unseen { color: #6f6880; } .gRow.unseen b { color: #6f6880; }
   .slot { width: 48px; height: 48px; background: #2a2633; border: 2px solid #34303f; box-sizing: border-box; display: flex; align-items: center; justify-content: center; position: relative; transition: transform 0.08s; }
   .slot.empty { border-style: dashed; background: transparent; }
