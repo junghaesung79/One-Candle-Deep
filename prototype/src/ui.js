@@ -1627,7 +1627,7 @@ function finalHtml() {
     if (unlocked) ui.unlockShown = true;
     saveSettings();
     var EN = F.endless;
-    h = '<div class="dim" style="background:#14121a"></div><div class="dlg" style="width:800px"><h2>' + (EN ? esc(TEXT.endless.title.replace('{day}', EN.day)) : CONFIG.days + '일째 · 마지막 도장을 찍었습니다. ' + gradeName(run.grade) + '은 이제 내 것입니다') + '</h2>' + (EN ? '<div class="sub">' + esc(TEXT.endless.sub.replace('{n}', EN.stamps)) + '</div>' : '') +
+    h = '<div class="dim" style="background:#14121a"></div><div class="dlg" style="width:800px"><h2>' + (EN ? esc(TEXT.endless.title.replace('{day}', EN.day)) : F.early ? F.early.day + '일째 · 남은 도장을 미리 모두 찍었습니다. ' + gradeName(run.grade) + '은 이제 내 것입니다' : CONFIG.days + '일째 · 마지막 도장을 찍었습니다. ' + gradeName(run.grade) + '은 이제 내 것입니다') + '</h2>' + (EN ? '<div class="sub">' + esc(TEXT.endless.sub.replace('{n}', EN.stamps)) + '</div>' : F.early ? '<div class="sub">' + F.early.daysLeft + '일 앞당겨 다 갚았습니다</div>' : '') +
       (EN ? '<div style="font-size:20px;margin:14px 0">버틴 날 <b class="px acc" style="font-size:26px">' + EN.day + '</b>일째 <span class="sub" style="font-size:14px">남긴 돈 ' + fmt(F.score) + '</span></div>' : '<div style="font-size:20px;margin:14px 0">남긴 돈 (이번 판 점수) <b class="px acc" style="font-size:26px">' + fmt(F.score) + '</b></div>') +
       '<div class="sub">' + (run.daily ? TEXT.daily + ' ' + run.daily + ' · ' : '') + (best ? (EN ? '이 광산 끝없는 갱 최고 ' + best + '일째' : '이 광산 최고 점수 ' + fmt(best)) + (isNew ? ' → <span class="acc">새 기록</span>' : '') : '이 광산 첫 기록') + '</div>' +
       (unlocked ? '<div class="panel" style="padding:6px 12px;margin-top:8px;border-color:#a8781c"><b class="acc">' + gradeName((run.grade || 1) + 1) + '</b>이 열렸습니다. 불리한 조건이 하나 더 붙습니다. 판 준비에서 고릅니다</div>' : '') +
@@ -1652,7 +1652,8 @@ function shopHtml(merchant) {
   var h = '<div class="dim" style="' + (merchant ? '' : 'background:#14121a') + '"></div><div class="dlg" style="width:1080px;height:636px;display:flex;flex-direction:column;padding:14px 22px;' + (eve ? 'border-color:#c4432b' : '') + '">';
   h += '<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin-bottom:4px">' + (merchant ? '상인 방 · 광산 안 (산 도구는 바로 효과)' : '지상 · ' + run.day + '일째 밤 · 상인 심 씨') + (eve ? ' <span class="badge">내일 도장 찍는 날</span>' : '') + '</h2><div style="font-size:16px">' + iconHtml('coins', 20) + ' 금고 <b class="px acc">' + fmt(run.cash) + '</b></div></div>';
   h += '<div style="font-size:15px;margin-bottom:4px">' + goalLine(run) + '</div>';
-  if (!merchant) h += tipNote('flow') || (S.fuse && S.fuse.length ? tipNote('fuse') : '') || (S.rerolls ? tipNote('reroll') : '');
+  var PO = !merchant && Core.payOffInfo(run);
+  if (!merchant) h += (PO && PO.ok ? tipNote('payoff') : '') || tipNote('flow') || (S.fuse && S.fuse.length ? tipNote('fuse') : '') || (S.rerolls ? tipNote('reroll') : '');
   h += '<div class="sub" style="font-size:14px;margin-bottom:8px">상인 심 씨: "' + esc(merchant ? '금고 돈으로만 받아. 산 도구는 지금부터 효과가 나.' : TEXT.shopTalk[run.day % TEXT.shopTalk.length]) + '"</div>';
   h += '<div style="display:flex;gap:16px;flex:1;min-height:0"><div style="flex:1.6;display:flex;flex-direction:column;gap:6px">';
   S.stock.forEach(function (id, i) {
@@ -1696,7 +1697,7 @@ function shopHtml(merchant) {
   if (CONFIG.shop.cons) h += '<div class="lbl" style="margin-top:6px" data-term="버튼으로 쓰는 것">버튼으로 쓰는 것</div><div class="note">' + [(probe ? '두드려 보기' : '')].concat(run.cons.map(function (a) { return Core.TOOL_BY_ID[a.id].name + ' ×' + a.n; })).filter(Boolean).join(' · ') + (run.cons.length ? '' : (probe ? ' · ' : '') + '한 번 쓰는 물건은 없습니다') + '</div>';   // v2.2에는 한 번 쓰는 물건이 없어서 이 줄을 빼요(두드려 보기는 청진 망치가 도구 줄에 있어요)
   h += '<div class="panel" id="shopDesc" style="padding:8px 10px;margin-top:auto;min-height:80px;font-size:13px;line-height:18px"><span class="muted">물건에 마우스를 올리면 설명과 엮이는 도구가 보입니다.</span></div></div></div>';
   h += '<div style="display:flex;justify-content:flex-end;gap:10px;align-items:center;margin-top:8px">' +
-    (merchant ? '<button class="primary" id="oLeave">나가기: 지하 ' + run.room.next + '층(' + RULES[run.room.rule || 'plain'].name + ')</button>' : '<button class="primary" id="oDay">다음 날로</button>') + '</div></div>';
+    (PO && PO.ok ? '<button id="oPayOff">남은 도장 모두 찍기 −' + fmt(PO.total) + '</button>' : '') + (merchant ? '<button class="primary" id="oLeave">나가기: 지하 ' + run.room.next + '층(' + RULES[run.room.rule || 'plain'].name + ')</button>' : '<button class="primary" id="oDay">다음 날로</button>') + '</div></div>';
   return h;
 }
 // 안내서(R124): 목적과 흐름, 기본, 만난 것. 만나지 않은 것은 ???로
@@ -1935,6 +1936,7 @@ function bindOverlay() {
   on('oHp', function () { Core.springChoose(run, 'hp'); afterAction(); }); on('oCd', function () { Core.springChoose(run, 'candle'); afterAction(); });
   on('oNext', settleNext); on('oPay', payNext);
   on('oReroll', function () { Core.reroll(run); renderOverlay(); ui.hudDirty = true; });
+  on('oPayOff', function () { var I = Core.payOffInfo(run); if (!I || !I.ok) return; askConfirm('남은 도장 ' + I.count + '번 값 ' + fmt(I.total) + '을 지금 모두 내고 판을 끝내시겠습니까? 남은 ' + I.daysLeft + '일은 캐지 않습니다', function () { if (Core.payOff(run).ok) { ui.shownAt = performance.now(); ui.hudDirty = true; renderOverlay(); } }, { yes: '모두 찍기', no: '두기' }); });
   on('oDay', goNextDay); on('oLeave', function () { Core.leaveRoom(run); afterAction(); });
   on('oService', function () { Core.merchantService(run); drainFx(); renderOverlay(); });
   on('oAgain', function () { startNewRun(false, { grade: run.grade, daily: !!run.daily }); });
@@ -2448,7 +2450,7 @@ board.addEventListener('mousedown', function (e) {
   if (e.button === 2) {   // 오른쪽 클릭: 고르기 상태면 취소, 아니면 분필 순환(거리 제한 없음)
     if (ui.mode) { ui.mode = null; ui.hudDirty = true; return; }
     ui.dayClicks = (ui.dayClicks || 0) + 1;
-    var c = Core.cellAt(run.d.floor, p.x, p.y); if (c.cover !== 'open') { if (Core.mark(run, p.x, p.y).faded) { var fq = stageXY(p.x, p.y); addFly({ x: Math.max(160, Math.min(650, fq.x)), y: fq.y - 30, showAt: 0, flyAt: null, fadeAt: 1400, size: 13, rise: 8, color: '#c8c0b0', steps: [{ t: 0, h: esc(TEXT.faded.locked) }] }); } else ui.chalkHintDone = true; } afterAction(); return;
+    var c = Core.cellAt(run.d.floor, p.x, p.y); if (c.cover !== 'open') { var mk = Core.mark(run, p.x, p.y); if (mk.faded) { var fq = stageXY(p.x, p.y); addFly({ x: Math.max(160, Math.min(650, fq.x)), y: fq.y - 30, showAt: 0, flyAt: null, fadeAt: 1400, size: 13, rise: 8, color: '#c8c0b0', steps: [{ t: 0, h: esc(mk.given ? TEXT.faded.lockedGiven : TEXT.faded.locked) }] }); } else ui.chalkHintDone = true; } afterAction(); return;
   }
   if (e.button !== 0) return;
   ui.dayClicks = (ui.dayClicks || 0) + 1;

@@ -864,7 +864,7 @@ var TEXT = {   // 화면 문구: 02 최신본(R55 해요체, R51 '도장' 표기
            loanUsed: '심 씨 외상은 한 판에 한 번입니다', lastNo: '마지막 도장은 빌릴 수 없습니다', giveUp: '계약 해지', payNow: '도장 찍기', loanLine: '심 씨 빚 {n}이(가) 다음 도장에 붙었습니다' },
   keep: { dug: '옛 연장함을 캤습니다. 안에 유물이 하나 들어 있습니다', title: '옛 연장함 · 유물', kwak: '이건 연장이 아니라 사람 물건이로군. 챙기든 두고 가든 자네 뜻이네.', take: '챙기기', leave: '두고 가기',
           took: '{name} 챙겼습니다. 이 판 끝까지 남습니다', left: '유물을 두고 왔습니다', note: '유물은 도구 칸을 쓰지 않고, 팔 수 없고, 이 판 끝까지 남습니다', row: '유물' },
-  faded: { first: '벽에 바랜 분필 자국이 남아 있습니다. 앞서 다녀간 광부가 그은 거라 늘 맞습니다', locked: '오래된 자국이라 지워지지 않습니다' },
+  faded: { first: '벽에 바랜 분필 자국이 남아 있습니다. 앞서 다녀간 광부가 그은 거라 늘 맞습니다', locked: '오래된 자국이라 지워지지 않습니다', lockedGiven: '확실한 지뢰라 지워지지 않습니다' },
   unknownTool: '이름 모를 연장', unknownKeep: '이름 모를 유물', revealed: '이름이 열렸습니다',
   // 첫 판 첫 보물 강제 튜토리얼(R142): 화면을 어둡게 하고 빛나는 칸만 남겨 캐게 해요. 곽 씨 하게체, 끝 줄은 합니다체
   coach: { treasure: '지뢰찾기 숫자와는 다르네. 숫자는 지뢰와 보물을 함께 세지. 빛나는 칸을 캐 보게.', treasureDone: '숫자 1이 센 것은 이 보물이었습니다.',
@@ -957,7 +957,8 @@ var TEXT = {   // 화면 문구: 02 최신본(R55 해요체, R51 '도장' 표기
       chunk: ['큰 덩이', '도장 찍는 날마다 큰 보물이 묻힙니다. 금빛 테두리 안 칸을 다 캐야 값을 받고, 숫자는 덩이를 칸마다 따로 셉니다.'],
       faded: ['바랜 분필 자국', '앞서 다녀간 광부가 그은 X와 O입니다. 늘 맞고, 오른쪽 클릭으로도 바뀌지 않습니다.'],
       loan: ['심 씨 외상', '도장 값이 모자라는 밤, 한 판에 한 번 심 씨에게 모자란 만큼 빌릴 수 있습니다. 다음 도장 날 더 얹어 갚습니다.'],
-      endless: ['끝없는 갱', '마지막 도장 뒤에도 사흘마다 1.5배 도장을 찍으며 버틸 수 있습니다. 버틴 날이 기록이 됩니다.']
+      endless: ['끝없는 갱', '마지막 도장 뒤에도 사흘마다 1.5배 도장을 찍으며 버틸 수 있습니다. 버틴 날이 기록이 됩니다.'],
+      payoff: ['남은 도장 모두 찍기', '금고가 남은 도장 값을 모두 덮었습니다. 지금 한꺼번에 내고 판을 끝낼 수 있습니다. 끝낸 뒤 끝없는 갱으로 이어 갈 수도 있습니다. 더 캐서 남길 돈을 늘리려면 그대로 다음 날로 가면 됩니다.']
     }
   },
   axisName: { '콤보': '콤보 도구', '발파': '발파 도구', '와르르': '와르르 도구', '분필': '분필 도구', '정보': '정보 도구', '열림': '열림 도구', '보물': '보물 도구', '깊이': '깊이·하루 도구', '금고': '금고·칸 도구', '소모품': '소모품 도구', '': '두루 쓰는 도구' },
@@ -2585,6 +2586,7 @@ var Core = (function () {
     var c = cellAt(run.d.floor, x, y);
     if (!c || !covered(c) || c.sealed) return { ok: false };
     if (c.faded) { fx(run, { t: 'chalkDust', x: x, y: y }); return { ok: false, faded: true }; }   // 바랜 자국은 그대로예요
+    if (c.mark === 1 && c.givenX) { fx(run, { t: 'chalkDust', x: x, y: y }); return { ok: false, faded: true, given: true }; }   // 도구·스킬이 확실한 지뢰에 그어 준 X도 그대로예요(R154)
     c.mark = to != null ? to : (c.mark + 1) % 3;
     c.givenX = false;
     if (run.record && run.d) run.d.rec.marks++;
@@ -3083,6 +3085,27 @@ var Core = (function () {
     openShop(run);
     return { ok: true };
   }
+  // ---------- 미리 다 갚기(R154) ----------
+  // 밤 상점에서, 금고가 남은 도장 값을 모두 덮을 때만. 남은 도장을 오늘 날짜로 한꺼번에 찍고 판을 끝내요(끝없는 갱으로 이어 갈 수 있음)
+  function payOffInfo(run) {
+    if (run.phase !== 'shop' || run.endless || run.tutorial) return null;
+    var rest = pays(run).slice(run.stamps);
+    if (!rest.length) return null;
+    var total = rest.reduce(function (a, p) { return a + p.amount; }, 0);
+    return { total: total, count: rest.length, ok: run.cash >= total, daysLeft: Math.max(0, CONFIG.days - run.day) };
+  }
+  function payOff(run) {
+    var I = payOffInfo(run); if (!I || !I.ok) return { ok: false };
+    var P = pays(run);
+    run.cash -= I.total;
+    for (var i = run.stamps; i < P.length; i++) P[i].day = run.day;   // 오늘 찍은 것으로. 끝없는 도장은 오늘부터 사흘마다
+    run.stamps = P.length; run.loan = null;
+    run.payment = { ok: true, pending: false, idx: P.length, amount: I.total, short: 0, early: true };
+    run.paidOff = { day: run.day, daysLeft: I.daysLeft, total: I.total, count: I.count };
+    finish(run, true);
+    run.final.early = run.paidOff;
+    return { ok: true, final: true, total: I.total };
+  }
   // ---------- 끝없는 갱 ----------
   function addEndlessPay(run) {   // 다음 끝없는 도장: 사흘 뒤, 직전 도장의 1.5배
     var P = pays(run), last = P[P.length - 1], E = CONFIG.endless;
@@ -3500,7 +3523,7 @@ var Core = (function () {
     gradePen: gradePen, consHoard: consHoard, hashSeed: hashSeed, rngFrom: rngFrom, fmt: fmt, josa: josa, streakMult: streakMult, streakCapIdx: streakCapIdx, hitCost: hitCost, oCost: oCost, crewWage: crewWage, tutorialHeal: tutorialHeal, igniteCost: igniteCost,
     isBorder: isBorder, owns: owns, mut: mut, gang: gang, canAct: canAct,
     propagated: propagated, toGift: toGift, chooseGift: chooseGift, floorEstimate: floorEstimate, placeGraffiti: placeGraffiti, floorFromMap: floorFromMap, tutorialFloor: tutorialFloor, walkable: walkable, TUT_TEST: TUT_TEST, planRun: planRun,
-    TOOL_BY_ID: TOOL_BY_ID, KEEP_BY_ID: KEEP_BY_ID, seedCode: seedCode, parseSeed: parseSeed, randomSeed: randomSeed, continueEndless: continueEndless, endlessMines: endlessMines, KEEPSAKES: KEEPSAKES, keepSum: keepSum, ORDER_BY_ID: ORDER_BY_ID, CHAR_BY_ID: CHAR_BY_ID, charOf: charOf, innate: innate, debugFillCandle: debugFillCandle, debugEndDay: debugEndDay, debugSkipDay: debugSkipDay,
+    TOOL_BY_ID: TOOL_BY_ID, KEEP_BY_ID: KEEP_BY_ID, seedCode: seedCode, parseSeed: parseSeed, randomSeed: randomSeed, continueEndless: continueEndless, payOffInfo: payOffInfo, payOff: payOff, endlessMines: endlessMines, KEEPSAKES: KEEPSAKES, keepSum: keepSum, ORDER_BY_ID: ORDER_BY_ID, CHAR_BY_ID: CHAR_BY_ID, charOf: charOf, innate: innate, debugFillCandle: debugFillCandle, debugEndDay: debugEndDay, debugSkipDay: debugSkipDay,
     toolBadge: toolBadge
   };
 })();

@@ -126,7 +126,7 @@ export interface CoreApi {
   shownStair(f: Floor): number;
   hashSeed(...parts: number[]): number;
   hit(run: Run, x: number, y: number): ActResult;
-  mark(run: Run, x: number, y: number, to?: number): { ok: boolean; mark?: number; faded?: boolean };
+  mark(run: Run, x: number, y: number, to?: number): { ok: boolean; mark?: number; faded?: boolean; given?: boolean };
   probe(run: Run, x: number, y: number): unknown;
   /** byTool: 도구가 예약한 발파(화약 장갑). 옆 칸이 아니어도, 촛불이 0이어도 터져요 */
   ignite(run: Run, x: number, y: number, free?: boolean, byTool?: boolean): ActResult;
