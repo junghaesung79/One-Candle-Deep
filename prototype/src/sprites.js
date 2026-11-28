@@ -339,7 +339,7 @@ function iconHtml(name, size, cls) {
     quake: mut(['', '...r', '..r.r.......r', '.r...r.....r.r', 'r.....r...r...r', '.......r.r', '........r', '', '', '....r', '...r.r....r', '..r...r..r.r', '.r.....rr...r'], { r: '#e5484d' })
   };
   })();
-  // 도구·유물 아이콘(10×10). 비슷한 것끼리 모양이 겹치지 않게: 명함(가로, 겹친 두 장)과 마지막 패(세로, 스페이드), 무쇠 투구(단단)와 금 간 투구(쪼개짐), 굵은 초(뭉툭, 촛농)와 화면의 초
+  // 도구·유물 아이콘(16×16, 2026-11-29에 다시 그림). 비슷한 것끼리 모양이 겹치지 않게: 명함(가로, 겹친 두 장)과 마지막 패(세로, 스페이드), 무쇠 투구(단단)와 금 간 투구(쪼개짐), 굵은 초(뭉툭, 촛농)와 화면의 초
   // 도구·유물·소모품 그림(16×16, 32·48로 보면 칸이 또렷해요). 줄은 '/'로 나누고, 기본 색 IP에 그림마다 덧칠
   // o 테두리, w·W 종이, y·Y·h 금, f·F 불꽃, r·R·e 빨강, g·G·s·d·D 쇠, b·B·c 나무·가죽, t·T·u 청록, n·N·m 풀, k·K 살, L·l 밀랍, p·P·q 자주
   var IP = {o: '#1a120b', O: '#3d2a1c', w: '#efe7d6', W: '#c9c0ad', v: '#fffaf0', y: '#f2c14e', Y: '#b8862e', h: '#fff1b8', f: '#ffd25a', F: '#e0603a', r: '#c4432b', R: '#7a2f28', e: '#e8826a', g: '#9aa0b0', G: '#d9dde6', s: '#5d6270', d: '#3a3542', D: '#24212b', b: '#9a6532', B: '#6b4a30', c: '#c9894a', t: '#5fe0e8', T: '#2a8a96', u: '#d4fafc', n: '#6aa84f', N: '#3a6a32', m: '#a8e07a', k: '#e0b080', K: '#b07850', L: '#fbf4e4', l: '#d9ccb2', p: '#9a4a7a', P: '#5e2a4c', q: '#c87aa8'};
@@ -472,18 +472,82 @@ function iconHtml(name, size, cls) {
   SPR.icons.nugget = SPR.nugget; SPR.icons.gem = SPR.gem;
 })();
 
-// 오른쪽 패널 단추 그림(12×12): 달력, 설정. 화면 위 표시(10×10): 남은 보물, 콤보
+// 오른쪽 패널 단추 그림과 화면 위 표시(16×16): 달력, 설정, 남은 보물, 콤보. 32·16으로 정수배 표시
 SPR.ui = {
-  cal: mkSprite(["..k.....k...", ".rkrrrrrkrr.", ".rrrrrrrrrr.", ".wwwwwwwwww.", ".wdwwdwwdww.", ".wwwwwwwwww.", ".wdwwdwwyyw.", ".wwwwwwwyyw.", ".wdwwdwwwww.", ".wwwwwwwwww.", ".ssssssssss.", "............"],
-    { k: '#c9c3d6', r: '#c4432b', w: '#e9dfc8', d: '#8a8496', y: '#e0a526', s: '#8a8496' }),
-  gear: mkSprite([".....gg.....", "..g.gggg.g..", ".gggggggggg.", "..gggddggg..", ".gggd..dggg.", "gggd....dggg", "gggd....dggg", ".gggd..dggg.", "..gggddggg..", ".gggggggggg.", "..g.gggg.g..", ".....gg....."],
-    { g: '#c9c3d6', d: '#6f6880' }),
-  // 남은 보물(등급 없이): 흙 더미 위 반짝임. 금 알갱이·보석·금잔 어느 하나로 보이지 않게(10×10)
-  treasure: mkSprite(["...w......", "...w....w.", "..wyw..www", "wwyhyww.w.", "..wyw.....", "...w......", "...w......", "..dddddd..", ".ddgdddcd.", "dddddgdddd"],
-    { w: '#fff4c2', y: '#ffd25a', h: '#ffffff', d: '#80583a', g: '#f2c14e', c: '#5fe0e8' }),
-  // 콤보: 맞물린 사슬 고리 둘(보물을 잇달아 캔다는 뜻). 불꽃·초와 헷갈리지 않게(10×10)
-  combo: mkSprite(["..........", "......YY..", ".....Y..Y.", "....Y...Y.", "...Yyy.Y..", "...Y..y...", "..y.YYy...", ".y...y....", ".y..y.....", "..yy......"],
-    { y: '#f2c14e', Y: '#b8862a' })
+  cal: mkSprite([
+    "...kk....kk.....",
+    "..okko..okko....",
+    ".orrrrrrrrrrro..",
+    ".oRRRRRRRRRRRo..",
+    ".orrrrrrrrrrro..",
+    ".owwwwwwwwwwwo..",
+    ".owdwwdwwdwwdo..",
+    ".owwwwwwwwwwwo..",
+    ".owdwwdwwdwwdo..",
+    ".owwwwwwwwwwwo..",
+    ".owdwwdwwyyywo..",
+    ".owwwwwwwyyywo..",
+    ".owdwwdwwyyywo..",
+    ".owwwwwwwwwwwo..",
+    ".ossssssssssso..",
+    "..ooooooooooo..."],
+    { k: '#c9c3d6', o: '#1a120b', r: '#c4432b', R: '#e0604a', w: '#e9dfc8', d: '#8a8496', y: '#e0a526', s: '#b8ab92' }),
+  gear: mkSprite([
+    "......oooo......",
+    "...oo.oggo.oo...",
+    "..oggoogGgoggo..",
+    "..ogGggggggggo..",
+    "...oggggggggo...",
+    ".oogggddddgggoo.",
+    ".oGggdo..odgggo.",
+    ".oggdo....odggo.",
+    ".oggdo....odggo.",
+    ".ogggdo..odgggo.",
+    ".oogggddddgggoo.",
+    "...oggggggggo...",
+    "..oggggggggggo..",
+    "..oggoogggoggo..",
+    "...oo.oggo.oo...",
+    "......oooo......"],
+    { o: '#1a120b', g: '#c9c3d6', G: '#eeeaf4', d: '#6f6880' }),
+  // 남은 보물(등급 없이): 흙 더미 위 반짝임. 금 알갱이·보석·금잔 어느 하나로 보이지 않게
+  treasure: mkSprite([
+    "....w...........",
+    "....w......w....",
+    "...wyw....www...",
+    "wwwyhywww..w....",
+    "...wyw..........",
+    "....w...........",
+    "....w...........",
+    "................",
+    ".....oooooo.....",
+    "...ooddddddoo...",
+    "..oddgddddcddo..",
+    ".oddgGddddddddo.",
+    ".oddddddcdgdddo.",
+    "oddddddddgGddddo",
+    "oDDDDDDDDDDDDDDo",
+    ".oooooooooooooo."],
+    { w: '#fff4c2', y: '#ffd25a', h: '#ffffff', o: '#1a120b', d: '#80583a', D: '#5a3d28', g: '#f2c14e', G: '#fff1b8', c: '#5fe0e8' }),
+  // 콤보: 맞물린 사슬 고리 둘(보물을 잇달아 캔다는 뜻). 불꽃·초와 헷갈리지 않게
+  combo: mkSprite([
+    "................",
+    ".........oooo...",
+    "........oYYYYo..",
+    ".......oYo..oYo.",
+    "......oYo....Yo.",
+    "......oYo...oYo.",
+    "....ooooYo.oYo..",
+    "...oyyyyoYoYo...",
+    "..oyo..oYYYo....",
+    ".oyo....oo......",
+    ".oyo...oyo......",
+    ".oyo..oyo.......",
+    "..oyoyyo........",
+    "...oyyo.........",
+    "....oo..........",
+    "................"],
+    { o: '#1a120b', y: '#f2c14e', Y: '#b8862a' })
 };
 
 export { SPR, mkSprite, sprUrl, iconHtml };

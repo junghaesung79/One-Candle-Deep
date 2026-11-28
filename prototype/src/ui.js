@@ -840,7 +840,7 @@ function drawBoard(now) {
         var al2 = k < 700 ? 1 : 1 - (k - 700) / 250, hgt = Math.min(1, k / 180) * PY + T;
         var grd = g.createLinearGradient(0, PY + T, 0, PY + T - hgt); grd.addColorStop(0, p.scorch ? 'rgba(165,159,179,0.55)' : 'rgba(255,210,90,0.6)'); grd.addColorStop(1, 'rgba(255,210,90,0)');
         g.globalAlpha = al2; g.fillStyle = grd; g.fillRect(PX + 8, PY + T - hgt, T - 16, hgt);
-        var up2 = Math.min(1, k / 200), sz2 = 40 + 36 * up2; g.drawImage(SPR.icons.box, PX + 24 - sz2 / 2, PY + 24 - 22 * up2 - sz2 / 2, sz2, sz2); g.globalAlpha = 1;
+        var up2 = Math.min(1, k / 200), sz2 = 32 + 32 * up2; g.drawImage(SPR.icons.box, PX + 24 - sz2 / 2, PY + 24 - 22 * up2 - sz2 / 2, sz2, sz2); g.globalAlpha = 1;
       }
     } else if (p.kind === 'chalkDust') {   // 바랜 자국을 문지르면 분필 가루만 날려요
       if (k < 500) { var da = 1 - k / 500; g.fillStyle = 'rgba(200,192,176,' + (0.8 * da).toFixed(2) + ')'; for (var di = 0; di < 7; di++) { var dx = ((di * 37) % 13) - 6, dy = -k / 40 - ((di * 23) % 7); g.fillRect(PX + T / 2 + dx * (1 + k / 250), PY + T / 2 + dy, 2, 2); } }
