@@ -92,7 +92,8 @@
   .gRow { display: flex; gap: 12px; padding: 5px 0; border-bottom: 1px solid #2a2633; font-size: 14px; line-height: 20px; } .gRow b { flex: none; width: 150px; color: #ffd25a; } .gRow.unseen { color: #6f6880; } .gRow.unseen b { color: #6f6880; }
   .slot { width: 48px; height: 48px; background: #2a2633; border: 2px solid #34303f; box-sizing: border-box; display: flex; align-items: center; justify-content: center; position: relative; transition: transform 0.08s; }
   .slot.empty { border-style: dashed; background: transparent; }
-  .slot.pop { transform: translateY(-3px); border-color: #ffd25a; }
+  .ownList { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding-right: 2px; } .ownList > * { flex: none; }
+  .slot.bump { transform: translateY(-3px); border-color: #ffd25a; }   /* 판 위 글씨(.pop)와 이름을 나눠요. 같으면 칸이 제자리를 벗어나 옆 칸에 겹쳐요 */
   .slot.reveal { animation: reveal 1.2s ease-out; }
   .slot.cons { border-style: dotted; border-color: #c9b49c; cursor: pointer; }   /* 소모품: 점선 테두리(희귀도 색과 빈 칸의 긴 점선과 다르게) + 오른쪽 아래 개수 */
   .slot.cons:hover { background: #34303f; }
@@ -242,7 +243,7 @@
   .suChip .gr { position: absolute; top: 2px; right: 4px; font-size: 11px; font-weight: 700; color: #ffd25a; }
   .suChip.locked img { filter: brightness(0) opacity(0.55); }
   .suChip.locked .nm { color: #5d5868; }
-  .suDeed { padding: 14px 18px 12px; }
+  .suDeed { padding: 14px 18px 12px; } .suBelow { position: absolute; top: 384px; left: 0; right: 0; }
   .suGrade { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
   .suGrade .ttl { flex: 1; text-align: center; margin: 0; }
   .suArrow { background: transparent; border: 2px solid #8f8576; color: #3a3542; padding: 2px 9px; font-size: 12px; }
