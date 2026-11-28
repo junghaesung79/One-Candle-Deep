@@ -484,9 +484,9 @@ function coachTutState() {
   return q ? { step: st, cell: Core.cellAt(f, q[0], q[1]) } : null;
 }
 function coachCell() { var s = coachState(); return s && s.cell ? s.cell : null; }
-// 주변 한꺼번에 열기(R146): 첫 판에서 처음 그럴 수 있는 숫자 위에 섰을 때 한 번
+// 주변 한꺼번에 열기(R146): 처음 그럴 수 있는 숫자 위에 섰을 때 한 번. 첫 판에서 못 만났으면 다음 판에서(R156)
 function coachChord() {
-  if (!run.tutorial || (run.taught && run.taught.chord) || !run.d) return null;
+  if (!run.d || (run.taught && run.taught.chord) || tipSeen('chord')) return null;
   var d = run.d, ci = Core.chordInfo(run, d.px, d.py);
   if (!ci || !ci.ready) return null;
   return { step: 'chord', cell: Core.cellAt(d.floor, d.px, d.py) };
@@ -2459,7 +2459,7 @@ board.addEventListener('mousedown', function (e) {
     var tc = Core.cellAt(run.d.floor, p.x, p.y), onT = p.x === cc.x && p.y === cc.y;
     var okClick = cs.step === 'mark' || cs.step === 'markO' ? (e.button === 2 ? onT : tc.cover === 'open') : cs.step === 'chord' ? (e.button === 0 && onT) : (e.button === 0 && (tc.cover === 'open' || onT));
     if (!okClick) { coachNudge(cs.step); return; }
-    if (cs.step === 'chord') { if (!run.taught) run.taught = {}; run.taught.chord = true; }
+    if (cs.step === 'chord') { if (!run.taught) run.taught = {}; run.taught.chord = true; markTip('chord'); }
   }
   if (e.button === 2) {   // 오른쪽 클릭: 고르기 상태면 취소, 아니면 분필 순환(거리 제한 없음)
     if (ui.mode) { ui.mode = null; ui.hudDirty = true; return; }
