@@ -66,10 +66,20 @@ var CONFIG = {
   // 재미 보고서 2~4주차: 시스템 스위치. 여기 적힌 값은 v2.1이고, 파일 끝의 v22 프리셋이 덮어써요(applyPreset)
   features: { gang: true, orders: true, mutations: true, awake: true, forkBonus: true, rooms: true, embers: true, lowLight: true,
               sellBack: true, probeBase: true, gravel: 'cell', startGift: true, stampReward: false, chord: false, chunkShown: false,
-              relicBox: false, toolSell: false, fusion: false, loan: false, fadedChalk: false, keepsake: false, consumables: false },
+              relicBox: false, toolSell: false, fusion: false, loan: false, fadedChalk: false, keepsake: false, consumables: false, toolStages: false },
   // 도구 경험(reviews/14 15장): 판 위 옛 연장함, 팔기, 합친 도구, 심 씨 돈 외상. v22 프리셋에서 켜요
   relic: { chance: 0.25, fuseNight: 'stamp', fuseFrom: 'box', fuseMax: 0, bigStreak: true, minDepth: 2, minDay: 2, pityDay: 7, n: 2, rarity: { '일반': 30, '고급': 45, '희귀': 25 }, junk: 40,
            sellSite: 0.25, sellShop: 0.5, sellBonus: 0.5, beltSlots: 2, loanMul: 1.5 },
+  // 도구 풀 단계(R157): 처음엔 0단계 묶음만 나오고, 지금까지 찍어 본 가장 많은 도장 수만큼 단계가 열려요(도장 1개 → 1단계 … 마지막 도장 → 5단계).
+  // 쉬운 것(수만 바꾸는 중심 도구) → 조건이 붙는 것 → 개수를 세거나 판 규칙을 비트는 것. 짝(만드는 도구와 쓰는 도구)은 같은 단계나 쓰는 쪽을 뒤에
+  toolStages: [
+    ['gloves', 'crown', 'firstdig', 'amulet', 'nuggetbag', 'horseshoe', 'borderline', 'sieve', 'ledger', 'deeppick', 'deeppocket', 'interest', 'giftwrap', 'countlamp', 'herbbag', 'sheet', 'dripdish', 'belt'],
+    ['flint', 'resthand', 'matchtin', 'quickhand', 'refiner', 'wedge', 'sparkbook', 'tireless', 'pick7', 'stubjar', 'regular'],
+    ['lonelamp', 'paireye', 'plumbline', 'triosack', 'lonechest', 'bignum', 'dusk', 'crackedhelm', 'tornsleeve', 'firstknot', 'windguard', 'stairchart', 'fanshovel'],
+    ['charmthread', 'surveybook', 'gravelbox', 'moonsieve', 'bigtumble', 'fusebundle', 'firegloves', 'counterfire', 'sootmap', 'chunkchisel', 'jewelglass', 'tallyrule', 'bandcharm', 'piggy', 'shelf'],
+    ['wickshears', 'busyhand', 'kwakbox', 'stubpack', 'bandbox', 'junkbox', 'fadedfuse', 'minepairbook', 'crosspick', 'colsledger', 'gobletstand', 'veincollector', 'apron', 'whetstone', 'fadebrush', 'nervemark'],
+    ['shortwick', 'emptycharm', 'fullset', 'mimic', 'haggle', 'lastcard', 'scale', 'dowse', 'atlas', 'matchbundle', 'bundle', 'goblinbag', 'matchchest', 'waistpouch', 'minecart', 'kwakmark', 'goldtooth']
+  ],
   chainGravel: { min: 8, per: 1 },
   fadedChalk: { o: [0, 0, 1], x: [0, 1, 2] },
   keepsake: { share: 0.25 },
@@ -775,7 +785,7 @@ var TEXT = {   // 화면 문구: 02 최신본(R55 해요체, R51 '도장' 표기
              ok: ['끝없는 도장 하나 더 찍습니다. 남은 금고 {left}.', '받았습니다. 아직 더 파시겠다니 말리지 않겠습니다.'], fail: ['여기까지입니다. {short} 모자라셨습니다.', '오늘은 못 받겠군요. 여기서 멈추시죠.'],
              begin: '끝없는 갱에 들어섰습니다. 사흘마다 도장을 찍고, 도장마다 층에 지뢰가 하나씩 늘어납니다', title: '끝없는 갱 {day}일째에서 멈췄습니다', sub: '끝없는 도장 {n}개' },
   firstRun: { deedHand: '아, 이걸 드리는 걸 잊었군요. 광산 권리증입니다. 첫 도장은 사흘째 밤, 300입니다.', deedTake: '받기', more: '나머지 도장은 권리증과 달력에서 볼 수 있습니다',
-              unlocked: '이번 판에 열린 것', none: '새로 열린 것이 없습니다', nextUnlock: '다음에 열릴 사람: {name} · {cond}', newChar: '새 사람',
+              unlocked: '이번 판에 열린 것', none: '새로 열린 것이 없습니다', nextUnlock: '다음에 열릴 사람: {name} · {cond}', newChar: '새 사람', newTools: '새 연장', newToolsLine: '심 씨 가게에 {n}종이 들어왔습니다', nextTools: '다음 연장: {name}({day}일째)을 찍으면 {n}종이 더 들어옵니다', toolLocked: '{name}을 한 번이라도 찍으면 심 씨 가게에 들어옵니다',
               fadedBubble: '곽 씨: "바랜 분필 자국이네. 앞서 다녀간 이가 그은 거라 늘 맞네."', boxBubble: '곽 씨: "촛불이 흔들리는군. 이 층 어딘가에 옛 연장함이 묻혀 있네."',
               progress: '{name}까지 {amt} 중 {have}' },
   charLock: { surveyor: '첫 판 안내를 마치면 열립니다', defuser: '처음 완납하면 열립니다', gambler: '한 판에 도장 셋을 찍으면 열립니다', blaster: '달못 2호 갱을 완납하면 열립니다',
@@ -1062,7 +1072,7 @@ PRESETS.v22 = {
     stairShown: true, countsShown: true,
     features: { gang: false, orders: false, mutations: false, awake: false, forkBonus: false, rooms: false, embers: false, lowLight: false,
                 sellBack: false, probeBase: false, gravel: 'chain', startGift: false, stampReward: true, chord: true, chunkShown: true,
-                relicBox: true, toolSell: true, fusion: true, loan: true, fadedChalk: true, keepsake: true, consumables: true },
+                relicBox: true, toolSell: true, fusion: true, loan: true, fadedChalk: true, keepsake: true, consumables: true, toolStages: true },
     shop: { tools: 3, cons: 0, reroll: 40, rerollUp: 40, sellBack: 0.5, passiveSlots: 8, consSlots: 0, stack: 3, merchantDiscount: 0, merchantService: { price: 50, candle: 10 },
             rarityWeight: { '일반': 50, '고급': 35, '희귀': 15 } },   // 도구 칸 8(도구 경험 정리)
     toolSet: '22',
@@ -1180,10 +1190,18 @@ var Core = (function () {
   function payText(run, i) { return i > 5 ? TEXT.endless : (is5(run) ? TEXT.pay5 : TEXT.pay)[i]; }   // 끝없는 도장(6번째부터)은 따로
   function cellRes(c) { return feat('gravel') === 'cell' ? c.res : 0; }   // 자갈: 'cell' 칸마다 / 'chain' 큰 와르르만(endAct)
   var V21_ORDER = ['gloves', 'lens', 'lastcard', 'fuse', 'refiner', 'sieve', 'ledger', 'moonsieve', 'wedge', 'betchalk', 'sheet', 'tongs', 'powder', 'match'];   // v2.1 목록 순서(상점 뽑기가 v2.1과 같게)
-  function toolPool() {
+  function toolPool(run) {
     if (CONFIG.toolSet === '21') return V21_ORDER.map(function (id) { return TOOL_BY_ID[id]; });
-    return TOOLS.filter(function (t) { return (!t.sets || t.sets.indexOf(CONFIG.toolSet) >= 0) && !t.fusion; });   // 합친 도구는 진열·선물·연장함에 안 나와요
+    var lim = run && feat('toolStages') && run.poolStage != null && run.poolStage < CONFIG.toolStages.length - 1 ? run.poolStage : null;   // 단계가 없거나 다 열린 판은 모두
+    return TOOLS.filter(function (t) { return (!t.sets || t.sets.indexOf(CONFIG.toolSet) >= 0) && !t.fusion && (lim == null || toolStageOf(t.id) <= lim); });   // 합친 도구는 진열·선물·연장함에 안 나와요
   }
+  function toolStageOf(id) {   // 표에 없는 도구는 마지막 단계(새로 만든 도구가 저절로 처음부터 나오지 않게)
+    var S = CONFIG.toolStages || [];
+    for (var i = 0; i < S.length; i++) if (S[i].indexOf(id) >= 0) return i;
+    return Math.max(0, S.length - 1);
+  }
+  function poolStageFor(maxStamps) { return Math.max(0, Math.min((CONFIG.toolStages || []).length - 1, maxStamps || 0)); }   // 찍어 본 가장 많은 도장 수 → 단계
+  function stageCount(k) { return toolPool().filter(function (t) { return toolStageOf(t.id) === k; }).length; }
   function gradeMulOf(run) { return CONFIG.gradeMul[Math.max(0, (run.grade || 1) - 1)] || 1; }
   function minepairUp() { var t = CONFIG.ruleTune && CONFIG.ruleTune.minepair; return t && t.up != null ? t.up : 1; }   // 지뢰 짝 광맥이 보물 등급을 올리는 칸 수
   function gradePen(run) { return (CONFIG.preset === 'v22' && CONFIG.gradePenalty && CONFIG.gradePenalty[run.grade || 1]) || {}; }
@@ -1839,7 +1857,7 @@ var Core = (function () {
     seed = (seed == null ? (Date.now() & 0x7fffffff) : seed) >>> 0;
     var run = {
       seed: seed, day: 1, cash: 0, paid: 0, stamps: 0, tutorial: !!opts.tutorial, record: !!opts.record, char: opts.tutorial ? 'miner' : (CHAR_IDS_OK(opts.char) || 'miner'),
-      grade: Math.max(1, Math.min(CONFIG.gradeNames.length, opts.grade || 1)), daily: opts.daily || null, preset: CONFIG.preset,
+      grade: Math.max(1, Math.min(CONFIG.gradeNames.length, opts.grade || 1)), daily: opts.daily || null, preset: CONFIG.preset, poolStage: opts.poolStage != null ? opts.poolStage : null,   // 도구 풀 단계(R157). 없으면 모두(봇·테스트·오늘의 광산·시드 판)
       owned: [], paidFor: {}, cons: [], consumables: [], toolState: {}, toolRun: {}, phase: opts.tutorial ? 'deed' : 'deed', d: null, room: null,
       shop: null, settle: null, payment: null, final: null, gang: null, orders: [], order: null,
       log: [], logSeq: 0, fx: [], history: [], eventCounts: {},
@@ -1857,7 +1875,7 @@ var Core = (function () {
     planRun(run);
     // 중개소 선물(R43): 일반 도구 셋. 첫 판은 고정
     var kit = rngFrom(hashSeed(seed, 0x4b4954));
-    run.giftOpts = !feat('startGift') ? [] : run.tutorial ? CONFIG.gift.tutorial.slice() : shuffle(toolPool().filter(function (t) { return t.kind === 'passive' && t.rarity === CONFIG.gift.rarity; }).map(function (t) { return t.id; }), kit).slice(0, CONFIG.gift.n);
+    run.giftOpts = !feat('startGift') ? [] : run.tutorial ? CONFIG.gift.tutorial.slice() : shuffle(toolPool(run).filter(function (t) { return t.kind === 'passive' && t.rarity === CONFIG.gift.rarity; }).map(function (t) { return t.id; }), kit).slice(0, CONFIG.gift.n);
     run.giftDone = false; run.taught = {};
     prepareDay(run);
     return run;
@@ -1970,7 +1988,7 @@ var Core = (function () {
   function rewardOpts(run) {
     var R = CONFIG.stampReward, k = Math.max(0, Math.min(R.rarity.length - 1, run.stamps - 1)), rng = rngFrom(hashSeed(run.seed, run.day, 0x5245));
     if (run.tutorial && run.stamps === 1) return CONFIG.gift.tutorial.filter(function (id) { return !owns(run, id); });
-    var avail = toolPool().filter(function (t) { return t.kind === 'passive' && !owns(run, t.id); }), out = [], W = { '일반': R.rarity[k][0], '고급': R.rarity[k][1], '희귀': R.rarity[k][2] };
+    var avail = toolPool(run).filter(function (t) { return t.kind === 'passive' && !owns(run, t.id); }), out = [], W = { '일반': R.rarity[k][0], '고급': R.rarity[k][1], '희귀': R.rarity[k][2] };
     while (out.length < R.n + keepSum(run, 'giftPlus') && avail.length) { var j = weightedIdx(rng, avail.map(function (t) { return W[t.rarity] || 1; })); out.push(avail[j].id); avail.splice(j, 1); }
     return out;
   }
@@ -3147,13 +3165,13 @@ var Core = (function () {
 
   // ---------- 상점 ----------
   function pickStock(run, nTools, nCons, merchant, rng) {   // 상점 진열: (시드, 날, 다시 보기 횟수)로 따로 뽑아 내 플레이에 흔들리지 않아요
-    var avail = toolPool().filter(function (t) { return t.kind === 'passive' && !owns(run, t.id); });
+    var avail = toolPool(run).filter(function (t) { return t.kind === 'passive' && !owns(run, t.id); });
     var tools = [];   // 희귀도 가중치로 겹치지 않게 뽑는다(05 5.1)
     while (tools.length < nTools && avail.length) {
       var k = weightedIdx(rng, avail.map(function (t) { return CONFIG.shop.rarityWeight[t.rarity] || 1; }));
       tools.push(avail[k].id); avail.splice(k, 1);
     }
-    var cons = shuffle(toolPool().filter(function (t) { return t.kind === 'consumable'; }).map(function (t) { return t.id; }), rng).slice(0, nCons);
+    var cons = shuffle(toolPool(run).filter(function (t) { return t.kind === 'consumable'; }).map(function (t) { return t.id; }), rng).slice(0, nCons);
     return tools.concat(cons);
   }
   function openShop(run) {
@@ -3251,7 +3269,7 @@ var Core = (function () {
     if (n && !run.fadedSeen) run.fadedSeen = true;   // 처음 본 자국은 '처음' 안내가 가르쳐요. 기록 줄에 판마다 되풀이하지 않아요
   }
   function boxOpts(run, n, rng) {
-    var avail = toolPool().filter(function (t) { return t.kind === 'passive' && !owns(run, t.id); }), out = [], W = CONFIG.relic.rarity;
+    var avail = toolPool(run).filter(function (t) { return t.kind === 'passive' && !owns(run, t.id); }), out = [], W = CONFIG.relic.rarity;
     while (out.length < n && avail.length) { var j = weightedIdx(rng, avail.map(function (t) { return W[t.rarity] || 1; })); out.push(avail[j].id); avail.splice(j, 1); }
     return out;
   }
@@ -3513,7 +3531,7 @@ var Core = (function () {
 
   return {
     W: W, H: H, newRun: newRun, prepareDay: prepareDay, chooseOrder: chooseOrder, startDay: startDay,
-    move: move, hit: hit, mark: mark, chord: chord, chordInfo: chordInfo, rateText: rateText, stampNames: stampNames, payments: pays, applyPreset: applyPreset, poolList: poolList, toolPool: toolPool,
+    move: move, hit: hit, mark: mark, chord: chord, chordInfo: chordInfo, rateText: rateText, stampNames: stampNames, payments: pays, applyPreset: applyPreset, poolList: poolList, toolPool: toolPool, toolStageOf: toolStageOf, poolStageFor: poolStageFor, stageCount: stageCount,
     dailySeed: function (dateStr) { var p = String(dateStr).split('-').map(Number); return hashSeed(p[0] || 0, p[1] || 0, p[2] || 0, 0xDA11) % SEED_MAX; }, probe: probe, ignite: ignite, useCons: useCons, travelTo: travelTo, approach: approach,
     onStair: onStair, descend: descend, travelCost: travelCost, shopToolCount: shopToolCount, descendCost: descendCost, moveTool: moveTool, mimicTarget: mimicTarget, emptySlots: emptySlots, shopToolCount: shopToolCount, springChoose: springChoose, merchantService: merchantService, leaveRoom: leaveRoom,
     returnUp: returnUp, afterSettle: afterSettle, afterPayment: afterPayment, buy: buy, sellBack: sellBack, sellPrice: sellPrice, reroll: reroll,

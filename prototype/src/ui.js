@@ -78,8 +78,9 @@ function countRun(won) {
   if (!run || run.statDone) return;
   run.statDone = true;
   var S = settings.stats || (settings.stats = { plays: 0, clears: 0, streak: 0, bestStreak: 0 });
-  var before = openChars();
+  var before = openChars(), st0 = Core.poolStageFor(S.maxStamps);
   S.plays++; S.maxStamps = Math.max(S.maxStamps || 0, run.stamps || 0);
+  var st1 = Core.poolStageFor(S.maxStamps); if (CONFIG.features.toolStages && st1 > st0) run.newStage = { from: st0, to: st1 };   // 판 끝 '이번 판에 열린 것'에 새 연장
   var R = run.stats || {};   // 새 캐릭터 열기에 쓰는 기록(판을 넘어 모아요)
   S.goblets = (S.goblets || 0) + (R.goblets || 0); S.oFloorMax = Math.max(S.oFloorMax || 0, R.oFloorMax || 0); S.collapses = (S.collapses || 0) + (R.collapses || 0);
   S.blastMines = (S.blastMines || 0) + (R.blastMines || 0); S.xFloor10 = (S.xFloor10 || 0) + (R.xFloor10 || 0);
@@ -101,6 +102,13 @@ function charOpen(id) {
   if (id === 'carpenter') return (S.blastMines || 0) >= 100;
   if (id === 'powderman') return (S.xFloor10 || 0) >= 1;
   return true;
+}
+function poolStageNow() { return Core.poolStageFor((settings.stats || {}).maxStamps); }   // 지금까지 찍어 본 가장 많은 도장 수 → 도구 풀 단계
+function nextToolsLine() {   // 다음 단계가 남았으면 '다음 연장: 두 번째 도장(6일째)을 찍으면 13종이 더 들어옵니다'
+  if (!CONFIG.features.toolStages) return '';
+  var k = poolStageNow(), P = CONFIG.payments || [], names = Core.stampNames(run);
+  if (k >= CONFIG.toolStages.length - 1 || !P[k]) return '';
+  return TEXT.firstRun.nextTools.replace('{name}', names[k] || '').replace('{day}', P[k].day).replace('{n}', Core.stageCount(k + 1));
 }
 function openChars() { return CHARACTERS.filter(function (c) { return charOpen(c.id); }).map(function (c) { return c.id; }); }
 // 갱 등급은 캐릭터마다 따로 열려요(R155). 예전 저장(모두 함께 쓰던 등급)은 그때 열려 있던 사람 모두에게 나눠 줘요
@@ -129,7 +137,8 @@ function startNewRun(tutorial, o) {
   var daily = !tutorial && o.daily ? todayStr() : null;
   var seedSet = !tutorial && !daily && o.seed != null;   // 시드를 넣은 판
   var seed = tutorial ? TUTORIAL.seed : daily ? Core.dailySeed(daily) : seedSet ? o.seed : Core.randomSeed();
-  run = Core.newRun(seed, { tutorial: tutorial, record: true, grade: daily ? 1 : grade, daily: daily, char: who });   // 기록 장치: 하루마다 플레이 기록을 남겨요. 오늘의 광산은 모두 같은 씨앗, 등급 1
+  var poolStage = daily || seedSet ? null : poolStageNow();   // 도구 풀 단계(R157). 오늘의 광산과 시드 판은 모두가 같은 판을 받게 모든 연장
+  run = Core.newRun(seed, { tutorial: tutorial, record: true, grade: daily ? 1 : grade, daily: daily, char: who, poolStage: poolStage });   // 기록 장치: 하루마다 플레이 기록을 남겨요. 오늘의 광산은 모두 같은 씨앗, 등급 1
   run.seedSet = seedSet;
   resetView(); ui.peekChar = null; ui.peekGrade = null;
   ui.opening = tutorial && !settings.openingSeen ? 0 : null;   // R52: 첫 판만 자동
@@ -1574,10 +1583,12 @@ function settleHtml() {
 function unlockBlock() {
   var items = (run.newSeen || []).filter(function (id, i, a) { return a.indexOf(id) === i; }).map(function (id) { var t = Core.TOOL_BY_ID[id] || Core.KEEP_BY_ID[id]; return t ? iconHtml('icons.' + t.icon, 20) + ' ' + esc(t.name) : ''; }).filter(Boolean);
   (run.newChars || []).forEach(function (id) { var c = Core.CHAR_BY_ID[id]; items.push(iconHtml('minerBy.' + id, 22) + ' <b class="acc">' + esc(TEXT.firstRun.newChar) + '</b> ' + esc(c.name)); });
+  if (run.newStage) { var nT = 0; for (var k = run.newStage.from + 1; k <= run.newStage.to; k++) nT += Core.stageCount(k); items.unshift(iconHtml('icons.box', 20) + ' <b class="acc">' + esc(TEXT.firstRun.newTools) + '</b> ' + esc(TEXT.firstRun.newToolsLine.replace('{n}', nT))); }
   var next = CHARACTERS.filter(function (c) { return !charOpen(c.id); })[0];
   return '<div class="panel" style="padding:8px 12px;margin-top:10px"><div class="note">' + esc(TEXT.firstRun.unlocked) + '</div><div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px;align-items:center;font-size:14px">' +
     (items.length ? items.map(function (x) { return '<span style="display:inline-flex;align-items:center;gap:4px">' + x + '</span>'; }).join('') : '<span class="muted">' + esc(TEXT.firstRun.none) + '</span>') + '</div>' +
-    (next ? '<div class="note" style="margin-top:4px">' + esc(TEXT.firstRun.nextUnlock.replace('{name}', '???').replace('{cond}', TEXT.charLock[next.id] || '')) + '</div>' : '') + '</div>';
+    (next ? '<div class="note" style="margin-top:4px">' + esc(TEXT.firstRun.nextUnlock.replace('{name}', '???').replace('{cond}', TEXT.charLock[next.id] || '')) + '</div>' : '') +
+    (nextToolsLine() ? '<div class="note" style="margin-top:2px">' + esc(nextToolsLine()) + '</div>' : '') + '</div>';
 }
 function stampProgress(np, delayMs) {
   var names = Core.stampNames(run), idx = Core.payments(run).indexOf(np), have = Math.min(run.cash, np.amount), k = np.amount ? have / np.amount : 1;
@@ -2129,6 +2140,12 @@ function boxGo(i) {
   afterAction(); renderOverlay(); ui.hudDirty = true;
 }
 // 도감: 처음엔 이름이 가려져 있고 얻으면 열려요. 합친 도구도 처음 만들 때 열려요
+function codexToolHint(id) {   // 아직 가게에 들어오지 않은 도구는 몇 번째 도장을 찍으면 들어오는지
+  var k = Core.toolStageOf(id);
+  if (!CONFIG.features.toolStages || k <= poolStageNow()) return '상점, 옛 연장함, 도장 선물에서 얻습니다';
+  var names = run ? Core.stampNames(run) : ['첫 도장', '두 번째 도장', '세 번째 도장', '네 번째 도장', '마지막 도장'];
+  return TEXT.firstRun.toolLocked.replace('{name}', names[k - 1] || '');
+}
 function codexHtml() {   // 못 얻은 칸은 실루엣과 ???만. 얻는 법은 머리에 한 줄, 칸마다 되풀이하지 않아요
   var all = TOOLS.filter(function (t) { return t.kind === 'passive' && (!t.sets || t.sets.indexOf(CONFIG.toolSet) >= 0); }), KS = Core.KEEPSAKES;
   function cnt(list) { return list.filter(function (x) { return codex.seen[x.id]; }).length; }
@@ -2139,7 +2156,7 @@ function codexHtml() {   // 못 얻은 칸은 실루엣과 ???만. 얻는 법은
   var h = '<div class="dim" style="background:rgba(11,10,16,0.85)"></div><div class="dlg" style="width:1000px;height:640px;display:flex;flex-direction:column"><h2>도감</h2>' +
     '<div class="note" style="margin-bottom:12px">한 번 얻으면 이름과 효과가 열립니다. 상점, 옛 연장함, 도장 선물에서 얻습니다. 이 브라우저에 남습니다</div><div style="flex:1;overflow:auto">';
   h += '<h3>도구 <span class="muted">' + cnt(all) + ' / ' + all.length + '</span></h3><div class="codexGrid">';
-  all.forEach(function (t) { h += cell(t, t.fusion ? '합친 도구' : axisName(t) + ' · ' + t.rarity, t.desc, t.fusion ? '두 도구를 합치면 나옵니다. 하나는 연장함에서 나온 것이어야 합니다' : '상점, 옛 연장함, 도장 선물에서 얻습니다'); });
+  all.forEach(function (t) { h += cell(t, t.fusion ? '합친 도구' : axisName(t) + ' · ' + t.rarity, t.desc, t.fusion ? '두 도구를 합치면 나옵니다. 하나는 연장함에서 나온 것이어야 합니다' : codexToolHint(t.id)); });
   h += '</div><h3 style="margin-top:16px">유물 <span class="muted">' + cnt(KS) + ' / ' + KS.length + '</span></h3><div class="codexGrid">';
   KS.forEach(function (k) { h += cell(k, '유물', k.desc, '옛 연장함에서 가끔 나옵니다'); });
   h += '</div></div><div style="text-align:right;margin-top:12px"><button class="primary" id="oCodexClose">닫기</button></div></div>';

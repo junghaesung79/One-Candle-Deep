@@ -108,7 +108,7 @@ export interface DayHistory {
 export interface CoreApi {
   W: number;
   H: number;
-  newRun(seed: number, opts?: { tutorial?: boolean; record?: boolean; grade?: number; daily?: string | null; char?: string }): Run;
+  newRun(seed: number, opts?: { tutorial?: boolean; record?: boolean; grade?: number; daily?: string | null; char?: string; poolStage?: number | null }): Run;   // poolStage: 도구 풀 단계(R157). 없으면 모두
   startDay(run: Run): void;
   genFloor(spec: { depth: number; rule: RuleId | string; sx: number; sy: number; seed: number; twin?: boolean; chunk?: unknown }): Floor;
   cellAt(f: Floor, x: number, y: number): Cell;
