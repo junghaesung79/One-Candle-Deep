@@ -93,7 +93,7 @@ function charOpen(id) {
   if (id === 'surveyor') return (S.plays || 0) >= 1;
   if (id === 'defuser') return (S.clears || 0) >= 1;
   if (id === 'gambler') return (S.maxStamps || 0) >= 3;
-  if (id === 'blaster') return (B['grade:2'] || 0) > 0 || (settings.gradeOpen || 1) >= 3;
+  if (id === 'blaster') return (B['grade:2'] || 0) > 0 || gradeOpenMax() >= 3;
   if (id === 'jeweler') return (S.goblets || 0) >= 1;
   if (id === 'veiner') return (S.oFloorMax || 0) >= 5;
   if (id === 'foreman') return (S.collapses || 0) >= 1;
@@ -102,6 +102,14 @@ function charOpen(id) {
   return true;
 }
 function openChars() { return CHARACTERS.filter(function (c) { return charOpen(c.id); }).map(function (c) { return c.id; }); }
+// 갱 등급은 캐릭터마다 따로 열려요(R155). 예전 저장(모두 함께 쓰던 등급)은 그때 열려 있던 사람 모두에게 나눠 줘요
+function gradeOpenOf(id) {
+  if (!settings.gradeOpenBy) { settings.gradeOpenBy = {}; var legacy = settings.gradeOpen || 1; if (legacy > 1) { if (!settings.clearedBy) settings.clearedBy = {}; openChars().forEach(function (c) { settings.gradeOpenBy[c] = legacy; settings.clearedBy[c] = Math.max(settings.clearedBy[c] || 0, legacy - 1); }); } saveSettings(); }
+  return settings.gradeOpenBy[id || 'miner'] || 1;
+}
+function gradeOpenMax() { return CHARACTERS.reduce(function (a, c) { return Math.max(a, (settings.gradeOpenBy || {})[c.id] || 1); }, settings.gradeOpen || 1); }   // 예전 저장의 등급도 함께 봐요
+function clearedOf(id) { return (settings.clearedBy || {})[id || 'miner'] || 0; }   // 그 사람으로 완납한 가장 높은 등급
+function withRo(w) { var c = w.charCodeAt(w.length - 1) - 0xac00; if (c < 0 || c > 11171) return w + '로'; var j = c % 28; return w + (j === 0 || j === 8 ? '로' : '으로'); }   // 받침 없거나 ㄹ이면 '로'
 function statsLine() {
   var S = settings.stats; if (!S || !S.plays) return '아직 끝낸 판이 없습니다';
   return '판 ' + S.plays + ' · 완납 ' + S.clears + '(' + Math.round(S.clears / S.plays * 100) + '%) · 연속 완납 ' + S.streak + '(최고 ' + S.bestStreak + ')';
@@ -115,11 +123,12 @@ function startNewRun(tutorial, o) {
   o = o || {};
   if (inProgress(run)) countRun(false);   // 진행 중인 판을 버리면 진 판으로 세요
   clearSave(); ui.title = false;
-  var grade = tutorial ? 1 : Math.max(1, Math.min(settings.gradeOpen || 1, o.grade || settings.grade || 1));
+  var who = charOpen(settings.char || 'miner') ? settings.char || 'miner' : 'miner';
+  var grade = tutorial ? 1 : Math.max(1, Math.min(gradeOpenOf(who), o.grade || settings.grade || 1));
   var daily = !tutorial && o.daily ? todayStr() : null;
   var seedSet = !tutorial && !daily && o.seed != null;   // 시드를 넣은 판
   var seed = tutorial ? TUTORIAL.seed : daily ? Core.dailySeed(daily) : seedSet ? o.seed : Core.randomSeed();
-  run = Core.newRun(seed, { tutorial: tutorial, record: true, grade: daily ? 1 : grade, daily: daily, char: charOpen(settings.char || 'miner') ? settings.char : 'miner' });   // 기록 장치: 하루마다 플레이 기록을 남겨요. 오늘의 광산은 모두 같은 씨앗, 등급 1
+  run = Core.newRun(seed, { tutorial: tutorial, record: true, grade: daily ? 1 : grade, daily: daily, char: who });   // 기록 장치: 하루마다 플레이 기록을 남겨요. 오늘의 광산은 모두 같은 씨앗, 등급 1
   run.seedSet = seedSet;
   resetView(); ui.peekChar = null; ui.peekGrade = null;
   ui.opening = tutorial && !settings.openingSeen ? 0 : null;   // R52: 첫 판만 자동
@@ -1303,14 +1312,15 @@ function gradePenLine(g) {   // 등급이 오를수록 붙는 불리함(R132)
   return out.join(' · ');
 }
 function setupGradeShown() { return run.daily ? 1 : ui.peekGrade || run.grade || 1; }
-function setupCan() { return !ui.peekChar && setupGradeShown() <= (settings.gradeOpen || 1); }
+function setupOpen() { return run.daily ? 1 : gradeOpenOf(run.char); }
+function setupCan() { return !ui.peekChar && setupGradeShown() <= setupOpen(); }
 function setupGrade(dir) {
   var g = setupGradeShown() + dir; if (g < 1 || g > CONFIG.gradeNames.length) return;
-  if (g > (settings.gradeOpen || 1)) { ui.peekGrade = g; renderOverlay(); return; }   // 잠긴 광산은 보기만
+  if (g > setupOpen()) { ui.peekGrade = g; renderOverlay(); return; }   // 잠긴 광산은 보기만
   settings.grade = g; saveSettings(); startNewRun(false, { grade: g, seed: run.seedSet ? run.seed : undefined });
 }
 function setupHtml() {
-  var daily = !!run.daily, cur = Core.charOf(run), peek = ui.peekChar, g = setupGradeShown(), gLock = g > (settings.gradeOpen || 1);
+  var daily = !!run.daily, cur = Core.charOf(run), peek = ui.peekChar, g = setupGradeShown(), gLock = g > setupOpen();
   var names = Core.stampNames(run), best = (settings.bestBy || {})[daily ? bestKey() : 'grade:' + g] || 0, nOpen = openChars().length;
   var h = '<div class="dim" style="background:#14121a"></div><div class="setup"><div class="suTop"><button id="suBack">타이틀로</button>' +
     '<div class="suTabs"><button id="suNormal"' + (daily ? '' : ' class="on"') + '>보통 광산</button><button id="suDaily"' + (daily ? ' class="on"' : '') + '>' + esc(TEXT.daily) + '</button></div></div>';
@@ -1318,16 +1328,17 @@ function setupHtml() {
   h += '<div class="suLeft"><div class="suH">누구로 캘까요? <span class="note">열린 사람 ' + nOpen + ' / ' + CHARACTERS.length + '</span></div><div class="suHero">';
   if (peek) h += '<div class="suPort locked">' + iconHtml('minerBy.' + peek, 128) + '</div><div class="suInfo"><div class="suName">???</div><div class="suLine">' + esc(TEXT.charLock[peek] || '') + '</div></div>';
   else h += '<div class="suPort">' + iconHtml('minerBy.' + cur.id, 128) + '</div><div class="suInfo"><div class="suName">' + esc(cur.name) + '</div><div class="suLine">' + esc(cur.line) + '</div>' +
+    '<div class="note" style="margin-bottom:6px">' + (clearedOf(cur.id) ? '완납한 가장 높은 광산 ' + gradeName(clearedOf(cur.id)) : '아직 완납한 광산이 없습니다') + '</div>' +
     skillRow('x', cur.x) + '<div class="note skDesc">' + esc(cur.x.desc) + '</div>' + skillRow('o', cur.o) + '<div class="note skDesc">' + esc(cur.o.desc) + '</div>' +
     (cur.perk ? '<div class="acc" style="margin-top:8px">' + esc(cur.perk) + '</div>' : '') + (cur.weak ? '<div class="warnTxt" style="margin-top:4px">약점: ' + esc(cur.weak) + '</div>' : '') + '</div>';
   h += '</div><div class="suStrip">';
-  CHARACTERS.forEach(function (c) { var lk = !charOpen(c.id), sel = peek ? c.id === peek : c.id === cur.id; h += '<div class="suChip' + (lk ? ' locked' : '') + (sel ? ' sel' : '') + '" data-char="' + c.id + '">' + iconHtml('minerBy.' + c.id, 48) + '<div class="nm">' + (lk ? '???' : esc(c.name)) + '</div></div>'; });
+  CHARACTERS.forEach(function (c) { var lk = !charOpen(c.id), sel = peek ? c.id === peek : c.id === cur.id; var cl = lk ? 0 : clearedOf(c.id); h += '<div class="suChip' + (lk ? ' locked' : '') + (sel ? ' sel' : '') + '" data-char="' + c.id + '"' + (cl ? ' title="' + gradeName(cl) + ' 완납"' : '') + '>' + (cl ? '<span class="gr">' + cl + '호</span>' : '') + iconHtml('minerBy.' + c.id, 48) + '<div class="nm">' + (lk ? '???' : esc(c.name)) + '</div></div>'; });
   h += '</div></div>';
   // 오른쪽: 광산(권리증)
   h += '<div class="suRight"><div class="suH">어느 광산을 살까요?</div><div class="deedCard suDeed' + (gLock ? ' locked' : '') + '"><div class="suGrade">' +
     (daily ? '' : '<button class="suArrow" id="suPrev"' + (g <= 1 ? ' disabled' : '') + '>◀</button>') + '<div class="ttl">' + (daily ? esc(TEXT.daily) + ' · ' + run.daily : gradeName(g) + ' 권리증') + '</div>' +
     (daily ? '' : '<button class="suArrow" id="suNext"' + (g >= CONFIG.gradeNames.length ? ' disabled' : '') + '>▶</button>') + '</div>';
-  h += (gLock ? '<div class="suLock">' + gradeName(g - 1) + '을 완납하면 열립니다</div>' : '') + (CONFIG.preset === 'v22' ? gradePenList(g) : gLock ? '' : '<div class="suMeta">광맥 ' + esc(gradeRulesLine(g)) + (gradeMulOf(g) !== 1 ? ' · 도장 값 ×' + gradeMulOf(g) : '') + '</div>');   // v2.2는 광맥이 등급과 상관없이 모두라 불리한 조건만 보여요(R151)
+  h += (gLock ? '<div class="suLock">' + esc(withRo(cur.name)) + ' ' + gradeName(g - 1) + '을 완납하면 열립니다</div>' : '') + (CONFIG.preset === 'v22' ? gradePenList(g) : gLock ? '' : '<div class="suMeta">광맥 ' + esc(gradeRulesLine(g)) + (gradeMulOf(g) !== 1 ? ' · 도장 값 ×' + gradeMulOf(g) : '') + '</div>');   // v2.2는 광맥이 등급과 상관없이 모두라 불리한 조건만 보여요(R151)
   gradePays(g).forEach(function (p, i) { h += '<div class="suPay"><span>' + names[i] + '</span><span class="px">' + fmt(p.amount) + '</span><span class="d">' + p.day + '일째</span></div>'; });
   h += '</div>';
   if (daily) h += '<div class="note" style="margin-top:10px">모두 같은 판을 받습니다 · 이 브라우저 최고 점수 ' + fmt(best) + '</div>';
@@ -1622,15 +1633,16 @@ function finalHtml() {
     var bk = F.endless ? 'endless:' + (run.grade || 1) : bestKey(), fv = F.endless ? F.endless.day : F.score;   // 끝없는 갱은 버틴 날로 따로 겨뤄요
     var best = settings.bestBy[bk] || (bk === 'grade:1' ? settings.best || 0 : 0), isNew = fv > best;
     if (isNew) { settings.bestBy[bk] = fv; if (bk === 'grade:1') settings.best = fv; }
-    var unlocked = !run.daily && !run.tutorial && (run.grade || 1) < 3 && (settings.gradeOpen || 1) <= (run.grade || 1) && !ui.unlockShown;
-    if (!run.daily && (run.grade || 1) >= (settings.gradeOpen || 1) && (run.grade || 1) < CONFIG.gradeNames.length) { settings.gradeOpen = (run.grade || 1) + 1; }
+    var gOpen = gradeOpenOf(run.char), unlocked = !run.daily && !run.tutorial && (run.grade || 1) < CONFIG.gradeNames.length && gOpen <= (run.grade || 1) && !ui.unlockShown;
+    if (!run.daily) { if (!settings.clearedBy) settings.clearedBy = {}; settings.clearedBy[run.char || 'miner'] = Math.max(clearedOf(run.char), run.grade || 1); }
+    if (!run.daily && (run.grade || 1) >= gOpen && (run.grade || 1) < CONFIG.gradeNames.length) { settings.gradeOpenBy[run.char || 'miner'] = (run.grade || 1) + 1; }
     if (unlocked) ui.unlockShown = true;
     saveSettings();
     var EN = F.endless;
     h = '<div class="dim" style="background:#14121a"></div><div class="dlg" style="width:800px"><h2>' + (EN ? esc(TEXT.endless.title.replace('{day}', EN.day)) : F.early ? F.early.day + '일째 · 남은 도장을 미리 모두 찍었습니다. ' + gradeName(run.grade) + '은 이제 내 것입니다' : CONFIG.days + '일째 · 마지막 도장을 찍었습니다. ' + gradeName(run.grade) + '은 이제 내 것입니다') + '</h2>' + (EN ? '<div class="sub">' + esc(TEXT.endless.sub.replace('{n}', EN.stamps)) + '</div>' : F.early ? '<div class="sub">' + F.early.daysLeft + '일 앞당겨 다 갚았습니다</div>' : '') +
       (EN ? '<div style="font-size:20px;margin:14px 0">버틴 날 <b class="px acc" style="font-size:26px">' + EN.day + '</b>일째 <span class="sub" style="font-size:14px">남긴 돈 ' + fmt(F.score) + '</span></div>' : '<div style="font-size:20px;margin:14px 0">남긴 돈 (이번 판 점수) <b class="px acc" style="font-size:26px">' + fmt(F.score) + '</b></div>') +
       '<div class="sub">' + (run.daily ? TEXT.daily + ' ' + run.daily + ' · ' : '') + (best ? (EN ? '이 광산 끝없는 갱 최고 ' + best + '일째' : '이 광산 최고 점수 ' + fmt(best)) + (isNew ? ' → <span class="acc">새 기록</span>' : '') : '이 광산 첫 기록') + '</div>' +
-      (unlocked ? '<div class="panel" style="padding:6px 12px;margin-top:8px;border-color:#a8781c"><b class="acc">' + gradeName((run.grade || 1) + 1) + '</b>이 열렸습니다. 불리한 조건이 하나 더 붙습니다. 판 준비에서 고릅니다</div>' : '') +
+      (unlocked ? '<div class="panel" style="padding:6px 12px;margin-top:8px;border-color:#a8781c">' + esc(Core.charOf(run).name) + '의 <b class="acc">' + gradeName((run.grade || 1) + 1) + '</b>이 열렸습니다. 불리한 조건이 하나 더 붙습니다. 판 준비에서 고릅니다</div>' : '') +
       unlockBlock() + recordFold(chart, st, '<div class="note" style="margin-top:8px">권리증 뒷면, 작은 글씨</div><div>' + esc(TEXT.deedBack) + '</div><div class="sub" style="margin-top:4px">중개인 구 실장: "' + esc(TEXT.deedNext) + '"</div>') +
       (!EN && !run.tutorial ? '<div class="quote" style="margin-top:10px">중개인 구 실장: "' + esc(TEXT.endless.ask) + '"</div>' : '') +
       (!EN && !run.tutorial ? tipNote('endless') : '') + '<div style="margin-top:14px;display:flex;justify-content:flex-end;gap:10px">' + (!EN && !run.tutorial ? '<button id="oEndless">' + esc(TEXT.endless.button) + '</button>' : '') + '<button class="primary" id="oAgain">같은 광산 다시</button></div></div>';
@@ -1946,7 +1958,9 @@ function bindOverlay() {
   on('oGiftCash', function () { giftGo(-1); });
   ovAll('[data-char]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); if (!run || run.phase !== 'deed' || run.d) return; var id = b.getAttribute('data-char');
     if (!charOpen(id)) { ui.peekChar = id; renderOverlay(); return; }   // 잠긴 사람은 여는 조건만 보여 줘요
-    ui.peekChar = null; run.char = id; settings.char = id; saveSettings(); renderOverlay(); ui.hudDirty = true; }; });
+    ui.peekChar = null; ui.peekGrade = null; run.char = id; settings.char = id; saveSettings();
+    if (!run.daily && (run.grade || 1) > gradeOpenOf(id)) { startNewRun(false, { grade: gradeOpenOf(id), seed: run.seedSet ? run.seed : undefined }); return; }   // 그 사람에게 아직 안 열린 광산이면 열린 가장 높은 광산으로
+    renderOverlay(); ui.hudDirty = true; }; });
   on('suPrev', function () { setupGrade(-1); }); on('suNext', function () { setupGrade(1); });
   on('suBack', showTitle);
   on('suNormal', function () { if (run.daily) startNewRun(false); });
