@@ -864,7 +864,7 @@ var TEXT = {   // 화면 문구: 02 최신본(R55 해요체, R51 '도장' 표기
            loanUsed: '심 씨 외상은 한 판에 한 번입니다', lastNo: '마지막 도장은 빌릴 수 없습니다', giveUp: '계약 해지', payNow: '도장 찍기', loanLine: '심 씨 빚 {n}이(가) 다음 도장에 붙었습니다' },
   keep: { dug: '옛 연장함을 캤습니다. 안에 유물이 하나 들어 있습니다', title: '옛 연장함 · 유물', kwak: '이건 연장이 아니라 사람 물건이로군. 챙기든 두고 가든 자네 뜻이네.', take: '챙기기', leave: '두고 가기',
           took: '{name} 챙겼습니다. 이 판 끝까지 남습니다', left: '유물을 두고 왔습니다', note: '유물은 도구 칸을 쓰지 않고, 팔 수 없고, 이 판 끝까지 남습니다', row: '유물' },
-  faded: { first: '벽에 바랜 분필 자국이 남아 있습니다. 앞서 다녀간 광부가 그은 거라 늘 맞습니다', locked: '오래된 자국이라 지워지지 않습니다', lockedGiven: '확실한 지뢰라 지워지지 않습니다' },
+  faded: { locked: '오래된 자국이라 지워지지 않습니다', lockedGiven: '확실한 지뢰라 지워지지 않습니다' },
   unknownTool: '이름 모를 연장', unknownKeep: '이름 모를 유물', revealed: '이름이 열렸습니다',
   // 첫 판 첫 보물 강제 튜토리얼(R142): 화면을 어둡게 하고 빛나는 칸만 남겨 캐게 해요. 곽 씨 하게체, 끝 줄은 합니다체
   coach: { treasure: '지뢰찾기 숫자와는 다르네. 숫자는 지뢰와 보물을 함께 세지. 빛나는 칸을 캐 보게.', treasureDone: '숫자 1이 센 것은 이 보물이었습니다.',
@@ -2297,6 +2297,7 @@ var Core = (function () {
   }
 
   // 보물 획득(값 = 기본 × 콤보 배율 × (1 + 보너스)). 콤보는 캔 뒤에 오른다
+  var lastGain = null;
   function gainTreasure(run, x, y, base, o) {
     o = o || {};
     var d = run.d;
@@ -2313,6 +2314,7 @@ var Core = (function () {
       if (o.chunk) d.pocketLines.chunk += total; else if (o.tool) d.pocketLines.refine += total; else { d.pocketLines.treasure += total; d.pocketLines.treasureN++; }
       curFloorRec(run).value += total;
     }
+    lastGain = { b: Math.round(b), bonus: ev.bonus, mul: ev.mul || 1, flat: ev.flat || 0 };   // 기록 줄이 판 위 계산식과 같은 식을 쓰게
     fx(run, { t: 'gain', x: x, y: y, base: Math.round(b), full: Math.round(full), mult: mult, bonus: ev.bonus, total: total, vault: ev.vault > 0, tier: o.tier || 1, scorch: !!o.scorch, chunk: !!o.chunk, w: o.w, h: o.h, label: o.label || '' });
     d.stats.treasures++; run.stats.treasures++;
     if (o.tier === 3 && !o.chunk && !o.tool) run.stats.goblets = (run.stats.goblets || 0) + 1;   // 금잔(세공사 열기)
@@ -2349,8 +2351,8 @@ var Core = (function () {
         if (c.box) { gainBox(run, c, { extraStep: mev.streakStep, scorch: fz, noStreak: !!how.crew }); hazardRemoved(run, c); if (numAt(f, c) === 0) chainFrom(run, c); emit(run, 'on_break', { x: c.x, y: c.y, content: content, direct: !!how.direct }); return; }
         var got = gainTreasure(run, c.x, c.y, CONFIG.treasureValue[c.tier], { tier: c.tier, extraStep: mev.streakStep, scorch: fz, noStreak: !!how.crew, bonus: how.bonus || 0, dig: true });   // dig: 곡괭이로 캔 보물(발파에 휩쓸린 것과 가려요)
         var tb = Math.round(CONFIG.treasureValue[c.tier] * stage(run).valueMul * (fz ? CONFIG.scorchMul : 1));
-        var plain0 = Math.round(tb * m0);
-        log(run, TREASURE_NAMES[c.tier] + ' ' + fmt(tb) + (fz ? '(그을림)' : '') + (m0 > 1 ? ' ×' + m0 : '') + (got !== plain0 ? (got > plain0 ? ' +' : ' ') + Math.round((got / plain0 - 1) * 100) + '%' : '') + (got !== tb ? ' = ' + fmt(got) : '') + '. 다음 보물 ×' + streakMult(run) + '.', 'good');
+        var G = lastGain || { b: tb, bonus: 0, mul: 1, flat: 0 };   // 판 위에 뜨는 식과 같게: 도구가 더한 값은 앞 숫자에, 퍼센트는 퍼센트로
+        log(run, TREASURE_NAMES[c.tier] + ' ' + fmt(G.b) + (fz ? '(그을림)' : '') + (m0 > 1 ? ' ×' + m0 : '') + (G.bonus ? ' +' + Math.round(G.bonus * 100) + '%' : '') + (G.mul > 1 ? ' ×' + G.mul : '') + (G.flat ? ' +' + fmt(G.flat) : '') + (got !== G.b ? ' = ' + fmt(got) : '') + '. 다음 보물 ×' + streakMult(run) + '.', 'good');
         run.act.stop = Math.max(run.act.stop, CONFIG.fx.treasureStop);
       } else if (c.haz === 'chunk') {
         digChunk(run, c);
@@ -2983,7 +2985,8 @@ var Core = (function () {
     emit(run, 'on_night', { reason: reason, lost: lost, net: net, depth: d.floor.depth });   // 밤: 주머니가 금고로 들어간 뒤(이자 장부, 저금 단지, 곽 씨 표식)
     var pay = paymentFor(run.day, run);
     var quote = null;
-    if (reason === 'collapse') quote = (d.embersOn ? TEXT.collapseEmber : pick(TEXT.collapse, rngFrom(hashSeed(run.seed, run.day, 0x434f4c)))).replace('{n}', fmt(lost));
+    var colPool = TEXT.collapse.filter(function (q, i) { return i === 0 ? run.stats.collapses > 1 && lossRate === CONFIG.collapseLoss && lost > 0 : i === 2 ? lost > 0 : true; });   // 처음 쓰러진 날에 '또 자네군', 잃은 게 없는데 '반만 받겠네'·'{n} 받았네'가 나오지 않게
+    if (reason === 'collapse') quote = (d.embersOn ? TEXT.collapseEmber : pick(colPool, rngFrom(hashSeed(run.seed, run.day, 0x434f4c)))).replace('{n}', fmt(lost));
     var np = nextPayment(run), line = '';
     if (np) {
       var short = np.amount - run.cash;
@@ -3245,7 +3248,7 @@ var Core = (function () {
     }
     pick(f.cells.filter(function (c) { return c.haz === 'treasure' && !c.removed && covered(c) && !c.chunk && !c.box && !c.mark; }), nO, 2);
     pick(f.cells.filter(function (c) { return c.haz === 'mine' && !c.removed && covered(c) && !c.mark; }), nX, 1);
-    if (n && !run.fadedSeen) { run.fadedSeen = true; log(run, TEXT.faded.first, 'good'); }
+    if (n && !run.fadedSeen) run.fadedSeen = true;   // 처음 본 자국은 '처음' 안내가 가르쳐요. 기록 줄에 판마다 되풀이하지 않아요
   }
   function boxOpts(run, n, rng) {
     var avail = toolPool().filter(function (t) { return t.kind === 'passive' && !owns(run, t.id); }), out = [], W = CONFIG.relic.rarity;

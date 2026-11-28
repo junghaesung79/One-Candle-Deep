@@ -215,6 +215,12 @@ function updateFlys(now) {
     f.el.style.display = 'block';
     var html = '';
     for (var i = 0; i < f.steps.length; i++) if (k >= f.steps[i].t) html = f.steps[i].h;
+    if (!f.clamped && f.steps.length) {   // 판 가장자리에서 캔 값 글씨가 판 밖(오른쪽 칸)으로 넘치지 않게, 가장 긴 마지막 글로 재서 한 번만 옮겨요
+      f.clamped = true; f.el.innerHTML = f.steps[f.steps.length - 1].h;
+      var hw = f.el.offsetWidth / 2, lo = BOX + hw + 4, hi = BOX + BW * T - hw - 4;
+      if (hi > lo) f.x = Math.max(lo, Math.min(hi, f.x));
+      f.el._h = null;
+    }
     if (f.el._h !== html) { f.el.innerHTML = html; f.el._h = html; }
     var x = f.x, y = f.y - Math.min(1, (k - f.showAt) / 200) * f.rise, op = 1, sc = 1;
     if (f.flyAt != null && k >= f.flyAt) {
@@ -1046,8 +1052,8 @@ function veinDiagram(rule) {
 function setDesc(h) { ui.desc = h; ui.descAt = performance.now(); ui.hudDirty = true; }
 function goalLine(run) {   // 02 6.1: "다음 도장까지 120 · 3일째"
   var G = Core.goalInfo(run); if (!G) return '';
-  if (G.daysLeft === 0) return G.left > 0 ? '<span class="warnTxt">오늘 도장 찍는 날</span> · <b class="acc">' + fmt(G.left) + '</b> 모자랍니다' : '<span class="acc">오늘 도장 찍는 날</span> · 다음 도장 채움';
-  if (G.left <= 0) return '<span class="acc">다음 도장 채움</span> · ' + G.day + '일째';
+  if (G.daysLeft === 0) return G.left > 0 ? '<span class="warnTxt">오늘 도장 찍는 날</span> · <b class="acc">' + fmt(G.left) + '</b> 모자랍니다' : '<span class="acc">오늘 도장 찍는 날</span> · 도장 값이 찼습니다';
+  if (G.left <= 0) return '<span class="acc">도장 값이 찼습니다</span> · ' + G.day + '일째';
   return '<span' + (run.loan && run.loan.day === G.day ? ' title="심 씨 빚 ' + fmt(run.loan.amount) + ' 포함"' : '') + '>다음 도장까지 <b class="acc">' + fmt(G.left) + '</b> · ' + G.day + '일째</span>';
 }
 function updateHUD() {
@@ -1453,7 +1459,7 @@ function boardHtml() {
   if (G) {
     h += '<div style="font-size:17px;font-weight:700">' + stampNm(G.day) + ' ' + fmt(G.amount) + ' · ' + G.day + '일째 <span class="muted" style="font-size:14px">(' + (G.daysLeft === 0 ? '오늘 밤' : G.daysLeft + '일 뒤') + ')</span></div>';
     h += '<div style="margin:6px 0">' + iconHtml('coins', 18) + ' 금고 <b>' + fmt(run.cash) + '</b></div>';
-    h += '<div>' + (G.left > 0 ? '다음 도장까지 <b class="acc">' + fmt(G.left) + '</b>' : '<span class="acc">다음 도장 채움</span>') + '</div>';
+    h += '<div>' + (G.left > 0 ? '다음 도장까지 <b class="acc">' + fmt(G.left) + '</b>' : '<span class="acc">도장 값이 찼습니다</span>') + '</div>';
     h += '<div id="payBar" style="position:relative;height:10px;background:#1d1a24;border:1px solid #34303f;margin-top:6px"><i style="position:absolute;left:0;top:0;bottom:0;width:' + Math.min(100, run.cash / G.amount * 100) + '%;background:#b87333"></i></div>';
   }
   // 시세(01 5.4, 02 6.1 게시판 시세 표기)
@@ -1604,7 +1610,7 @@ function paymentHtml() {
   }
   if (P.ok) h += '<div style="font-size:20px;margin:12px 0;display:flex;align-items:center;gap:10px">' + iconHtml('coins', 28) + ' <span class="px" id="pVault">' + fmt(P.before) + '</span> − ' + stampNm(run.day) + ' ' + fmt(P.amount) + ' = <b class="px acc">' + fmt(P.after) + '</b></div>';
   else h += '<div style="font-size:20px;margin:12px 0">' + iconHtml('coins', 28) + ' <span class="px">' + fmt(P.before) + '</span> / ' + stampNm(run.day) + ' ' + fmt(P.amount) + ' · <span id="pShort" style="font-size:28px;font-weight:700;color:#e5484d">' + fmt(P.short) + ' 모자랍니다</span></div>';
-  h += '<div style="position:relative">' + deedHtml(run.stamps, P.ok) + (P.ok ? '' : '<div class="voidLine" style="top:39%;animation-delay:1100ms"></div><div class="voidLine" style="top:62%;animation-delay:1250ms"></div><div class="voidLine" style="top:85%;animation-delay:1400ms"></div>') + '</div>';
+  h += '<div class="payDeed" style="position:relative">' + deedHtml(run.stamps, P.ok) + (P.ok ? '' : '<div class="voidLine" style="top:39%;animation-delay:1100ms"></div><div class="voidLine" style="top:62%;animation-delay:1250ms"></div><div class="voidLine" style="top:85%;animation-delay:1400ms"></div>') + '</div>';
   if (P.ok && P.next) {
     h += '<div class="fadein" style="animation-delay:2100ms;margin-top:12px;font-size:16px;line-height:24px"><b class="acc">' + esc(P.fixed[0]) + '</b><br>' + esc(P.fixed[1]) + ' <span class="muted">(' + (P.next.day - run.day) + '일 뒤)</span>' + (P.fixed[2] ? '<br><span class="warnTxt">' + esc(P.fixed[2]) + '</span>' : '') + '</div>';
     if (P.next.mutations.length) {
@@ -1707,7 +1713,7 @@ function shopHtml(merchant) {
   }
   var probe = CONFIG.features.probeBase || Core.owns(run, 'tapper');
   if (CONFIG.shop.cons) h += '<div class="lbl" style="margin-top:6px" data-term="버튼으로 쓰는 것">버튼으로 쓰는 것</div><div class="note">' + [(probe ? '두드려 보기' : '')].concat(run.cons.map(function (a) { return Core.TOOL_BY_ID[a.id].name + ' ×' + a.n; })).filter(Boolean).join(' · ') + (run.cons.length ? '' : (probe ? ' · ' : '') + '한 번 쓰는 물건은 없습니다') + '</div>';   // v2.2에는 한 번 쓰는 물건이 없어서 이 줄을 빼요(두드려 보기는 청진 망치가 도구 줄에 있어요)
-  h += '<div class="panel" id="shopDesc" style="padding:8px 10px;margin-top:auto;min-height:80px;font-size:13px;line-height:18px"><span class="muted">물건에 마우스를 올리면 설명과 엮이는 도구가 보입니다.</span></div></div></div>';
+  h += '<div class="panel" id="shopDesc" style="padding:8px 10px;margin-top:auto;min-height:80px;font-size:13px;line-height:18px"><span class="muted">물건에 마우스를 올리면 설명이 보입니다.</span></div></div></div>';
   h += '<div style="display:flex;justify-content:flex-end;gap:10px;align-items:center;margin-top:8px">' +
     (PO && PO.ok ? '<button id="oPayOff">남은 도장 모두 찍기 −' + fmt(PO.total) + '</button>' : '') + (merchant ? '<button class="primary" id="oLeave">나가기: 지하 ' + run.room.next + '층(' + RULES[run.room.rule || 'plain'].name + ')</button>' : '<button class="primary" id="oDay">다음 날로</button>') + '</div></div>';
   return h;
@@ -1917,7 +1923,7 @@ function calHtml() {
     }
     var ck = CONFIG.chunks && CONFIG.chunks[p.day];
     if (ck) fx.push('그날 지하 ' + ck.depth + '층에 큰 덩이가 묻힙니다');
-    var st = i < run.stamps ? '<span style="color:#e5484d;font-weight:700">찍었습니다</span>'
+    var st = i < run.stamps ? '<span class="muted">찍었습니다</span>'   // 지난 일은 흐리게. 빨강은 '모자랍니다' 경고에만
       : (G && G.day === p.day ? (G.left > 0 ? '<span class="warnTxt">' + fmt(G.left) + ' 모자랍니다</span>' : '<span class="acc">채웠습니다</span>') : '');
     rows += '<div class="calRow">' + cells + '<div class="calSide"><span class="amt">' + esc(names[i] || ('도장 ' + (i + 1))) + ' ' + fmt(p.amount) + '</span> · ' + p.day + '일째' + (st ? ' · ' + st : '') +
       '<div class="note">' + (isNext ? esc(fx.join(' · ')) : '') + '</div></div></div>';
@@ -2248,7 +2254,7 @@ function openFork() {
   if (fs && fs.blocked && fs.found) { say('계단이 막혀 있습니다. 오늘은 여기까지입니다. 촛불을 다 쓰거나 올라가기를 누르십시오.'); return; }
   if (!Core.onStair(run)) { say('계단 위에 올라서서 계단을 한 번 더 클릭하십시오.'); return; }
   if (run.d.embersOn) { say('불씨로는 계단을 내려갈 수 없습니다.'); return; }
-  ui.mode = null; ui.sub = 'fork'; ui.sel = 0; renderOverlay();
+  ui.mode = null; ui.sub = 'fork'; ui.sel = 0; coachState(); renderOverlay();   // 첫 판이면 갈림길 안내 단계로 먼저 넘겨요(안 그러면 첫 화면에 안내가 빠져요)
 }
 // 올라가기(R53): 버튼 → 확인 창
 function askReturn() {

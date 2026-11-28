@@ -287,6 +287,9 @@
   .deedCard .ttl { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
   .stampRow { display: flex; align-items: center; gap: 12px; font-size: 16px; margin: 6px 0; }
   .stampSlot { width: 46px; height: 46px; border: 2px dashed #a59fb3; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; position: relative; }
+  .payDeed .stampRow { margin: 2px 0; }   /* 도장 날 창: 권리증을 낮게 해서 주 단추가 스크롤 없이 보이게 */
+  .payDeed .stampSlot { width: 38px; height: 38px; }
+  .payDeed .stamp { width: 36px; height: 36px; font-size: 12px; }
   .stamp { width: 44px; height: 44px; border-radius: 50%; border: 3px solid #b8322a; color: #b8322a; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; transform: rotate(-12deg); box-sizing: border-box; background: rgba(184,50,42,0.08); }
   .stamp.fall { animation: stampFall 0.38s ease-in forwards; }
   @keyframes stampFall { 0% { transform: rotate(-12deg) translateY(-60px) scale(1.6); opacity: 0; } 55% { transform: rotate(-12deg) translateY(0) scale(1); opacity: 1; } 70% { transform: rotate(-12deg) scale(1.08); } 100% { transform: rotate(-12deg) scale(1); opacity: 1; } }
