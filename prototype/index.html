@@ -513,6 +513,7 @@ button.coachOn { border-color: #ffd25a; color: #ffd25a; background: #3a3220; ani
   #coachBox .coachSkip { margin-left: 12px; font-size: 12px; color: #a59fb3; }   /* 첫 판 안내 건너뛰기: 조용한 글 단추 */
   #coachBox > .coachSkip { float: right; margin-top: 4px; }
   #stage:has(#ov.show :is(.pauseDlg, .setDlg, #oGuideClose, #oCodexClose)) :is(#coachBox, .coachDim, #coachFrame, #coachCellMark), #stage:has(#look.show) :is(#coachBox, .coachDim, #coachFrame, #coachCellMark) { display: none !important; }   /* 일시 정지·설정·안내서·도감·보기 창이 떠 있으면 첫 판 안내를 잠깐 걷어요 */
+  .suPenI.nw { grid-column: 1 / -1; }   /* 새로 붙은 조건은 한 줄을 다 써서 꼬리표가 떨어지지 않게 */
 </style>
 </head>
 <body>
