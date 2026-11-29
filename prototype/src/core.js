@@ -273,7 +273,7 @@ var TOOLS = [
     desc: 'X 칸을 발파하면 두 걸음 안의 다른 X 칸도 함께 터집니다. 촛불은 한 번만 듭니다' },
   { id: 'refiner', axis: '발파', rarity: '희귀', name: '연금 솥', short: '연금 솥', price: 360, kind: 'passive', icon: 'refiner', sets: ['21', '22'],
     desc: '발파 한 번에 지뢰가 3개 이상 터지면 터진 자리마다 금 알갱이가 남습니다. 이 금 알갱이로는 콤보가 오르지 않습니다',
-    hooks: { on_blast_mine: function (ctx, ev) { var big = ctx.owns('bigblast'); if (ev.n >= (big ? 1 : CONFIG.refinerMin)) ctx.treasure(ev.x, ev.y, CONFIG.treasureValue[1], big ? '큰 발파' : '정제기', { noStreak: !(big && CONFIG.relic.bigStreak) }); } } },   // R33. 큰 발파는 한 개부터, 콤보도 올라요
+    hooks: { on_blast_mine: function (ctx, ev) { var big = ctx.owns('bigblast'); if (ev.n >= (big ? 1 : CONFIG.refinerMin)) ctx.treasure(ev.x, ev.y, CONFIG.treasureValue[1], big ? '큰 발파' : '연금 솥', { noStreak: !(big && CONFIG.relic.bigStreak) }); } } },   // R33. 큰 발파는 한 개부터, 콤보도 올라요
   { id: 'sieve', axis: '발파', rarity: '고급', name: '그을음 체', short: '그을음 체', price: 240, kind: 'passive', icon: 'sieve', sets: ['21', '22'],
     desc: '발파 한 번에 지뢰가 2개 이상 터지면 휩쓸린 보물이 그을리지 않습니다. 제값을 받고 콤보도 오릅니다',
     hooks: { on_blast: function (ctx, ev) { if (ev.mines >= 2 && ev.scorch) { ev.scorch = false; ctx.proc('그을음 없음'); } } } },
@@ -2714,13 +2714,13 @@ var Core = (function () {
     var xsk = !free && charOf(run).xSkill;   // 목수 버팀목, 화약 장수 화약 캐기(01 15.6). 화약 소모품은 그대로 발파
     var cost = free || d.freeX ? 0 : igniteCost(run);   // d.freeX: 성냥(소모품)을 켜 둔 X 칸 동작은 촛불이 안 들어요
     if (cost > 0) cost = Math.max(0, emit(run, 'on_ignite_cost', { x: x, y: y, faded: c.faded === 1, cost: cost }).cost);   // 도구가 X 칸 동작 값을 바꿔요(바랜 도화선)
-    var blastR = Math.max((d.freeX && d.freeX.radius) || 1, d.wideNext ? 2 : 1);   // 터진 지뢰마다 열리는 주변(1이면 3×3, 2면 5×5: 성냥 다발, 불티 모으개)
+    var blastR = Math.max((d.freeX && d.freeX.radius) || 1, d.wideNext ? 2 : 1);   // 터진 지뢰마다 열리는 주변(1이면 3×3, 2면 5×5: 성냥 다발, 불티 받이)
     if (d.candle < cost) { log(run, '촛불이 모자랍니다. ' + (xsk ? josa(charOf(run).x.name, '은', '는') : '발파는') + ' 촛불 ' + cost); fx(run, { t: 'locked', x: x, y: y }); return { ok: false, short: true }; }
     if (!byTool) d.face = { dx: sgn(x - d.px), dy: sgn(y - d.py) };
     if (xsk) { d.freeX = null; return xSkill(run, c, cost, xsk); }   // 성냥은 캐릭터의 X 칸 동작에도 한 번 타요
     if (run.record) { if (classify(run, c) === 'knownM') d.rec.blastSure++; else d.rec.blastBet++; }
     d.freeX = null;   // 성냥은 이 한 번에 다 탔어요(useConsumable이 비었는지 보고 성냥을 줄여요)
-    d.wideNext = false;   // 불티 모으개의 넓은 발파는 한 번
+    d.wideNext = false;   // 불티 받이의 넓은 발파는 한 번
     beginAct(run, x, y);
     spendCandle(run, cost);
     d.stats.blasts++; run.stats.blasts++;

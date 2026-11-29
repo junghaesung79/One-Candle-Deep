@@ -287,9 +287,9 @@ function drainFx() {
         var toPocket = e.vault ? 0 : e.total;   // 광차: 금고로 바로 가서 주머니에 쌓이지 않아요
         ui.pocketPending += toPocket;
         var base = e.scorch ? fmt(e.full || e.base * 2) + ' 반값' : '' + fmt(e.base);   // 01 7.2 "20 반값 ×2 = 20"
-        var small = e.scorch || e.label === '정제기' || e.label === '화약';   // 화약 장수가 지뢰에서 캔 화약도 작게
+        var small = e.scorch || e.label === '연금 솥' || e.label === '화약';   // 화약 장수가 지뢰에서 캔 화약도 작게
         var plainT = !e.order && !e.chunk && !small;   // 바로 캔 보물: 무엇을 캤는지 크게 보여 준다
-        var ic = e.order ? '' : iconHtml(e.chunk ? 'chunk' : e.label === '정제기' ? 'nugget' : e.label === '화약' ? 'icons.powder' : 'tier.' + (e.tier || 1), e.chunk ? 48 : plainT ? 48 : 24);
+        var ic = e.order ? '' : iconHtml(e.chunk ? 'chunk' : e.label === '연금 솥' ? 'nugget' : e.label === '화약' ? 'icons.powder' : 'tier.' + (e.tier || 1), e.chunk ? 48 : plainT ? 48 : 24);
         if (plainT) anim.pops.push({ x: e.x, y: e.y, t0: now + gainIdx * 120 - 120, kind: 'lift', tier: e.tier || 1 });
         var s1 = ic + (plainT ? '<span class="tname t' + (e.tier || 1) + '">' + TREASURE_NAMES[e.tier || 1] + '</span> ' : '') + base, s2 = s1 + (e.mult > 1 ? ' ' + multTxt(e.mult) : '') + (e.bonus ? ' +' + Math.round(e.bonus * 100) + '%' : '');
         var s3 = s2 + ((e.mult > 1 || e.bonus || e.scorch || e.vault) ? ' = ' + fmt(e.total) : '') + (e.vault ? ' ' + esc(TEXT.vaultTools.vaultNote) : '');
@@ -306,7 +306,7 @@ function drainFx() {
         addFly({ x: gx, y: gy, showAt: 120 + d0, flyAt: (e.chunk ? 1300 : 900) + d0, flyDur: e.chunk ? 500 : 350, size: e.chunk ? 22 : 17, pocket: toPocket, rise: e.chunk ? 40 : 24,
                  steps: [{ t: 120 + d0, h: s1 }, { t: 240 + d0, h: s2 }, { t: 360 + d0, h: s3 }] });
         if (e.chunk) { addShake(4, 300); }
-        if (run.tutorial && run.d.floor.rule === 'pair' && !e.chunk && !e.order && e.label !== '정제기' && ui.pairHints < 3) {
+        if (run.tutorial && run.d.floor.rule === 'pair' && !e.chunk && !e.order && e.label !== '연금 솥' && ui.pairHints < 3) {
           ui.pairHints++;
           anim.pairHint = { cells: Core.orthN(run.d.floor, e.x, e.y).filter(function (c) { return c.cover !== 'open'; }).map(function (c) { return { x: c.x, y: c.y }; }), t0: now };
         }
@@ -1618,7 +1618,7 @@ function paymentHtml() {
     var shortNow = Math.max(0, P.amount - run.cash), L = Core.loanInfo(run);
     h += '<div style="font-size:20px;margin:12px 0">' + iconHtml('coins', 32) + ' <span class="px">' + fmt(run.cash) + '</span> / ' + stampNm(run.day) + ' ' + fmt(P.amount) + ' · ' + (shortNow > 0 ? '<span style="font-size:26px;font-weight:700;color:#e5484d">' + fmt(shortNow) + ' 모자랍니다</span>' : '<b class="acc">채웠습니다</b>') + '</div>';
     if (CONFIG.features.toolSell && run.owned.length) {
-      h += '<h3>' + esc(TEXT.short.sell) + ' <span class="note">심 씨가 상점 값의 ' + (Core.owns(run, 'regular') ? '75%' : '절반') + '에 삽니다</span></h3><div style="display:flex;gap:6px;flex-wrap:wrap">';
+      h += '<h3>' + esc(TEXT.short.sell) + ' <span class="note">' + (Core.owns(run, 'regular') ? '심 씨가 상점 값 그대로 삽니다' : '심 씨가 상점 값의 절반에 삽니다') + '</span></h3><div style="display:flex;gap:6px;flex-wrap:wrap">';
       run.owned.forEach(function (id) { var t = Core.TOOL_BY_ID[id], rm = Core.canRemove(run, id, false); h += '<button data-psell="' + id + '"' + (rm ? '' : ' disabled') + ' style="display:flex;align-items:center;gap:4px;padding:4px 8px">' + iconHtml('icons.' + t.icon, 16) + esc(t.short) + ' <span class="note">+' + fmt(Core.sellPrice(run, id)) + '</span></button>'; });
       h += '</div>';
     }
@@ -1723,7 +1723,7 @@ function shopHtml(merchant) {   // 상점: 판매대 뒤 심 씨, 판매대 위�
   h += '</div>';
   // 판매대 아래: 가진 것(왼쪽) | 설명·합치기·단추(오른쪽)
   var canSell = !merchant && (CONFIG.features.sellBack || CONFIG.features.toolSell) && (!run.tutorial || Core.slotsUsed(run) >= Core.slotsOf(run));   // 첫 판은 칸이 찼을 때만 팔기(reviews/16)
-  h += '<div class="shopLow"><div class="shopOwn"><div class="lbl" data-term="가진 도구">가진 도구 ' + Core.slotsUsed(run) + '/' + Core.slotsOf(run) + (!canSell || !Core.slotsUsed(run) ? '' : CONFIG.features.toolSell ? ' · 심 씨는 상점 값의 ' + (Core.owns(run, 'regular') ? '75%' : '절반') + '에 삽니다' : ' · 되팔면 산 값의 절반입니다') + '</div>';
+  h += '<div class="shopLow"><div class="shopOwn"><div class="lbl" data-term="가진 도구">가진 도구 ' + Core.slotsUsed(run) + '/' + Core.slotsOf(run) + (!canSell || !Core.slotsUsed(run) ? '' : CONFIG.features.toolSell ? (Core.owns(run, 'regular') ? ' · 심 씨는 상점 값 그대로 삽니다' : ' · 심 씨는 상점 값의 절반에 삽니다') : ' · 되팔면 산 값의 절반입니다') + '</div>';
   h += '<div class="ownList">';   // 가진 도구·소모품·유물: 넘치면 이 안에서만 스크롤해요(줄이 눌려 겹치지 않게)
   run.owned.forEach(function (id) {
     var t = Core.TOOL_BY_ID[id], rm = Core.canRemove(run, id, false);
