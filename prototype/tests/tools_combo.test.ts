@@ -76,7 +76,7 @@ describe('콤보·발파·열림 도구', () => {
     check(r.toolRun.pick7.n === 7, 'count kept past the day');
   });
 
-  it('쉬지 않은 곡괭이: 지뢰 없이 층을 떠나면 5%, 지뢰를 치면 0', () => {
+  it('쉬지 않는 곡괭이: 지뢰 없이 층을 떠나면 5%, 지뢰를 치면 0', () => {
     const r = setup(['tireless'], put(BLANK, [[8, 5, 'g'], [6, 5, 'm'], [7, 5, '@']]));
     r.toolRun = { tireless: { k: 2 } };
     Core.hit(r, 8, 5);

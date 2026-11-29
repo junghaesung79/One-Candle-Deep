@@ -233,13 +233,13 @@ var TUTORIAL_MUT8 = 'blur';                                // R29 첫 판 Day 8 
 var TOOLS = [
   // 콤보 축
   { id: 'gloves', axis: '콤보', rarity: '일반', name: '배짱 장갑', short: '장갑', price: 120, kind: 'passive', icon: 'gloves', sets: ['21', '22'],
-    desc: '하루 한 번, 콤보가 끊길 때 0단계까지 떨어지지 않고 1개 단계만 내려갑니다',
+    desc: '하루 한 번, 콤보가 끊겨도 0단계로 떨어지지 않고 1개 단계만 내려갑니다',
     hooks: {
       on_day_start: function (ctx) { ctx.state.left = ctx.owns('toughcharm') ? 2 : 1; ctx.state.ready = true; },
       on_streak_break: function (ctx, ev) { if (!ev.held && (ctx.state.left == null ? 1 : ctx.state.left) > 0 && ev.from > 0) { ev.to = ev.from - 1; ev.held = true; ctx.state.left = (ctx.state.left == null ? 1 : ctx.state.left) - 1; ctx.state.ready = ctx.state.left > 0; ctx.proc('콤보 한 단계만'); } }   // ev.held: 이미 막았으면 본뜬 연장의 몫은 남겨 둬요
     } },
   { id: 'lens', axis: '콤보', rarity: '고급', name: '감정 렌즈', short: '렌즈', price: 180, kind: 'passive', icon: 'lens', sets: ['21'],
-    desc: '콤보가 ×1.5 이상일 때 깬 칸 주변에 보물이 있으면 숫자 옆에 보석 점이 찍힙니다',
+    desc: '콤보가 1단계 이상일 때 깬 칸 주변에 보물이 있으면, 그 칸 숫자 옆에 보석 점이 찍힙니다',
     hooks: {
       on_break: function (ctx, ev) {
         if (!ev.direct || ctx.mult() < CONFIG.lensMinMult) return;
@@ -275,20 +275,20 @@ var TOOLS = [
     desc: '발파 한 번에 지뢰가 3개 이상 터지면 터진 자리마다 금 알갱이가 남습니다. 이 금 알갱이로는 콤보가 오르지 않습니다',
     hooks: { on_blast_mine: function (ctx, ev) { var big = ctx.owns('bigblast'); if (ev.n >= (big ? 1 : CONFIG.refinerMin)) ctx.treasure(ev.x, ev.y, CONFIG.treasureValue[1], big ? '큰 발파' : '정제기', { noStreak: !(big && CONFIG.relic.bigStreak) }); } } },   // R33. 큰 발파는 한 개부터, 콤보도 올라요
   { id: 'sieve', axis: '발파', rarity: '고급', name: '그을음 체', short: '그을음 체', price: 240, kind: 'passive', icon: 'sieve', sets: ['21', '22'],
-    desc: '발파 한 번에 지뢰가 2개 이상 터지면 휩쓸린 보물이 그을리지 않고 제값을 받습니다. 콤보도 오릅니다',
+    desc: '발파 한 번에 지뢰가 2개 이상 터지면 휩쓸린 보물이 그을리지 않습니다. 제값을 받고 콤보도 오릅니다',
     hooks: { on_blast: function (ctx, ev) { if (ev.mines >= 2 && ev.scorch) { ev.scorch = false; ctx.proc('그을음 없음'); } } } },
   { id: 'tongs', axis: '발파', rarity: '희귀', name: '해체 집게', short: '집게', price: 310, kind: 'passive', icon: 'tongs', sets: ['21'],   // v2.2는 해체공만(R135)
    
-    desc: '발파한 X 칸이 지뢰가 아니면 녹이지 않고 꺼냅니다. 촛불은 1만 들고, 보물은 그을려 반값입니다' },
+    desc: '발파한 X 칸이 지뢰가 아니면 녹이지 않고 꺼냅니다. 이때 촛불은 1이 들고, 보물은 그을려 반값이 됩니다' },
   { id: 'wedge', axis: '발파', rarity: '고급', name: '울림 쐐기', short: '쐐기', price: 220, kind: 'passive', icon: 'wedge', sets: ['21', '22'],
-    desc: '보물이나 지뢰를 없애 숫자가 0이 되면, 그 칸 주변 두 칸까지 안전한 칸이 열립니다' },
+    desc: '보물이나 지뢰를 없애 옆 숫자가 0이 되면, 그 숫자 칸에서 두 칸 안의 안전한 칸이 함께 열립니다' },
   { id: 'tapper', axis: '발파', rarity: '일반', name: '청진 망치', short: '망치', price: 120, kind: 'passive', icon: 'tapper', sets: [],
     desc: '하루 두 번 칸을 두드려 지뢰인지 알아봅니다(촛불 2)' },
   // 두루 쓰는 도구(도구 경험 정리, v22)
   { id: 'belt', axis: '', rarity: '희귀', name: '넓은 연장 띠', short: '연장 띠', price: 260, kind: 'passive', icon: 'belt', sets: ['22'],
     desc: '도구 칸이 두 칸 늘어납니다' },
   { id: 'regular', axis: '', rarity: '일반', name: '심 씨 단골 장부', short: '단골 장부', price: 110, kind: 'passive', icon: 'regular', sets: ['22'],
-    desc: '도구를 팔 때 상점에서는 산 값 그대로, 판 위에서는 4분의 3을 받습니다' },
+    desc: '도구를 팔 때 상점에서는 제값을 다 받고, 갱에서 곽 씨에게 넘기면 4분의 3을 받습니다' },
   // 맞바꿈(단점이 있는 것)은 팔 수 있는 도구로(유물에서 옮김, R129). candle·hp·treasureBonus·capPlus는 유물과 같은 칸 이름이라 keepSum이 함께 세요
   { id: 'shortwick', axis: '', rarity: '고급', name: '짧은 심지', short: '짧은 심지', price: 180, kind: 'passive', icon: 'kWick', sets: ['22'],
     desc: '하루 촛불이 15 줄어듭니다. 대신 보물 값이 25% 높습니다(큰 덩이는 빼고)', candle: -15, treasureBonus: 0.25 },
@@ -312,74 +312,74 @@ var TOOLS = [
       on_treasure: function (ctx, ev) { if (ev.chunk || ev.tier !== 1) return; ev.base += CONFIG.nuggetBag; }
     } },
   { id: 'dripdish', axis: '', rarity: '일반', name: '촛농 받이', short: '촛농 받이', price: 110, kind: 'passive', icon: 'dripdish', sets: ['22'],
-    desc: '올라가기로 하루를 끝내면 남은 촛불 1마다 금고에 4가 들어옵니다(최대 120)',
+    desc: '올라가기로 하루를 끝내면 남은 촛불 1당 4씩 금고에 들어옵니다(최대 120)',
     hooks: {
       on_day_end: function (ctx, ev) { var d = ctx.run.d; if (ev.reason !== 'return' || !d || d.candle <= 0) return; var n = Math.min(CONFIG.dripMax, d.candle * CONFIG.dripPer); d.pocket += n; d.pocketLines.drip = (d.pocketLines.drip || 0) + n; }
     } },
   // ==== 도구 목록 콤보·발파·열림 (reviews/23 3.1~3.3) ====
   // 콤보. '2개 단계 오릅니다'는 보물 한 개에 오르는 1개 단계에 하나를 더 얹어요(첫 삽과 같음). 판 끝까지 이어지는 셈은 ctx.runState()에 둬요
   { id: 'whetstone', axis: '콤보', rarity: '고급', name: '숫돌', short: '숫돌', price: 200, kind: 'passive', icon: 'whet', sets: ['22'],
-    desc: '콤보가 끝까지 올랐을 때 보물을 캐면 촛불 2를 돌려받습니다',
-    hooks: { on_treasure: function (ctx, ev) { if (ev.dig && ctx.streak() >= ctx.streakCap()) ctx.addCandle(2, '숫돌'); } } },   // 캐기 전 콤보가 그날 상한이면
+    desc: '콤보가 끝까지 올랐을 때 보물을 캐면 촛불 2를 얻습니다',
+    hooks: { on_treasure: function (ctx, ev) { if (ev.dig && ctx.streak() >= ctx.streakCap()) ctx.addCandle(2, ''); } } },   // 캐기 전 콤보가 그날 상한이면
   { id: 'bignum', axis: '콤보', rarity: '고급', name: '큰 숫자 부적', short: '큰 숫자', price: 180, kind: 'passive', icon: 'tag5', sets: ['22'],
-    desc: '5 이상인 숫자가 열릴 때마다 콤보가 1개 단계 오릅니다',
-    hooks: { on_opened: function (ctx, ev) { var n = ev.nums.filter(function (k) { return k >= 5; }).length; if (n) ctx.streakUp(n, '큰 숫자 콤보 +' + n); } } },
+    desc: '5 이상인 숫자 칸이 열릴 때마다 콤보가 1개 단계 오릅니다',
+    hooks: { on_opened: function (ctx, ev) { var n = ev.nums.filter(function (k) { return k >= 5; }).length; if (n) ctx.streakUp(n, '콤보 +' + n); } } },
   { id: 'dusk', axis: '콤보', rarity: '고급', name: '저녁 교대', short: '저녁 교대', price: 190, kind: 'passive', icon: 'dusk', sets: ['22'],
     desc: '촛불이 10 이하로 남았을 때 캔 보물은 콤보가 2개 단계 오릅니다',
-    hooks: { on_treasure: function (ctx, ev) { if (!ev.dig || ev.scorch || !ctx.run.d || ctx.run.d.candle > 10) return; ev.streakStep += 1; ctx.proc('저녁 교대 콤보 +2'); } } },
+    hooks: { on_treasure: function (ctx, ev) { if (!ev.dig || ev.scorch || !ctx.run.d || ctx.run.d.candle > 10) return; ev.streakStep += 1; ctx.proc('콤보 +2'); } } },
   { id: 'pick7', axis: '콤보', rarity: '일반', name: '일곱 번째 곡괭이', short: '일곱째', price: 120, kind: 'passive', icon: 'pick7', sets: ['22'],
-    desc: '캔 보물을 셉니다. 일곱 번째마다 그 보물은 값이 두 배입니다. 날이 바뀌어도 이어 셉니다',
+    desc: '캔 보물을 날이 바뀌어도 이어서 셉니다. 일곱 번째 보물마다 값이 두 배입니다',
     badge: function (ctx) { return (ctx.runState().n || 0) % 7; },
-    hooks: { on_treasure: function (ctx, ev) { if (!ev.dig) return; var s = ctx.runState(); s.n = (s.n || 0) + 1; if (s.n % 7 === 0) { ev.mul *= 2; ctx.proc('일곱 번째 값 ×2'); } } } },
-  { id: 'tireless', axis: '콤보', rarity: '고급', name: '쉬지 않은 곡괭이', short: '쉬지 않은', price: 200, kind: 'passive', icon: 'pickgold', sets: ['22'],
-    desc: '지뢰를 한 번도 치지 않고 층을 떠날 때마다 보물 값이 5%씩 오릅니다(최대 40%). 지뢰를 치면 처음으로 돌아갑니다',
+    hooks: { on_treasure: function (ctx, ev) { if (!ev.dig) return; var s = ctx.runState(); s.n = (s.n || 0) + 1; if (s.n % 7 === 0) { ev.mul *= 2; ctx.proc('보물 값 ×2'); } } } },
+  { id: 'tireless', axis: '콤보', rarity: '고급', name: '쉬지 않는 곡괭이', short: '쉬지 않는', price: 200, kind: 'passive', icon: 'pickgold', sets: ['22'],
+    desc: '지뢰를 한 번도 치지 않고 층을 떠날 때마다 보물 값이 5%씩 오릅니다(최대 40%). 지뢰를 치면 0%로 돌아갑니다',
     badge: function (ctx) { var k = ctx.runState().k || 0; return k ? k * 5 : ''; },
     hooks: {
       on_floor_leave: function (ctx, ev) { var f = ctx.floor(), s = ctx.runState(); if (ev.reason === 'collapse' || !f || f.mineHits > 0) return; if ((s.k || 0) < 8) { s.k = (s.k || 0) + 1; ctx.proc('보물 값 +' + s.k * 5 + '%'); } },
-      on_mine: function (ctx) { var s = ctx.runState(); if (s.k) { s.k = 0; ctx.proc('처음으로'); } },
+      on_mine: function (ctx) { var s = ctx.runState(); if (s.k) { s.k = 0; ctx.proc('보물 값 0%로'); } },
       on_treasure: function (ctx, ev) { var k = ctx.runState().k || 0; if (k && !ev.chunk && !ev.tool) ev.bonus += 0.05 * k; }
     } },
   // ==== 쌓이는 도구(R159, R161): 조건마다 보물 값이 몇 %씩 오르는 식으로 적고, 도구 그림 오른쪽 아래에 지금 오른 만큼(+7%)을 띄워요. 사서 올리는 레벨업은 없어요 ====
   // 판 내내(runState)
-  { id: 'chalkcount', axis: '분필', rarity: '고급', name: '분필 셈판', short: '셈판', price: 190, kind: 'passive', icon: 'chalkcount', sets: ['22'],
-    desc: 'O 표시를 한 칸에서 보물이 나올 때마다 보물 값이 1%씩 오릅니다',
+  { id: 'chalkcount', axis: '분필', rarity: '고급', name: '분필 주판', short: '주판', price: 190, kind: 'passive', icon: 'chalkcount', sets: ['22'],
+    desc: 'O를 그은 칸에서 보물이 나올 때마다 보물 값이 1%씩 오릅니다',
     badge: function (ctx) { var p = ctx.runState().p || 0; return p ? '+' + p + '%' : ''; },
     hooks: {
-      on_mark_hit: function (ctx, ev) { if (ev.mark !== 2 || ev.content !== 'treasure') return; var s = ctx.runState(); s.p = (s.p || 0) + 1; ctx.proc('분필 셈판 +' + s.p + '%'); },
+      on_mark_hit: function (ctx, ev) { if (ev.mark !== 2 || ev.content !== 'treasure') return; var s = ctx.runState(); s.p = (s.p || 0) + 1; ctx.proc('보물 값 +' + s.p + '%'); },
       on_treasure: function (ctx, ev) { var p = ctx.runState().p || 0; if (p && !ev.chunk && !ev.tool) ev.bonus += p / 100; }
     } },
   { id: 'blastbook', axis: '발파', rarity: '고급', name: '발파 장부', short: '발파 장부', price: 200, kind: 'passive', icon: 'blastbook', sets: ['22'],
-    desc: '발파로 지뢰를 터뜨릴 때마다 보물 값이 2%씩 오릅니다. 발파로 보물이 녹으면 4% 내려갑니다',
+    desc: '발파로 지뢰가 하나 터질 때마다 보물 값이 2%씩 오릅니다. 발파로 보물이 녹으면 4% 내려갑니다',
     badge: function (ctx) { var p = ctx.runState().p || 0; return p ? '+' + p + '%' : ''; },
     hooks: {
       on_blast_mine: function (ctx) { var s = ctx.runState(); s.p = (s.p || 0) + 2; },
-      on_blast_melt: function (ctx) { var s = ctx.runState(); if (s.p) { s.p = Math.max(0, s.p - 4); ctx.proc('발파 장부 −4%'); } },
+      on_blast_melt: function (ctx) { var s = ctx.runState(); if (s.p) { s.p = Math.max(0, s.p - 4); ctx.proc('보물 값 −4%'); } },
       on_treasure: function (ctx, ev) { var p = ctx.runState().p || 0; if (p && !ev.chunk && !ev.tool) ev.bonus += p / 100; }
     } },
   { id: 'safesign', axis: '보물', rarity: '고급', name: '무사고 표지판', short: '무사고', price: 200, kind: 'passive', icon: 'safesign', sets: ['22'],
-    desc: '다치지 않고 하루를 마칠 때마다 보물 값이 6%씩 오릅니다. 다치면 처음으로 돌아갑니다',
+    desc: '다치지 않고 하루를 마칠 때마다 보물 값이 6%씩 오릅니다. 다치면 0%로 돌아갑니다',
     badge: function (ctx) { var p = ctx.runState().p || 0; return p ? '+' + p + '%' : ''; },
     hooks: {
-      on_hurt: function (ctx) { ctx.state.hurt = true; var s = ctx.runState(); if (s.p) { s.p = 0; ctx.proc('무사고 처음으로'); } },
+      on_hurt: function (ctx) { ctx.state.hurt = true; var s = ctx.runState(); if (s.p) { s.p = 0; ctx.proc('보물 값 0%로'); } },
       on_day_end: function (ctx, ev) { if (ctx.state.hurt || ev.reason === 'collapse') return; var s = ctx.runState(); s.p = (s.p || 0) + 6; },
       on_treasure: function (ctx, ev) { var p = ctx.runState().p || 0; if (p && !ev.chunk && !ev.tool) ev.bonus += p / 100; }
     } },
   { id: 'deepmap', axis: '깊이', rarity: '고급', name: '깊은 갱 지도', short: '깊은 지도', price: 190, kind: 'passive', icon: 'deepmap', sets: ['22'],
-    desc: '이 판에서 가장 깊은 층에 처음 내려갈 때마다 하루 촛불이 2씩 늘어납니다',
+    desc: '이 판에서 처음 닿는 깊이까지 내려갈 때마다 하루 촛불이 2씩 늘어납니다(지하 2층부터)',
     badge: function (ctx) { var n = ctx.runState().n || 0; return n ? '+' + n * 2 : ''; },
     hooks: {
-      on_floor_enter: function (ctx, ev) { if (!ev.newDeep || ev.depth < 2) return; var s = ctx.runState(), d = ctx.run.d; s.n = (s.n || 0) + 1; if (d) { d.candleMax += 2; d.candle += 2; } ctx.proc('깊은 갱 지도 촛불 +2'); }
+      on_floor_enter: function (ctx, ev) { if (!ev.newDeep || ev.depth < 2) return; var s = ctx.runState(), d = ctx.run.d; s.n = (s.n || 0) + 1; if (d) { d.candleMax += 2; d.candle += 2; } ctx.proc('하루 촛불 +2'); }
     } },
   { id: 'perfectlog', axis: '보물', rarity: '고급', name: '완벽 일지', short: '완벽 일지', price: 200, kind: 'passive', icon: 'perfectlog', sets: ['22'],
-    desc: '보물을 모두 캐고 지뢰를 한 번도 치지 않은 채 층을 떠날 때마다 보물 값이 5%씩 오릅니다',
+    desc: '층의 보물을 모두 캐고 지뢰를 한 번도 치지 않은 채 그 층을 떠날 때마다 보물 값이 5%씩 오릅니다',
     badge: function (ctx) { var p = ctx.runState().p || 0; return p ? '+' + p + '%' : ''; },
     hooks: {
-      on_floor_leave: function (ctx, ev) { var f = ctx.floor(); if (!f || ev.reason === 'collapse' || f.mineHits > 0) return; if (f.cells.some(function (c) { return c.haz === 'treasure' && (!c.removed || c.melted); })) return; var s = ctx.runState(); s.p = (s.p || 0) + 5; ctx.proc('완벽 일지 +' + s.p + '%'); },
+      on_floor_leave: function (ctx, ev) { var f = ctx.floor(); if (!f || ev.reason === 'collapse' || f.mineHits > 0) return; if (f.cells.some(function (c) { return c.haz === 'treasure' && (!c.removed || c.melted); })) return; var s = ctx.runState(); s.p = (s.p || 0) + 5; ctx.proc('보물 값 +' + s.p + '%'); },
       on_treasure: function (ctx, ev) { var p = ctx.runState().p || 0; if (p && !ev.chunk && !ev.tool) ev.bonus += p / 100; }
     } },
   // 한 층·하루만(state: 날마다 비워져요)
   { id: 'hotpick', axis: '보물', rarity: '고급', name: '달아오른 곡괭이', short: '달아오른', price: 180, kind: 'passive', icon: 'hotpick', sets: ['22'],
-    desc: '곡괭이로 바위를 깰 때마다 이 층 보물 값이 1%씩 오릅니다. 층을 떠나면 처음으로 돌아갑니다',
+    desc: '곡괭이로 바위를 깰 때마다 이 층의 보물 값이 1%씩 오릅니다. 층을 떠나면 0%로 돌아갑니다',
     badge: function (ctx) { var p = ctx.state.p || 0; return p ? '+' + p + '%' : ''; },
     hooks: {
       on_floor_enter: function (ctx) { ctx.state.p = 0; },
@@ -387,27 +387,27 @@ var TOOLS = [
       on_treasure: function (ctx, ev) { var p = ctx.state.p || 0; if (p && !ev.chunk && !ev.tool) ev.bonus += p / 100; }
     } },
   { id: 'wage', axis: '금고', rarity: '고급', name: '일당 봉투', short: '일당 봉투', price: 180, kind: 'passive', icon: 'wage', sets: ['22'],
-    desc: '오늘 보물을 캘 때마다 일당이 2%씩 오릅니다(최대 40%). 올라가기로 하루를 끝내면 오늘 주머니에 일당만큼 더 받습니다. 쓰러지면 받지 못합니다',
+    desc: '오늘 보물을 캘 때마다 일당이 2%씩 오릅니다(최대 40%). 올라가기로 하루를 끝내면 오늘 주머니에 그 비율만큼 일당이 더 붙습니다. 쓰러지면 받지 못합니다',
     badge: function (ctx) { var p = ctx.state.p || 0; return p ? '+' + p + '%' : ''; },
     hooks: {
       on_treasure: function (ctx, ev) { if (ev.dig) ctx.state.p = Math.min(40, (ctx.state.p || 0) + 2); },
-      on_day_end: function (ctx, ev) { var d = ctx.run.d, p = ctx.state.p || 0; if (ev.reason !== 'return' || !d || !p || d.pocket <= 0) return; var n = Math.round(d.pocket * p / 100); ctx.addPocket(n, 'wage'); ctx.proc('일당 +' + n); }
+      on_day_end: function (ctx, ev) { var d = ctx.run.d, p = ctx.state.p || 0; if (ev.reason !== 'return' || !d || !p || d.pocket <= 0) return; var n = Math.round(d.pocket * p / 100); ctx.addPocket(n, 'wage'); ctx.proc('주머니 +' + n); }
     } },
   { id: 'combobank', axis: '콤보', rarity: '고급', name: '콤보 저금통', short: '저금통', price: 170, kind: 'passive', icon: 'combobank', sets: ['22'],
-    desc: '콤보가 끊길 때 끊긴 단계 하나마다 다음 보물 값이 10%씩 오릅니다(최대 두 배). 보물을 캐면 처음으로 돌아갑니다',
+    desc: '콤보가 끊길 때 잃은 단계 하나마다 다음 보물 값이 10%씩 오릅니다(최대 두 배). 그 보물을 캐면 0%로 돌아갑니다',
     badge: function (ctx) { var p = ctx.state.p || 0; return p ? '+' + p + '%' : ''; },
     hooks: {
-      on_streak_break: function (ctx, ev) { var k = Math.max(0, (ev.from || 0) - Math.max(0, ev.to || 0)); if (k) { ctx.state.p = Math.min(100, (ctx.state.p || 0) + 10 * k); ctx.proc('저금통 +' + ctx.state.p + '%'); } },
+      on_streak_break: function (ctx, ev) { var k = Math.max(0, (ev.from || 0) - Math.max(0, ev.to || 0)); if (k) { ctx.state.p = Math.min(100, (ctx.state.p || 0) + 10 * k); ctx.proc('다음 보물 값 +' + ctx.state.p + '%'); } },
       on_treasure: function (ctx, ev) { var p = ctx.state.p || 0; if (!p || ev.chunk || ev.tool) return; ev.bonus += p / 100; ctx.state.p = 0; }
     } },
-  { id: 'sparkfan', axis: '발파', rarity: '고급', name: '불티 모으개', short: '불티', price: 180, kind: 'passive', icon: 'sparkfan', sets: ['22'],
-    desc: '오늘 발파로 지뢰를 3개 터뜨릴 때마다, 다음 발파 한 번은 터진 지뢰 주변 5×5가 열립니다',
+  { id: 'sparkfan', axis: '발파', rarity: '고급', name: '불티 받이', short: '불티 받이', price: 180, kind: 'passive', icon: 'sparkfan', sets: ['22'],
+    desc: '오늘 발파로 지뢰를 3개 터뜨릴 때마다, 다음 발파 한 번은 터진 지뢰마다 주변 5×5가 열립니다',
     badge: function (ctx) { var d = ctx.run.d; return d && d.wideNext ? '5×5' : (ctx.state.n ? ctx.state.n + '/3' : ''); },
     hooks: {
       on_blast_mine: function (ctx) { var d = ctx.run.d; if (!d) return; ctx.state.n = (ctx.state.n || 0) + 1; if (ctx.state.n >= 3) { ctx.state.n = 0; d.wideNext = true; ctx.proc('다음 발파 5×5'); } }
     } },
   { id: 'apron', axis: '콤보', rarity: '고급', name: '장인 앞치마', short: '앞치마', price: 200, kind: 'passive', icon: 'apron', sets: ['22'],
-    desc: '오늘 지뢰를 치기 전까지 4 이상인 숫자를 열면, 다음에 지뢰를 쳐도 콤보가 한 번 끊기지 않습니다',
+    desc: '오늘 아직 지뢰를 치지 않았을 때 4 이상인 숫자를 열면, 다음에 지뢰를 쳐도 한 번은 콤보가 끊기지 않습니다',
     badge: function (ctx) { return ctx.runState().armed ? 1 : ''; },
     hooks: {
       on_opened: function (ctx, ev) { var s = ctx.runState(), d = ctx.run.d; if (s.armed || !d || d.stats.mines > 0 || !ev.nums.some(function (k) { return k >= 4; })) return; s.armed = true; ctx.proc('콤보 지킴 하나'); },
@@ -419,37 +419,37 @@ var TOOLS = [
   // 발파. 발파 도구는 X 칸을 누른 발파에만 반응해요. 캐릭터의 X 칸 동작도 발파 한 번(on_ignite)
   { id: 'flint', axis: '발파', rarity: '일반', name: '곽 씨 부싯돌', short: '부싯돌', price: 120, kind: 'passive', icon: 'flint', sets: ['22'],
     desc: '콤보가 4단계 이상에서 끊기면 성냥이 하나 생깁니다',
-    hooks: { on_streak_break: function (ctx, ev) { if (ev.from >= 4) ctx.addConsumable('matchstick', 1, '부싯돌'); } } },
+    hooks: { on_streak_break: function (ctx, ev) { if (ev.from >= 4) ctx.addConsumable('matchstick', 1, ''); } } },
   { id: 'firegloves', axis: '발파', rarity: '고급', name: '화약 장갑', short: '화약 장갑', price: 200, kind: 'passive', icon: 'fireglove', sets: ['22'],
-    desc: '곡괭이로 지뢰를 쳐서 다치면 그 주변의 X 칸이 촛불 없이 함께 터집니다',
+    desc: '곡괭이로 지뢰를 쳐서 다치면 그 지뢰 주변의 X 칸이 촛불 없이 함께 터집니다',
     hooks: { on_mine: function (ctx, ev) {   // 다쳤는지는 행동이 끝날 때 봐요(곽 씨 부적이 피해를 막으면 터지지 않아요)
       var n = 0; Core.neighbors(ctx.floor(), ev.x, ev.y).forEach(function (c) { if (c.cover !== 'open' && c.mark === 1) { ctx.queueBlast(c.x, c.y, ev); n++; } });
       if (n) ctx.proc('주변 X ' + n + '칸 발파');
     } } },
   { id: 'fusebundle', axis: '발파', rarity: '일반', name: '도화선 묶음', short: '도화선 묶음', price: 120, kind: 'passive', icon: 'bundle', sets: ['22'],
-    desc: '한 층에서 세 번 발파하면, 다음에 캔 보물은 콤보가 2개 단계 오릅니다',
+    desc: '한 층에서 발파를 세 번 할 때마다, 다음에 캔 보물 하나는 콤보가 2개 단계 오릅니다',
     badge: function (ctx) { return ctx.runState().charges || ''; },
     hooks: {
       on_floor_enter: function (ctx) { ctx.state.n = 0; },
       on_ignite: function (ctx) { ctx.state.n = (ctx.state.n || 0) + 1; if (ctx.state.n % 3 === 0) { var s = ctx.runState(); s.charges = (s.charges || 0) + 1; ctx.proc('다음 보물 콤보 +2'); } },
-      on_treasure: function (ctx, ev) { var s = ctx.runState(); if (!ev.dig || ev.scorch || !s.charges) return; s.charges--; ev.streakStep += 1; ctx.proc('도화선 묶음 콤보 +2'); }
+      on_treasure: function (ctx, ev) { var s = ctx.runState(); if (!ev.dig || ev.scorch || !s.charges) return; s.charges--; ev.streakStep += 1; ctx.proc('콤보 +2'); }
     } },
   { id: 'counterfire', axis: '발파', rarity: '희귀', name: '맞불', short: '맞불', price: 280, kind: 'passive', icon: 'twofire', sets: ['22'],
     desc: '발파 한 번에 지뢰를 2개 이상 터뜨리면 콤보가 1개 단계 오릅니다',
-    hooks: { on_blast: function (ctx, ev) { if (ev.mines >= 2) ctx.streakUp(1, '맞불 콤보 +1'); } } },
+    hooks: { on_blast: function (ctx, ev) { if (ev.mines >= 2) ctx.streakUp(1, '콤보 +1'); } } },
   { id: 'sparkbook', axis: '발파', rarity: '고급', name: '불꽃 장부', short: '불꽃 장부', price: 230, kind: 'passive', icon: 'firebook', sets: ['22'],
-    desc: '콤보가 4단계 이상일 때 발파하면 촛불이 2만 듭니다',   // 값은 igniteCost에서 줄여요
+    desc: '콤보가 4단계 이상일 때 발파하면 드는 촛불이 2로 줄어듭니다',   // 값은 igniteCost에서 줄여요
     hooks: { on_ignite: function (ctx, ev) { if (ev.cost === 2 && ctx.streak() >= 4) ctx.proc('발파 촛불 2'); } } },
   { id: 'resthand', axis: '발파', rarity: '일반', name: '쉬는 손', short: '쉬는 손', price: 110, kind: 'passive', icon: 'hand', sets: ['22'],
     desc: '한 번도 발파하지 않고 층을 떠나면 성냥이 하나 생깁니다',
     hooks: {
       on_floor_enter: function (ctx) { ctx.state.blasted = false; },
       on_ignite: function (ctx) { ctx.state.blasted = true; },
-      on_floor_leave: function (ctx, ev) { if (ev.reason !== 'collapse' && !ctx.state.blasted) ctx.addConsumable('matchstick', 1, '쉬는 손'); }
+      on_floor_leave: function (ctx, ev) { if (ev.reason !== 'collapse' && !ctx.state.blasted) ctx.addConsumable('matchstick', 1, ''); }
     } },
   // 열림. '한 번에 n칸'은 층에 도착할 때 열리는 것을 세지 않아요(연쇄 장부·주문과 같게)
   { id: 'surveybook', axis: '열림', rarity: '고급', name: '측량 수첩', short: '측량 수첩', price: 200, kind: 'passive', icon: 'xbook', sets: ['22'],
-    desc: '한 번에 10칸 이상 열리면, 지뢰가 확실해진 칸에 X가 저절로 그어집니다',
+    desc: '한 번에 10칸 이상 열리면, 숫자로 보아 지뢰가 확실한 칸에 X가 저절로 그어집니다',
     hooks: { on_chain_open: function (ctx, ev) {
       if (ev.floorStart || ev.count < 10) return;
       var f = ctx.floor(), D = Core.deduce(f, { blur: Core.mut(ctx.run, 'blur') }), n = 0;
@@ -457,14 +457,14 @@ var TOOLS = [
       if (n) ctx.proc('X ' + n + '칸');
     } } },
   { id: 'charmthread', axis: '열림', rarity: '일반', name: '부적 실', short: '부적 실', price: 130, kind: 'passive', icon: 'spool', sets: ['22'],
-    desc: '한 번에 20칸 이상 열리면, 다음에 지뢰를 쳐도 콤보가 한 번 끊기지 않습니다',
+    desc: '한 번에 20칸 이상 열리면, 다음에 지뢰를 쳐도 한 번은 콤보가 끊기지 않습니다',
     badge: function (ctx) { return ctx.runState().armed ? 1 : ''; },
     hooks: {
       on_chain_open: function (ctx, ev) { var s = ctx.runState(); if (ev.floorStart || ev.count < 20 || s.armed) return; s.armed = true; ctx.proc('콤보 지킴 하나'); },
       on_mine: function (ctx, ev) { var s = ctx.runState(); if (s.armed && !ev.keepStreak && ctx.streak() > 0) { ev.keepStreak = true; s.armed = false; ctx.proc('콤보 지킴'); } }
     } },
   { id: 'fanshovel', axis: '열림', rarity: '희귀', name: '부채 삽', short: '부채 삽', price: 300, kind: 'passive', icon: 'fan', sets: ['22'],
-    desc: '보물을 캐면 그 주변에서 안전이 확실한 칸이 함께 열립니다',
+    desc: '보물을 캐면 그 주변에서 숫자로 보아 안전한 칸이 함께 열립니다',
     hooks: { on_break: function (ctx, ev) {   // 주변 8칸 가운데 숫자와 표지판으로 안전이 확실한 칸. 분필을 그은 칸은 그대로 둬요
       if (ev.content !== 'treasure' || !ev.direct || !ctx.run.act) return;
       var f = ctx.floor(), D = Core.deduce(f, { blur: Core.mut(ctx.run, 'blur') }), n = 0;
@@ -473,19 +473,19 @@ var TOOLS = [
     } } },
   { id: 'matchtin', axis: '열림', rarity: '일반', name: '성냥 통', short: '성냥 통', price: 110, kind: 'passive', icon: 'matchbox', sets: ['22'],
     desc: '한 번에 25칸 이상 열리면 성냥이 하나 생깁니다',
-    hooks: { on_chain_open: function (ctx, ev) { if (!ev.floorStart && ev.count >= 25) ctx.addConsumable('matchstick', 1, '성냥 통'); } } },
+    hooks: { on_chain_open: function (ctx, ev) { if (!ev.floorStart && ev.count >= 25) ctx.addConsumable('matchstick', 1, ''); } } },
   { id: 'quickhand', axis: '열림', rarity: '일반', name: '날랜 손', short: '날랜 손', price: 110, kind: 'passive', icon: 'quick', sets: ['22'],
     desc: '주변 한꺼번에 열기로 8칸 이상 열리면 촛불 1을 돌려받습니다',
-    hooks: { on_chord: function (ctx, ev) { if (ev.opened >= 8) ctx.addCandle(1, '날랜 손'); } } },
+    hooks: { on_chord: function (ctx, ev) { if (ev.opened >= 8) ctx.addCandle(1, ''); } } },
   { id: 'bigtumble', axis: '열림', rarity: '희귀', name: '큰 와르르', short: '큰 와르르', price: 260, kind: 'passive', icon: 'tumble', sets: ['22'],
     desc: '한 번에 30칸 이상 열리면 다음에 캔 보물은 값이 두 배입니다',
     badge: function (ctx) { return ctx.runState().armed ? 1 : ''; },
     hooks: {
       on_chain_open: function (ctx, ev) { var s = ctx.runState(); if (ev.floorStart || ev.count < 30 || s.armed) return; s.armed = true; ctx.proc('다음 보물 값 ×2'); },
-      on_treasure: function (ctx, ev) { var s = ctx.runState(); if (!ev.dig || !s.armed) return; s.armed = false; ev.mul *= 2; ctx.proc('큰 와르르 값 ×2'); }
+      on_treasure: function (ctx, ev) { var s = ctx.runState(); if (!ev.dig || !s.armed) return; s.armed = false; ev.mul *= 2; ctx.proc('보물 값 ×2'); }
     } },
   { id: 'gravelbox', axis: '열림', rarity: '일반', name: '자갈 상자', short: '자갈 상자', price: 110, kind: 'passive', icon: 'crate', sets: ['22'],
-    desc: '와르르로 나온 자갈 값이 두 배입니다' },   // 값은 endAct의 자갈 계산에서 두 배로
+    desc: '자갈 값이 두 배입니다' },   // 값은 endAct의 자갈 계산에서 두 배로
   // ==== /콤보·발파·열림 ====
   // ==== 도구 목록 분필·정보·보물·광맥 (reviews/23 3.4~3.6) ====
   // 분필과 찍기(3.4). 현장 검수표는 v2.1 도구(sheet)를 v2.2에도 내요(아래 v2.1 칸)
@@ -493,7 +493,7 @@ var TOOLS = [
     desc: '바랜 O 칸을 캐면 콤보가 2개 단계 오릅니다',
     hooks: { on_mark_hit: function (ctx, ev) { if (ev.mark === 2 && ev.faded === 2 && ev.content === 'treasure') { ev.streakStep += 1; ctx.proc('바랜 O 콤보 +2'); } } } },
   { id: 'sootmap', axis: '분필', rarity: '고급', name: '검댕 지도', short: '검댕 지도', price: 200, kind: 'passive', icon: 'sootmap', sets: ['22'],
-    desc: '층마다 한 번, 발파한 자리에서 두 걸음 떨어진 보물 한 칸에 O가 그어집니다',
+    desc: '층마다 한 번, 발파로 지뢰가 터진 자리에서 두 걸음 떨어진 보물 한 칸에 O가 그어집니다',
     hooks: {
       on_floor_enter: function (ctx) { ctx.state.done = false; },
       on_blast_mine: function (ctx, ev) {   // 발파 범위(주변 8칸)는 이미 열렸어요. 터진 지뢰에서 두 걸음인 덮인 보물 칸 하나에 O(한 발파에 여럿 터지면 앞 지뢰부터 찾아요)
@@ -506,10 +506,10 @@ var TOOLS = [
       }
     } },
   { id: 'nervemark', axis: '분필', rarity: '일반', name: '배짱 표', short: '배짱 표', price: 130, kind: 'passive', icon: 'ticket', sets: ['22'],
-    desc: '숫자로 확실한 칸이 하나도 없을 때 친 칸이 보물이면 콤보가 2개 단계 오릅니다',
+    desc: '숫자로 확실히 알 수 있는 칸이 하나도 없을 때 캔 칸이 보물이면 콤보가 2개 단계 오릅니다',
     hooks: {
       on_hit: function (ctx) { ctx.state.gut = Core.sureCells(ctx.run).length === 0; },   // 곡괭이를 대기 직전 판(Core.sureCells: 셈 등불과 같은 셈)
-      on_mark_hit: function (ctx, ev) { var g = ctx.state.gut; ctx.state.gut = false; if (g && ev.content === 'treasure') { ev.streakStep += 1; ctx.proc('배짱 콤보 +2'); } }
+      on_mark_hit: function (ctx, ev) { var g = ctx.state.gut; ctx.state.gut = false; if (g && ev.content === 'treasure') { ev.streakStep += 1; ctx.proc('콤보 +2'); } }
     } },
   // 정보(3.5). 누르는 도구는 active(고를 칸, 촛불)와 left(남은 횟수), use(효과)를 가져요. 화면은 도구 칸을 누른 뒤 칸을 고르고 Core.useTool을 불러요
   { id: 'countlamp', axis: '정보', rarity: '일반', name: '셈 등불', short: '셈 등불', price: 110, kind: 'passive', icon: 'lantern', sets: ['22'],
@@ -517,7 +517,7 @@ var TOOLS = [
     iconNow: function (run) { return run.d && run.d.floor && run.phase === 'mine' && !Core.sureCells(run).length ? 'lanternOff' : 'lantern'; } },
   { id: 'scale', axis: '정보', rarity: '희귀', name: '보물 저울', short: '저울', price: 300, kind: 'passive', icon: 'scale', sets: ['22'],
     desc: '층마다 한 번, 숫자 하나를 지뢰 몇 개와 보물 몇 개로 나눠 보여 줍니다(촛불 3)',
-    active: { target: 'number', cost: 3, aim: '나눠 볼 숫자 칸을 클릭하십시오. 촛불이 3 듭니다. 그만두려면 오른쪽 클릭입니다',
+    active: { target: 'number', cost: 3, aim: '나눠 볼 숫자 칸을 클릭하십시오. 촛불이 3 듭니다. 오른쪽 클릭하면 그만둡니다',
               need: '숫자가 보이는 칸을 고르십시오', spent: '보물 저울은 이 층에서 이미 썼습니다' },
     left: function (run) { var d = run.d, s = run.toolState.scale; return d && d.floor ? (s && s.floor === d.floorIdx ? 0 : 1) : null; },
     badge: function (ctx) { var run = ctx.run; return run.phase === 'mine' ? this.left(run) : ''; },   // 판 위에서만 남은 횟수(0이면 숫자 없이 흐리게)
@@ -527,7 +527,7 @@ var TOOLS = [
     } },
   { id: 'dowse', axis: '정보', rarity: '고급', name: '수맥 추', short: '수맥 추', price: 190, kind: 'passive', icon: 'pendulum', sets: ['22'],
     desc: '하루 한 번, 고른 칸 주변 5×5 안에 보물이 몇 개인지 알려 줍니다',
-    active: { target: 'cell', aim: '추를 드리울 칸을 클릭하십시오. 그 칸 주변 5×5에 묻힌 보물을 셉니다. 그만두려면 오른쪽 클릭입니다', spent: '수맥 추는 오늘 이미 썼습니다' },
+    active: { target: 'cell', aim: '추를 드리울 칸을 클릭하십시오. 그 칸 주변 5×5에 묻힌 보물을 셉니다. 오른쪽 클릭하면 그만둡니다', spent: '수맥 추는 오늘 이미 썼습니다' },
     left: function (run) { var s = run.toolState.dowse; return run.d && run.d.floor ? (s && s.used ? 0 : 1) : null; },
     badge: function (ctx) { var run = ctx.run; return run.phase === 'mine' ? this.left(run) : ''; },   // 판 위에서만 남은 횟수(0이면 숫자 없이 흐리게)
     use: function (ctx, c) {
@@ -536,7 +536,7 @@ var TOOLS = [
     } },
   // 보물과 광맥(3.6). 외톨이 등, 금 알갱이 주머니는 위 처음 풀 칸에 있어요. '캐면'은 곡괭이로 캔 보물(ev.dig)만
   { id: 'paireye', axis: '보물', rarity: '일반', name: '짝 눈', short: '짝 눈', price: 110, kind: 'passive', icon: 'eyes', sets: ['22'],
-    desc: '짝 광맥 층에서 보물을 캐면 짝이 있는 쪽이 반짝입니다',
+    desc: '짝 광맥 층에서 보물을 캐면 그 보물의 짝이 묻힌 칸이 반짝입니다',
     hooks: {
       on_treasure: function (ctx, ev) {   // 짝 광맥: 보물은 위·아래·왼쪽·오른쪽으로 둘씩이라 짝은 하나뿐이에요. 그 칸이 열릴 때까지 반짝여요
         var f = ctx.floor(); if (!ev.dig || ev.chunk || !f || f.rule !== 'pair') return;
@@ -553,14 +553,14 @@ var TOOLS = [
     rowDone: function (ctx, y) {   // 그 줄에 남은 보물이 0이 되면 한 번(층마다 줄마다)
       var f = ctx.floor(); if (!f || f.rule !== 'tally' || Core.tallyRow(f, y) > 0) return;
       var k = ctx.run.d.floorIdx + ':' + y; ctx.state.rows = ctx.state.rows || {}; if (ctx.state.rows[k]) return;
-      ctx.state.rows[k] = 1; ctx.addCandle(ctx.tool.rowCandle, '한 줄 다 캠');
+      ctx.state.rows[k] = 1; ctx.addCandle(ctx.tool.rowCandle, '한 줄 완성');
     },
     hooks: {
       on_treasure: function (ctx, ev) { if (!ev.chunk && !ev.tool) ctx.tool.rowDone(ctx, ev.y); },
       on_break: function (ctx, ev) { if (ev.content === 'treasure') ctx.tool.rowDone(ctx, ev.y); }   // 옛 연장함 칸도 보물로 쳐요
     } },
   { id: 'minepairbook', axis: '보물', rarity: '고급', name: '지뢰 짝 장부', short: '짝 장부', price: 200, kind: 'passive', icon: 'twomine', sets: ['22'],
-    desc: '지뢰 짝 광맥 층에서 짝 지뢰 둘을 한 번에 발파하면 그 자리에 금 알갱이가 남습니다',
+    desc: '지뢰 짝 광맥 층에서 짝을 이룬 지뢰 둘이 한 번의 발파로 함께 터지면 그 자리에 금 알갱이가 남습니다',
     hooks: {
       on_blast_mine: function (ctx, ev) {   // 같은 발파에서 짝의 둘째가 터질 때 그 자리에 금 알갱이 하나. 연금 솥처럼 이 금 알갱이로는 콤보가 오르지 않아요
         var f = ctx.floor(); if (!f || f.rule !== 'minepair') return;
@@ -570,7 +570,7 @@ var TOOLS = [
       }
     } },
   { id: 'veincollector', axis: '보물', rarity: '희귀', name: '광맥 수집가', short: '광맥 수집가', price: 280, kind: 'passive', icon: 'jar', sets: ['22'], per: 0.1,
-    desc: '오늘 서로 다른 광맥 층에 들어갈 때마다 그날 보물 값이 10% 오릅니다',
+    desc: '오늘 아직 들어가지 않은 광맥의 층에 들어갈 때마다 그날 보물 값이 10%씩 오릅니다',
     badge: function (ctx) { var run = ctx.run, s = run.toolState.veincollector; return run.phase === 'mine' ? (s && s.rules ? s.rules.length : 0) : ''; },   // 쌓기: 오늘 들어간 광맥 가짓수
     hooks: {
       on_floor_enter: function (ctx, ev) { var s = ctx.state; s.rules = s.rules || []; if (s.rules.indexOf(ev.rule) >= 0) return; s.rules.push(ev.rule); ctx.proc('광맥 ' + s.rules.length + '가지 · 보물 값 +' + Math.round(s.rules.length * ctx.tool.per * 100) + '%'); },
@@ -586,7 +586,7 @@ var TOOLS = [
     desc: '큰 덩이 값이 50% 높습니다',
     hooks: { on_treasure: function (ctx, ev) { if (!ev.chunk) return; ev.bonus += ctx.tool.bonus; ctx.proc('큰 덩이 +50%'); } } },
   { id: 'plumbline', axis: '보물', rarity: '일반', name: '다림줄', short: '다림줄', price: 120, kind: 'passive', icon: 'thread', sets: ['22'],
-    desc: '세로줄 광맥 층에서 보물을 캐면 그 세로줄 바로 양옆 줄의 덮인 칸에 X가 그어집니다',
+    desc: '세로줄 광맥 층에서 보물을 캐면 그 세로줄 바로 양옆 줄에 묻힌 지뢰에 X가 그어집니다',
     hooks: {
       on_treasure: function (ctx, ev) {   // 양옆 줄에는 보물이 없어요. 덮인 칸 가운데 지뢰에 늘 맞는 X(바랜 X처럼 지워지지 않음). 이미 그은 X는 그대로
         var f = ctx.floor(); if (!ev.dig || ev.chunk || !f || f.rule !== 'cols') return;
@@ -629,13 +629,13 @@ var TOOLS = [
     hooks: { on_treasure: function (ctx, ev) {
       var f = ctx.floor(); if (!ev.dig || ev.chunk || ev.tool || !f || f.rule !== 'cols' || !f.treasureCols || f.treasureCols.indexOf(ev.x) < 0) return;
       for (var y = 0; y < CONFIG.H; y++) { var q = ctx.cell(ev.x, y); if (q && q.haz === 'treasure' && !q.removed && !(q.x === ev.x && q.y === ev.y)) return; }   // 그 줄에 남은 보물이 없을 때
-      ev.mul = (ev.mul || 1) * 3; ctx.proc('한 줄 다 캠 ×3');
+      ev.mul = (ev.mul || 1) * 3; ctx.proc('세로줄 완성 ×3');
     } } },
   // ==== /분필·정보·보물·광맥 ====
   // ==== 도구 목록 깊이·하루·금고·칸 (reviews/23 3.7~3.8) ====
   // ctx.keep: 판 내내 남는 도구 상태(run.toolRun). ctx.state는 날마다 비워져요. badge: 도구 그림 오른쪽 아래 숫자(빈 값이면 안 붙어요)
   { id: 'stairchart', axis: '깊이', rarity: '일반', name: '계단 표', short: '계단 표', price: 120, kind: 'passive', icon: 'stairchart', sets: ['22'],
-    desc: '계단을 세 번 내려갈 때마다 세 번째는 촛불이 들지 않습니다',
+    desc: '계단을 내려갈 때 세 번에 한 번은 촛불이 들지 않습니다',
     badge: function (ctx) { var run = ctx.run; var s = run.toolRun && run.toolRun.stairchart; return s && s.n % 3 ? s.n % 3 : ''; },   // 세 번째까지 남은 셈(0이면 안 붙음)
     hooks: {
       on_descend_cost: function (ctx, ev) { if (((ctx.keep.n || 0) + 1) % 3 === 0) { ev.cost = 0; if (!ev.preview) ctx.proc('세 번째 계단'); } },
@@ -661,7 +661,7 @@ var TOOLS = [
         if (p.day < ctx.run.day) { ctx.keep.drop = null; return; }
         if (p.day !== ctx.run.day || ev.depth !== p.depth) return;
         var n = Math.floor(p.n * CONFIG.kwakMarkBack); ctx.keep.drop = null;
-        if (n > 0) { ctx.addPocket(n, 'kwak'); ctx.proc('되찾음 +' + n); ctx.log(TEXT.vaultTools.kwakBack.replace('{n}', Core.fmt(n)), 'good'); }
+        if (n > 0) { ctx.addPocket(n, 'kwak'); ctx.proc('되찾은 돈 +' + n); ctx.log(TEXT.vaultTools.kwakBack.replace('{n}', Core.fmt(n)), 'good'); }
       }
     } },
   { id: 'goldtooth', axis: '깊이', rarity: '일반', name: '금 이빨', short: '금 이빨', price: 120, kind: 'passive', icon: 'tooth', sets: ['22'],
@@ -671,15 +671,15 @@ var TOOLS = [
       on_hurt: function (ctx) { var d = ctx.run.d, n = Math.floor(d.pocket * CONFIG.goldTooth.loss + 1e-6); if (n <= 0) return; ctx.addPocket(-n, 'tooth'); ctx.proc('주머니 -' + n); ctx.log(TEXT.vaultTools.toothLoss.replace('{n}', Core.fmt(n)), 'bad'); }
     } },
   { id: 'interest', axis: '금고', rarity: '고급', name: '이자 장부', short: '이자 장부', price: 200, kind: 'passive', icon: 'interest', sets: ['22'],
-    desc: '밤마다 금고 100마다 5가 붙습니다(하루 최대 25)',
+    desc: '밤마다 금고 100당 이자 5가 붙습니다(최대 25)',
     badge: function (ctx) { var run = ctx.run; return Math.min(CONFIG.interest.max, Math.floor(Math.max(0, run.cash) / 100) * CONFIG.interest.per); },
     hooks: { on_night: function (ctx) { var n = Math.min(CONFIG.interest.max, Math.floor(Math.max(0, ctx.run.cash) / 100) * CONFIG.interest.per); if (n > 0) ctx.addVault(n, '이자 장부'); } } },
   { id: 'piggy', axis: '금고', rarity: '일반', name: '저금 단지', short: '저금 단지', price: 110, kind: 'passive', icon: 'bank', sets: ['22'],
-    desc: '밤마다 이 도구의 파는 값이 40씩 오릅니다',
+    desc: '밤마다 이 단지를 팔 때 받는 값이 40씩 오릅니다',
     badge: function (ctx) { var run = ctx.run; var s = run.toolRun && run.toolRun.piggy; return s && s.grow ? '+' + s.grow : ''; },
     hooks: { on_night: function (ctx) { var s = ctx.run.toolRun.piggy || (ctx.run.toolRun.piggy = {}); s.grow = (s.grow || 0) + CONFIG.piggyGrow; } } },   // 본뜬 연장이 베껴도 단지 하나의 값이 올라요
   { id: 'haggle', axis: '금고', rarity: '고급', name: '흥정 수첩', short: '흥정 수첩', price: 190, kind: 'passive', icon: 'haggle', sets: ['22'],
-    desc: '다른 물건 값이 20부터 시작해 20씩 오릅니다(20, 40, 60 …)' },   // rerollPrice
+    desc: '상점의 \'다른 물건\' 값이 40이 아니라 20부터 시작해 20씩 오릅니다(20, 40, 60 …)' },   // rerollPrice
   { id: 'shelf', axis: '금고', rarity: '고급', name: '진열대', short: '진열대', price: 220, kind: 'passive', icon: 'shelf', sets: ['22'],
     desc: '상점 진열이 한 자리 늘어납니다' },   // shopToolCount. 산 밤에는 다른 물건을 볼 때부터
   { id: 'giftwrap', axis: '금고', rarity: '일반', name: '선물 보자기', short: '선물 보자기', price: 120, kind: 'passive', icon: 'giftwrap', sets: ['22'],
@@ -693,7 +693,7 @@ var TOOLS = [
     badge: function (ctx) { var run = ctx.run; return run.owned.length * 4 + '%'; },
     hooks: { on_treasure: function (ctx, ev) { if (ev.chunk || ev.tool) return; var n = ctx.run.owned.length; ev.bonus += n * CONFIG.fullSet; ctx.proc('도구 ' + n + ' · +' + Math.round(n * CONFIG.fullSet * 100) + '%'); } } },
   { id: 'mimic', axis: '금고', rarity: '희귀', name: '본뜬 연장', short: '본뜬 연장', price: 320, kind: 'passive', icon: 'mirror', sets: ['22'],
-    desc: '바로 오른쪽 칸 도구의 효과를 한 번 더 냅니다' },   // emit·keepSum·streakCapIdx가 run.owned에서 바로 오른쪽 도구를 한 번 더 셈(mimicTarget)
+    desc: '바로 오른쪽 칸에 있는 도구의 효과를 한 번 더 냅니다' },   // emit·keepSum·streakCapIdx가 run.owned에서 바로 오른쪽 도구를 한 번 더 셈(mimicTarget)
   // ==== /깊이·하루·금고·칸 ====
   // ==== 도구 목록 소모품 도구 (reviews/23 3.10) ====
   // 소모품을 만들거나(약초 주머니 …), 그 수를 세거나(보따리, 잡동사니 상자), 쓰는 순간에 반응해요(부지런한 손 …). 칸을 덜 쓰는 것은 consSlotFree(허리 주머니)
@@ -701,13 +701,13 @@ var TOOLS = [
     desc: '지뢰를 한 번도 치지 않고 하루를 마치면 붕대가 하나 생깁니다',
     hooks: { on_day_end: function (ctx) { var d = ctx.run.d; if (d && !d.stats.mines) ctx.addConsumable('bandage', 1, '지뢰 없는 하루'); } } },
   { id: 'wickshears', axis: '소모품', rarity: '고급', name: '심지 가위', short: '심지 가위', price: 180, kind: 'passive', icon: 'csShears', sets: ['22'],
-    desc: '올라가기로 하루를 끝내면 남은 촛불 5마다 몽당초가 하나 생깁니다',
+    desc: '올라가기로 하루를 끝내면 남은 촛불 5당 몽당초가 하나씩 생깁니다',
     hooks: { on_day_end: function (ctx, ev) { var d = ctx.run.d, n = d ? Math.floor(d.candle / 5) : 0; if (ev.reason === 'return' && n > 0) ctx.addConsumable('stub', n, '남은 촛불 ' + d.candle); } } },
   { id: 'atlas', axis: '소모품', rarity: '희귀', name: '옛 갱도 지도첩', short: '지도첩', price: 280, kind: 'passive', icon: 'csAtlas', sets: ['22'],
-    desc: '그날 지뢰를 한 번도 치지 않고 지하 5층부터 그 판에서 가장 깊은 층에 처음 내려가면 지도 조각이 하나 생깁니다',
+    desc: '그날 지뢰를 한 번도 치지 않은 채 이 판에서 처음 닿는 깊이까지 내려가면 지도 조각이 하나 생깁니다(지하 5층부터)',
     hooks: { on_floor_enter: function (ctx, ev) { var d = ctx.run.d; if (ev.newDeep && ev.depth >= 5 && d && !d.stats.mines) ctx.addConsumable('mapscrap', 1, '지하 ' + ev.depth + '층 처음'); } } },
   { id: 'matchbundle', axis: '소모품', rarity: '희귀', name: '성냥 다발', short: '성냥 다발', price: 260, kind: 'passive', icon: 'csBundle', sets: ['22'],
-    desc: '성냥이 셋 이상이면 성냥을 쓸 때 셋을 한꺼번에 써서, 터진 지뢰마다 주변 5×5가 열립니다',
+    desc: '성냥이 셋 이상일 때 성냥을 쓰면 셋을 한꺼번에 쓰고, 터진 지뢰마다 주변 5×5가 열립니다',
     hooks: { on_consumable_use: function (ctx, ev) {
       if (ev.id !== 'matchstick' || ctx.consumableCount('matchstick') < 3) return;
       var ch = CHARACTERS.filter(function (c) { return c.id === (ctx.run.char || 'miner'); })[0];
@@ -724,7 +724,7 @@ var TOOLS = [
     desc: '체력이 가득할 때 붕대를 쓰면 콤보가 2개 단계 오릅니다',
     hooks: {
       on_consumable_check: function (ctx, ev) { var d = ctx.run.d; if (ev.id === 'bandage' && d && d.hp >= d.hpMax) ev.refuse = ''; },   // 체력이 가득해도 붕대를 쓸 수 있어요
-      on_consumable_used: function (ctx, ev) { if (ev.id === 'bandage' && ev.result && ev.result.hp === 0) ctx.streakUpBy(2, '응급 매듭 · 콤보 +2'); }
+      on_consumable_used: function (ctx, ev) { if (ev.id === 'bandage' && ev.result && ev.result.hp === 0) ctx.streakUpBy(2, '체력 가득 · 콤보 +2'); }
     } },
   { id: 'tornsleeve', axis: '소모품', rarity: '일반', name: '찢은 소매', short: '찢은 소매', price: 120, kind: 'passive', icon: 'csSleeve', sets: ['22'],
     desc: '하루 한 번, 곡괭이로 지뢰를 쳐서 체력이 1 남으면 붕대가 하나 생깁니다',
@@ -762,7 +762,7 @@ var TOOLS = [
     desc: '가진 성냥 넷마다 콤보가 1개 단계 더 높이까지 오릅니다', hoard: { cons: 'matchstick', per: 4, stat: 'cap' } },
   { id: 'windguard', axis: '소모품', rarity: '일반', name: '바람막이', short: '바람막이', price: 110, kind: 'passive', icon: 'csLantern', sets: ['22'],
     desc: '촛불이 5 이하일 때 몽당초를 켜면 촛불이 3이 아니라 6 늘어납니다',
-    hooks: { on_consumable_use: function (ctx, ev) { var d = ctx.run.d; if (ev.id === 'stub' && d && d.candle <= 5) { ev.candle = (ev.candle || 0) * 2; ctx.proc('바람막이 · 촛불 두 배'); } } } },
+    hooks: { on_consumable_use: function (ctx, ev) { var d = ctx.run.d; if (ev.id === 'stub' && d && d.candle <= 5) { ev.candle = (ev.candle || 0) * 2; ctx.proc('몽당초 촛불 두 배'); } } } },
   { id: 'kwakbox', axis: '소모품', rarity: '고급', name: '곽 씨 성냥갑', short: '성냥갑', price: 200, kind: 'passive', icon: 'csMatchbox', sets: ['22'],
     desc: '층마다 한 번, 성냥으로 지뢰를 2개 이상 터뜨리면 성냥이 하나 돌아옵니다',
     hooks: { on_consumable_used: function (ctx, ev) {
@@ -782,16 +782,16 @@ var TOOLS = [
   { id: 'moontongs', axis: '발파', rarity: '합침', name: '달빛 집게', short: '달빛 집게', price: 550, kind: 'passive', icon: 'moontongs', sets: [], fusion: ['tongs', 'sieve'],   // R135에서 뺌(해체는 해체공만)
     desc: '발파한 X 칸이 지뢰가 아니면 제값으로 꺼냅니다. X 칸이 모두 지뢰가 아니었으면 촛불도 들지 않습니다. 발파 한 번에 지뢰가 2개 이상 터지면 휩쓸린 보물이 그을리지 않습니다' },
   { id: 'toughcharm', axis: '콤보', rarity: '합침', name: '질긴 부적', short: '질긴 부적', price: 400, kind: 'passive', icon: 'toughcharm', sets: ['22'], fusion: ['gloves', 'amulet'],   // R135
-    desc: '배짱 장갑과 곽 씨 부적이 하루에 두 번씩 듭니다' },
+    desc: '배짱 장갑과 곽 씨 부적의 효과를 함께 내고, 둘 다 하루에 두 번씩 쓰입니다' },
   { id: 'deadcrown', axis: '콤보', rarity: '합침', name: '막장 왕관', short: '막장 왕관', price: 490, kind: 'passive', icon: 'deadcrown', sets: ['22'], fusion: ['lastcard', 'crown'],
     desc: '콤보가 4개 단계 더 높이까지 오르고, 체력이 1 남으면 12개 단계 더 높이까지 오릅니다. 보물을 캘 때마다 촛불 1을 얻습니다',
-    hooks: { on_treasure: function (ctx, ev) { if (ctx.run.d && ctx.run.d.hp === 1 && !ev.scorch) ctx.addCandle(1, '막장 왕관'); } } },
+    hooks: { on_treasure: function (ctx, ev) { if (ctx.run.d && ctx.run.d.hp === 1 && !ev.scorch) ctx.addCandle(1, '체력 1'); } } },
   // v2.1에만 있는 도구(수치만 올리는 도구라 재미 보고서에서 뺐어요)
   { id: 'ledger', axis: '열림', rarity: '고급', name: '연쇄 장부', short: '장부', price: 230, kind: 'passive', icon: 'ledger', sets: ['21', '22'],   // v2.2에도 되살림(reviews/23 3.3). 효과는 v2.1 그대로
     desc: '한 번에 15칸 이상 열리면 촛불 3을 얻습니다(층에 도착할 때는 빼고)',
-    hooks: { on_chain_open: function (ctx, ev) { if (!ev.floorStart && ev.count >= 15) ctx.addCandle(3, '와르르 ' + ev.count + '칸'); } } },
+    hooks: { on_chain_open: function (ctx, ev) { if (!ev.floorStart && ev.count >= 15) ctx.addCandle(3, '한 번에 ' + ev.count + '칸'); } } },
   { id: 'moonsieve', axis: '열림', rarity: '고급', name: '달빛 체', short: '달빛 체', price: 180, kind: 'passive', icon: 'moonsieve', sets: ['21', '22'],   // v2.2에도 되살림(reviews/23 3.3). 효과는 v2.1 그대로(층에 도착할 때 열린 칸은 세지 않아요)
-    desc: '칸이 10개 열릴 때마다 다음 보물 값이 10% 오릅니다(최대 두 배). 보물을 캐면 처음으로 돌아갑니다',
+    desc: '칸이 10개 열릴 때마다 다음 보물 값이 10%씩 오릅니다(최대 두 배). 보물을 캐면 0%로 돌아갑니다',
     badge: function (ctx) { return ctx.state.charge ? ctx.state.charge * 10 : ''; },
     hooks: {
       on_day_start: function (ctx) { ctx.state.charge = 0; ctx.state.acc = 0; },
@@ -825,9 +825,9 @@ var TOOLS = [
     } },
   // 소모품
   { id: 'powder', rarity: '소모품', name: '화약', short: '화약', price: 40, kind: 'consumable', icon: 'powder', sets: ['21'],   // v2.2에는 소모품이 없어요(촛불 4를 사는 것과 같아 유물만 촛불을 바꾼다는 규칙과 어긋남)
-    desc: '고른 X 칸에 촛불 없이 불을 붙입니다' },
+    desc: '고른 X 칸을 촛불 없이 발파합니다' },
   { id: 'match', rarity: '소모품', name: '성냥 묶음', short: '성냥', price: 50, kind: 'consumable', icon: 'match', sets: ['21'],
-    desc: '촛불이 꺼진 뒤에만 켤 수 있습니다. 촛불 +10으로 다시 불이 붙습니다' }
+    desc: '촛불이 꺼진 뒤에만 켤 수 있습니다. 켜면 촛불이 10 늘어나 다시 불이 붙습니다' }
 ];
 
 // 유물: 옛 연장함에서 가끔 나오는 사람 물건. 도구 칸을 쓰지 않고, 팔 수 없고, 그 판 끝까지 남아요(01 15.9)
@@ -837,7 +837,7 @@ var KEEPSAKES = [
   { id: 'boots', name: '가벼운 장화', icon: 'kBoots', desc: '계단을 오갈 때 촛불이 1 덜 듭니다', travel: -1 },
   { id: 'notebook', name: '옛 광부 수첩', icon: 'kBook', desc: '층마다 늘 맞는 X 표시(바랜 X)가 하나 더 그어져 있고, 보물 표시(바랜 O)도 더 자주 나옵니다', faded: { o: [0, 1, 1], x: [1, 2, 3] } },
   { id: 'lamp', name: '큰 등잔', icon: 'kLamp', desc: '층에 도착할 때 주변이 더 넓게 열립니다', lamp: 2 },
-  { id: 'gravelnet', name: '자갈 거름망', icon: 'kNet', desc: '와르르로 5칸만 열려도 자갈이 나옵니다', gravelMin: 5 },
+  { id: 'gravelnet', name: '자갈 거름망', icon: 'kNet', desc: '한 번에 5칸만 열려도 자갈이 나옵니다(보통은 8칸부터)', gravelMin: 5 },
   { id: 'pursestring', name: '질긴 주머니 끈', icon: 'kPurse', desc: '쓰러져도 오늘 주머니를 3분의 1만 잃습니다', collapseLoss: 1 / 3 },
   { id: 'koocard', name: '구 실장 명함', icon: 'kCard', desc: '도장 선물을 넷 중에서 고릅니다', giftPlus: 1 },
   { id: 'rustykey', name: '녹슨 열쇠', icon: 'kKey', desc: '옛 연장함에서 도구를 셋 중에서 고릅니다', boxPlus: 1 },
@@ -1049,7 +1049,7 @@ var TEXT = {   // 화면 문구: 02 최신본(R55 해요체, R51 '도장' 표기
 // 소모품(reviews/24, R128): 상점에서 팔지 않고 도구·옛 연장함에서 얻어요. 도구 칸 하나에 같은 것이 개수 제한 없이 쌓이고, 칸을 눌러서 써요.
 // 팔 수 없고 버릴 수 있어요(0). id는 도구·유물 id와 겹치지 않게 지어요(v2.1 도구 '성냥 묶음'이 match라서 성냥은 matchstick)
 var CONSUMABLES = [
-  { id: 'matchstick', name: '성냥', icon: 'cMatch', target: 'x', desc: '누른 뒤 X 칸을 누르면 촛불 없이 발파합니다' },
+  { id: 'matchstick', name: '성냥', icon: 'cMatch', target: 'x', desc: '성냥을 누른 뒤 X 칸을 누르면 촛불 없이 발파합니다' },
   { id: 'bandage', name: '붕대', icon: 'cBandage', desc: '누르면 체력 1을 되찾습니다(최대 체력까지)' },
   { id: 'stub', name: '몽당초', icon: 'cStub', desc: '누르면 촛불이 3 늘어납니다' },
   { id: 'mapscrap', name: '지도 조각', icon: 'cMap', desc: '누르면 이 층에서 아직 숫자로 알 수 없는 지뢰 하나에 바랜 X가 그어집니다' }
