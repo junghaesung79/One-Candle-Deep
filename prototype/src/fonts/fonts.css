@@ -1,0 +1,3 @@
+/* 한글 픽셀 글꼴: 갈무리11(Galmuri11, quiple, SIL OFL 1.1, OFL-Galmuri.md). 게임 파일 안에 넣어 인터넷 없이도 같은 모양이에요 */
+@font-face { font-family: "Galmuri11"; font-weight: 400; font-display: block; src: url("./Galmuri11.woff2") format("woff2"); }
+@font-face { font-family: "Galmuri11"; font-weight: 700; font-display: block; src: url("./Galmuri11-Bold.woff2") format("woff2"); }

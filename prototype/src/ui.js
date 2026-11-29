@@ -41,6 +41,7 @@ var fmt = Core.fmt;
 // 숫자 폰트: Press Start 2P를 불러오면 판 숫자에도 쓰고, 못 불러오면 시스템 고정폭 글꼴로 그린다
 var NUMFONT = 'Consolas, Menlo, "Courier New", monospace', psReady = false;
 if (document.fonts && document.fonts.load) document.fonts.load('20px "Press Start 2P"').then(function (faces) { psReady = !!(faces && faces.length); ui.hudDirty = true; }, function () {});   // 글꼴을 못 받았으면(인터넷 없음 등) check()가 참이어도 굵은 고정폭 글꼴로 그려요
+if (document.fonts && document.fonts.load) document.fonts.load('bold 12px Galmuri11').then(function () { ui.hudDirty = true; }, function () {});   // 판 위 글씨(갈무리11)가 늦게 오면 다시 그려요
 function numFont(px) { return psReady ? Math.round(px * 0.8) + 'px "Press Start 2P", ' + NUMFONT : 'bold ' + px + 'px ' + NUMFONT; }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
@@ -769,7 +770,7 @@ function drawBoard(now) {
       else if (c.fizzle) drawProbe(g, X, Y, 'safe');
       if (ui.debugReveal) drawDebug(g, X, Y, c);
     } else if (c.chunk && c.removed && f.chunk && !f.chunk.done) {
-      g.font = 'bold 12px Consolas, monospace'; g.textAlign = 'center'; g.textBaseline = 'top';
+      g.font = 'bold 12px Galmuri11, Consolas, monospace'; g.textAlign = 'center'; g.textBaseline = 'top';
       g.fillStyle = '#1a120b'; g.fillRect(X + 8, Y + 2, 32, 13); g.fillStyle = '#ffd25a'; g.fillText(f.chunk.dug + '/' + f.chunk.total, X + 24, Y + 3);
     }
   }
@@ -865,7 +866,7 @@ function drawToolMarks(g, f, now) {
     }
     if (c.scaled && c.cover === 'open' && Core.numAt(f, c) > 0 && !(x === run.d.px && y === run.d.py)) {
       var S = Core.scaleSplit(f, c);
-      g.font = 'bold 11px Consolas, monospace'; g.textBaseline = 'middle';
+      g.font = 'bold 12px Galmuri11, Consolas, monospace'; g.textBaseline = 'middle';
       g.fillStyle = '#1a120b'; g.fillRect(X + 2, Y + 36, 14, 11); g.fillRect(X + T - 16, Y + 36, 14, 11);
       g.textAlign = 'center'; g.fillStyle = '#ff7a6b'; g.fillText(String(S.m), X + 9, Y + 42); g.fillStyle = '#ffd25a'; g.fillText(String(S.t + S.k), X + T - 9, Y + 42);
     }
@@ -874,7 +875,7 @@ function drawToolMarks(g, f, now) {
     var D = f.dowse, n = Core.dowseCount(f, D.x, D.y);
     dashRect(g, Math.max(0, D.x - 2) * T + 2, Math.max(0, D.y - 2) * T + 2, (Math.min(BW - 1, D.x + 2) - Math.max(0, D.x - 2) + 1) * T - 4, (Math.min(BH - 1, D.y + 2) - Math.max(0, D.y - 2) + 1) * T - 4, 'rgba(143,224,232,0.45)');
     X = D.x * T; Y = D.y * T;
-    g.font = 'bold 12px Consolas, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = 'bold 12px Galmuri11, Consolas, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = '#0f2e33'; g.fillRect(X + T - 18, Y + 2, 16, 14); g.fillStyle = '#8fe0e8'; g.fillText(String(n), X + T - 10, Y + 9);
   }
 }
@@ -903,7 +904,7 @@ function drawBrackets(g, X, Y, col) {
   g.fillRect(X + T - 1 - L, Y + T - 1 - w, L, w); g.fillRect(X + T - 1 - w, Y + T - 1 - L, w, L);
 }
 function drawKey(g, cx, y, label) {
-  g.font = 'bold 12px Consolas, monospace'; var w = g.measureText(label).width + 10;
+  g.font = 'bold 12px Galmuri11, Consolas, monospace'; var w = g.measureText(label).width + 10;
   var x = Math.max(2, Math.min(718 - w, cx - w / 2)); if (y > 510) y -= T + 20;
   g.fillStyle = '#2a2633'; g.fillRect(x, y, w, 17); g.strokeStyle = '#a59fb3'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, 16);
   g.fillStyle = '#f1ece2'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(label, x + 5, y + 9);
@@ -1080,7 +1081,7 @@ function updateHUD() {
     $('signName').innerHTML = esc(R.name) + (f.chunk && !f.chunk.done ? ' <span class="badge gold">' + (CONFIG.features.chunkShown ? '큰 덩이' : '이 층 어딘가에 큰 덩이') + '</span>' : '') + (f.chunk && f.chunk.done ? ' <span class="badge gold">덩이 캠</span>' : '');
     $('signText').textContent = R.sign;
     var rem = CONFIG.countsShown ? Core.remaining(f) : null;   // 재미 보고서 1주차: 이 층에 남은 보물·지뢰 수
-    var boxH = f.box && f.box.state === 'buried' ? '<span data-term="옛 연장함" class="boxGlyph" style="display:inline-flex;align-items:center;gap:4px;margin-right:10px;font-size:13px;color:#ffd25a">' + iconHtml('icons.box', 16) + '연장함</span>' : '';   // 이 층에 옛 연장함이 묻혀 있어요(어느 칸인지는 안 보여요)
+    var boxH = f.box && f.box.state === 'buried' ? '<span data-term="옛 연장함" class="boxGlyph" style="display:inline-flex;align-items:center;gap:4px;margin-right:10px;font-size:12px;color:#ffd25a">' + iconHtml('icons.box', 16) + '연장함</span>' : '';   // 이 층에 옛 연장함이 묻혀 있어요(어느 칸인지는 안 보여요)
     $('stairSt').innerHTML = (rem ? '<span data-term="남은 보물·지뢰" style="display:inline-flex;align-items:center;gap:2px;margin-right:10px;font-size:14px">' + (SPR.ui && SPR.ui.treasure ? iconHtml('ui.treasure', 16) : iconHtml('gem', 24)) + '<b class="px">' + rem.t + '</b><span style="width:8px"></span>' + iconHtml('mine', 24) + '<b class="px">' + rem.m + '</b></span>' : '') + boxH + (CONFIG.stairShown ? '' : f.stair && f.stair.found ? iconHtml('icons.stairs', 32) + '<span style="font-size:12px;color:#c9b49c"> 계단 찾음</span>' : iconHtml('icons.stairsDim', 32) + '<span style="font-size:12px;color:#a59fb3"> 계단 못 찾음</span>');   // 계단이 처음부터 보이면(v22) 계단 표시는 모두 뺐어요(R143, R149). 막힌 까닭은 도착할 때 낙서 안내와 계단을 누를 때 말해요   // 그림만으로는 뜻을 알 수 없어 늘 글자를 붙여요
   } else { $('floorName').textContent = '지상'; $('signIc').innerHTML = ''; $('signName').textContent = ''; $('signText').textContent = ''; $('stairSt').innerHTML = ''; }
   $('mutIcons').innerHTML = (d && d.mutations || []).map(function (m) { return '<span title="' + esc(MUTATIONS[m].name + ': ' + MUTATIONS[m].today) + '">' + iconHtml('muts.' + m, 32) + '</span>'; }).join('');
@@ -1489,16 +1490,16 @@ function boardHtml() {
   if (pay && CONFIG.chunks[run.day]) { var ch = CONFIG.chunks[run.day]; h += '<div class="panel" style="padding:6px 12px;border-color:#a8781c;font-size:15px">' + iconHtml('chunk', 24) + ' ' + esc((ch.w * ch.h === 4 ? TEXT.chunk.morning4 : TEXT.chunk.morning6).replace('{n}', ch.depth)) + '</div>'; }
   var gg = run.gang;
   h += '<div style="display:flex;gap:10px">';
-  if (gg) h += '<div class="paper" style="cursor:default;flex:1.4"><span class="pinI">' + iconHtml('pin', 16) + '</span><div style="font-size:13px;color:#5a3d28;font-weight:700">오늘 갱 상태' + (gg.good ? ' · 좋은 날' : '') + '</div><div style="font-size:18px;font-weight:700">' + esc(gg.name) + '</div><div style="font-size:15px">' + esc(gg.desc) + '</div></div>';
+  if (gg) h += '<div class="paper" style="cursor:default;flex:1.4"><span class="pinI">' + iconHtml('pin', 16) + '</span><div style="font-size:12px;color:#5a3d28;font-weight:700">오늘 갱 상태' + (gg.good ? ' · 좋은 날' : '') + '</div><div style="font-size:18px;font-weight:700">' + esc(gg.name) + '</div><div style="font-size:15px">' + esc(gg.desc) + '</div></div>';
   var fr = run.firstRule || 'plain', fd = Core.gang(run, 'toss') ? 2 : 1;
-  h += '<div class="paper" style="cursor:default;flex:1"><span class="pinI">' + iconHtml('pin', 16) + '</span><div style="font-size:13px;color:#5a3d28;font-weight:700">오늘 첫 층 · 지하 ' + fd + '층</div><div style="font-size:17px;font-weight:700;display:flex;align-items:center;gap:6px">' + iconHtml('rules.' + fr, 16) + esc(RULES[fr].name) + '</div><div style="font-size:14px">' + esc(RULES[fr].sign) + '</div></div>';
+  h += '<div class="paper" style="cursor:default;flex:1"><span class="pinI">' + iconHtml('pin', 16) + '</span><div style="font-size:12px;color:#5a3d28;font-weight:700">오늘 첫 층 · 지하 ' + fd + '층</div><div style="font-size:17px;font-weight:700;display:flex;align-items:center;gap:6px">' + iconHtml('rules.' + fr, 16) + esc(RULES[fr].name) + '</div><div style="font-size:14px">' + esc(RULES[fr].sign) + '</div></div>';
   h += '</div>';
   if (run.orders.length) h += '<div class="lbl" style="font-size:14px">주문 하나 고르기 <span class="muted" style="font-weight:400">상인 심 씨: "' + esc(TEXT.boardTalk) + '"</span></div>';
   h += '<div style="display:flex;gap:14px">';
   run.orders.forEach(function (o, k) {
     var R = o.reward, rt = R.pocket ? '주머니 +' + fmt(Core.orderPocket(run, R.pocket)) : R.candle ? '촛불 +' + R.candle : Core.TOOL_BY_ID[R.cons].name + ' ' + R.n + '개';
     var room = R.cons ? consRoom(R.cons) : 99, lack = R.cons && room < R.n ? ' <span class="badge">받을 칸이 ' + (R.n - room) + '개 모자람</span>' : '';
-    h += '<div class="paper' + (ui.sel === k ? ' sel' : '') + '" data-order="' + k + '" style="flex:1"><span class="pinI">' + iconHtml('pin', 16) + '</span><div style="font-size:13px;color:#5a3d28;font-weight:700"> 주문서</div><div style="font-size:16px;font-weight:700;margin:4px 0">' + esc(o.text) + '</div><div style="font-size:15px">→ <b>' + rt + '</b>' + lack + '</div></div>';
+    h += '<div class="paper' + (ui.sel === k ? ' sel' : '') + '" data-order="' + k + '" style="flex:1"><span class="pinI">' + iconHtml('pin', 16) + '</span><div style="font-size:12px;color:#5a3d28;font-weight:700"> 주문서</div><div style="font-size:16px;font-weight:700;margin:4px 0">' + esc(o.text) + '</div><div style="font-size:15px">→ <b>' + rt + '</b>' + lack + '</div></div>';
   });
   h += '</div></div></div>';
   h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span class="note">' + (run.orders.length ? '주문서를 클릭해서 고릅니다' : '') + '</span><button class="primary" id="oGoBoard">' + (run.orders.length ? '이 주문으로 내려가기' : '내려가기') + '</button></div></div>';
@@ -1713,30 +1714,30 @@ function shopHtml(merchant) {
   h += '</div><div style="flex:1;display:flex;flex-direction:column;gap:5px;min-height:0"><div class="lbl" data-term="가진 도구">가진 도구 ' + Core.slotsUsed(run) + '/' + Core.slotsOf(run) + (!canSell ? '' : CONFIG.features.toolSell ? ' · 심 씨는 상점 값의 ' + (Core.owns(run, 'regular') ? '75%' : '절반') + '에 삽니다' : ' · 되팔면 산 값의 절반입니다') + '</div>';
   if (!merchant && S.fuse && S.fuse.length) S.fuse.forEach(function (fid, fi) {   // 합치기: 재료 둘을 가진 밤. 곽 씨 말은 첫 칸에만
     var ft = Core.TOOL_BY_ID[fid], a = Core.TOOL_BY_ID[ft.fusion[0]], b = Core.TOOL_BY_ID[ft.fusion[1]];
-    h += '<div class="panel" style="padding:8px 10px;border-color:#a8781c;flex:none">' + (fi ? '' : '<div class="sub" style="font-size:13px">구조꾼 곽 씨: "' + esc(TEXT.fuse.talk) + '"</div>') + '<div style="display:flex;align-items:center;gap:6px;margin-top:' + (fi ? 0 : 4) + 'px">' + iconHtml('icons.' + a.icon, 16) + '+' + iconHtml('icons.' + b.icon, 16) + '→' + iconHtml('icons.' + ft.icon, 32) +
+    h += '<div class="panel" style="padding:8px 10px;border-color:#a8781c;flex:none">' + (fi ? '' : '<div class="sub" style="font-size:12px">구조꾼 곽 씨: "' + esc(TEXT.fuse.talk) + '"</div>') + '<div style="display:flex;align-items:center;gap:6px;margin-top:' + (fi ? 0 : 4) + 'px">' + iconHtml('icons.' + a.icon, 16) + '+' + iconHtml('icons.' + b.icon, 16) + '→' + iconHtml('icons.' + ft.icon, 32) +
       '<b style="flex:1"' + (codex.seen[fid] ? '' : ' class="unknown"') + '>' + esc(tName(fid)) + '</b><button class="primary" data-fuse="' + fid + '" data-tool="' + fid + '">' + TEXT.fuse.button + '</button></div><div class="d" style="font-size:12px;margin-top:2px">' + esc(ft.desc) + '</div></div>';
   });
   h += '<div class="ownList">';   // 가진 도구·소모품·유물: 넘치면 이 안에서만 스크롤해요(줄이 눌려 겹치지 않게)
   run.owned.forEach(function (id) {
     var t = Core.TOOL_BY_ID[id], rm = Core.canRemove(run, id, false);
-    h += '<div class="card panel" style="padding:2px 8px;cursor:grab;min-height:0;align-items:center" data-tool="' + id + '" data-oi="' + run.owned.indexOf(id) + '" draggable="true"' + rarAttr(id) + '><div class="ic" style="width:32px;height:32px;position:relative">' + iconHtml('icons.' + t.icon, 32) + '</div><div class="t"><div class="n" style="font-size:13px">' + t.name + '</div></div>' +   // 효과는 마우스를 올리면 아래 설명 칸에
+    h += '<div class="card panel" style="padding:2px 8px;cursor:grab;min-height:0;align-items:center" data-tool="' + id + '" data-oi="' + run.owned.indexOf(id) + '" draggable="true"' + rarAttr(id) + '><div class="ic" style="width:32px;height:32px;position:relative">' + iconHtml('icons.' + t.icon, 32) + '</div><div class="t"><div class="n" style="font-size:12px">' + t.name + '</div></div>' +   // 효과는 마우스를 올리면 아래 설명 칸에
       (!canSell ? '' : '<button data-sell="' + id + '"' + (rm ? '' : ' disabled title="이걸 빼면 칸이 모자랍니다"') + '>' + (CONFIG.features.toolSell ? '팔기' : '되팔기') + ' +' + Core.sellPrice(run, id) + '</button>') + '</div>';
   });
   (run.consumables || []).forEach(function (e) {   // 소모품: 팔 수 없고 버릴 수만 있어요(돈 0)
     var k = Core.CONS_BY_ID[e.id];
-    h += '<div class="card panel consRow" style="padding:2px 8px;cursor:default;min-height:0;align-items:center" data-cons="' + e.id + '"><div class="ic" style="width:32px;height:32px">' + iconHtml('icons.' + k.icon, 32) + '</div><div class="t"><div class="n" style="font-size:13px">' + esc(k.name) + ' <span class="px">×' + e.n + '</span></div></div>' +
+    h += '<div class="card panel consRow" style="padding:2px 8px;cursor:default;min-height:0;align-items:center" data-cons="' + e.id + '"><div class="ic" style="width:32px;height:32px">' + iconHtml('icons.' + k.icon, 32) + '</div><div class="t"><div class="n" style="font-size:12px">' + esc(k.name) + ' <span class="px">×' + e.n + '</span></div></div>' +
       (merchant ? '' : '<button data-cdrop="' + e.id + '">' + esc(TEXT.cons.drop) + '</button>') + '</div>';
   });
   if (!run.owned.length && !(run.consumables || []).length) h += '<div class="note">아직 없습니다</div>';
   if ((run.keeps || []).length) {   // 유물: 판 위 오른쪽 칸에만 있던 것을 상점에서도(도구를 고를 때 엮이는 것이 있어요)
     h += '<div class="lbl" style="margin-top:6px">' + esc(TEXT.keep.row) + '</div><div style="display:flex;flex-wrap:wrap;gap:4px 12px">';
-    run.keeps.forEach(function (id) { var k = Core.KEEP_BY_ID[id]; h += '<span data-keep="' + id + '" style="display:inline-flex;align-items:center;gap:4px;font-size:13px">' + iconHtml('icons.' + k.icon, 16) + esc(k.name) + '</span>'; });
+    run.keeps.forEach(function (id) { var k = Core.KEEP_BY_ID[id]; h += '<span data-keep="' + id + '" style="display:inline-flex;align-items:center;gap:4px;font-size:12px">' + iconHtml('icons.' + k.icon, 16) + esc(k.name) + '</span>'; });
     h += '</div>';
   }
   h += '</div>';
   var probe = CONFIG.features.probeBase || Core.owns(run, 'tapper');
   if (CONFIG.shop.cons) h += '<div class="lbl" style="margin-top:6px" data-term="버튼으로 쓰는 것">버튼으로 쓰는 것</div><div class="note">' + [(probe ? '두드려 보기' : '')].concat(run.cons.map(function (a) { return Core.TOOL_BY_ID[a.id].name + ' ×' + a.n; })).filter(Boolean).join(' · ') + (run.cons.length ? '' : (probe ? ' · ' : '') + '한 번 쓰는 물건은 없습니다') + '</div>';   // v2.2에는 한 번 쓰는 물건이 없어서 이 줄을 빼요(두드려 보기는 청진 망치가 도구 줄에 있어요)
-  h += '<div class="panel" id="shopDesc" style="flex:none;padding:8px 10px;margin-top:auto;min-height:80px;font-size:13px;line-height:18px">' + (ui.shopNote && performance.now() - ui.shopNote.at < 5000 ? ui.shopNote.h : '<span class="muted">물건에 마우스를 올리면 설명이 보입니다.</span>') + '</div></div></div>';   // 방금 사거나 합친 것은 잠깐 설명 칸에
+  h += '<div class="panel" id="shopDesc" style="flex:none;padding:8px 10px;margin-top:auto;min-height:80px;font-size:12px;line-height:18px">' + (ui.shopNote && performance.now() - ui.shopNote.at < 5000 ? ui.shopNote.h : '<span class="muted">물건에 마우스를 올리면 설명이 보입니다.</span>') + '</div></div></div>';   // 방금 사거나 합친 것은 잠깐 설명 칸에
   h += '<div style="display:flex;justify-content:flex-end;gap:10px;align-items:center;margin-top:8px">' +
     (PO && PO.ok ? '<button id="oPayOff">남은 도장 모두 찍기 −' + fmt(PO.total) + '</button>' : '') + (merchant ? '<button class="primary" id="oLeave">나가기: 지하 ' + run.room.next + '층(' + RULES[run.room.rule || 'plain'].name + ')</button>' : '<button class="primary" id="oDay">다음 날로</button>') + '</div></div>';
   return h;
