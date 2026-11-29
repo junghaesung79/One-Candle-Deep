@@ -108,7 +108,7 @@ describe('분필·정보·보물·광맥 도구', () => {
     check(os() === 1, 'only once per floor');
   });
 
-  it('셈 등불과 배짱 표: 숫자로 확실한 칸이 없을 때를 알아요', () => {
+  it('안전등과 배짱 표: 숫자로 확실한 칸이 없을 때를 알아요', () => {
     const r = fresh(['countlamp', 'nervemark']), G = guessFloor(r);
     check(Core.sureCells(r).length === 0, 'one open number: nothing sure');
     check(Core.TOOL_BY_ID.countlamp.iconNow(r) === 'lanternOff', 'lamp is out');

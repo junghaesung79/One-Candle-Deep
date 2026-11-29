@@ -53,7 +53,7 @@ var CONFIG = {
   usefulMineRules: ['lonely', 'rows', 'border', 'cols'], usefulMineMin: 3,   // R35: 이 셋은 지뢰로 확정되는 칸 3개 이상             // R30 쓸모 검사: 규칙으로 보물로 확정되는 칸 하한, 이 횟수 안에 못 맞추면 생략
   sheetCap: 6,                               // 현장 검수표: 층마다 받는 촛불 상한
   matchCandle: 10,
-  refinerMin: 3,                             // 설익이 정제기: 불 한 번에 이만큼 터져야 금 알갱이
+  refinerMin: 3,                             // 사금 접시: 불 한 번에 이만큼 터져야 금 알갱이
   // ---- 2차 검수 뒤 새 장치(R42, R43, R50, 02 6.2). 수치는 경제 담당이 이어서 잰다 ----
   forkBonus: { pool: ['value', 'candle', 'streak', 'more'], valueMul: 1.2, candle: 4, streak: 1, moreMines: 3, moreTreasures: 2 },   // 05 4.9: 값 ×1.3→1.2, 촛불 +6→+4   // 갈림길 덤(R42). 샘·상인 방도 덤으로 붙는다
   gift: { n: 3, rarity: '일반', tutorial: ['betchalk', 'ledger', 'fuse'] },   // 판 시작 중개소 선물(R43): 일반 도구 셋 중 하나 무료
@@ -273,7 +273,7 @@ var TOOLS = [
     desc: 'X 칸을 발파하면 두 걸음 안의 다른 X 칸도 함께 터집니다. 촛불은 한 번만 듭니다' },
   { id: 'refiner', axis: '발파', rarity: '희귀', name: '사금 접시', short: '사금 접시', price: 360, kind: 'passive', icon: 'refiner', sets: ['21', '22'],
     desc: '발파 한 번에 지뢰가 3개 이상 터지면 터진 자리마다 금 알갱이가 남습니다. 이 금 알갱이로는 콤보가 오르지 않습니다',
-    hooks: { on_blast_mine: function (ctx, ev) { var big = ctx.owns('bigblast'); if (ev.n >= (big ? 1 : CONFIG.refinerMin)) ctx.treasure(ev.x, ev.y, CONFIG.treasureValue[1], big ? '큰 발파' : '연금 솥', { noStreak: !(big && CONFIG.relic.bigStreak) }); } } },   // 라벨 '연금 솥'은 화면에 안 뜨는 내부 표지(ui.js가 금 알갱이 그림을 작게 고를 때 비교해요). 도구 이름은 사금 접시. R33. 큰 발파는 한 개부터, 콤보도 올라요
+    hooks: { on_blast_mine: function (ctx, ev) { var big = ctx.owns('bigblast'); if (ev.n >= (big ? 1 : CONFIG.refinerMin)) ctx.treasure(ev.x, ev.y, CONFIG.treasureValue[1], big ? '큰 발파' : '사금 접시', { noStreak: !(big && CONFIG.relic.bigStreak) }); } } },   // 라벨 '연금 솥'은 화면에 안 뜨는 내부 표지(ui.js가 금 알갱이 그림을 작게 고를 때 비교해요). 도구 이름은 사금 접시. R33. 큰 발파는 한 개부터, 콤보도 올라요
   { id: 'sieve', axis: '발파', rarity: '고급', name: '그을음 체', short: '그을음 체', price: 240, kind: 'passive', icon: 'sieve', sets: ['21', '22'],
     desc: '발파 한 번에 지뢰가 2개 이상 터지면 휩쓸린 보물이 그을리지 않습니다. 제값을 받고 콤보도 오릅니다',
     hooks: { on_blast: function (ctx, ev) { if (ev.mines >= 2 && ev.scorch) { ev.scorch = false; ctx.proc('그을음 없음'); } } } },
@@ -508,11 +508,11 @@ var TOOLS = [
   { id: 'nervemark', axis: '분필', rarity: '일반', name: '배짱 표', short: '배짱 표', price: 130, kind: 'passive', icon: 'ticket', sets: ['22'],
     desc: '숫자로 확실히 알 수 있는 칸이 하나도 없을 때 캔 칸이 보물이면 콤보가 2개 단계 오릅니다',
     hooks: {
-      on_hit: function (ctx) { ctx.state.gut = Core.sureCells(ctx.run).length === 0; },   // 곡괭이를 대기 직전 판(Core.sureCells: 셈 등불과 같은 셈)
+      on_hit: function (ctx) { ctx.state.gut = Core.sureCells(ctx.run).length === 0; },   // 곡괭이를 대기 직전 판(Core.sureCells: 안전등과 같은 셈)
       on_mark_hit: function (ctx, ev) { var g = ctx.state.gut; ctx.state.gut = false; if (g && ev.content === 'treasure') { ev.streakStep += 1; ctx.proc('콤보 +2'); } }
     } },
   // 정보(3.5). 누르는 도구는 active(고를 칸, 촛불)와 left(남은 횟수), use(효과)를 가져요. 화면은 도구 칸을 누른 뒤 칸을 고르고 Core.useTool을 불러요
-  { id: 'countlamp', axis: '정보', rarity: '일반', name: '셈 등불', short: '셈 등불', price: 110, kind: 'passive', icon: 'lantern', sets: ['22'],
+  { id: 'countlamp', axis: '정보', rarity: '일반', name: '안전등', short: '안전등', price: 110, kind: 'passive', icon: 'lantern', sets: ['22'],
     desc: '숫자로 확실히 알 수 있는 칸이 없으면 등불이 꺼져 알려 줍니다',
     iconNow: function (run) { return run.d && run.d.floor && run.phase === 'mine' && !Core.sureCells(run).length ? 'lanternOff' : 'lantern'; } },
   { id: 'scale', axis: '정보', rarity: '희귀', name: '보물 저울', short: '저울', price: 300, kind: 'passive', icon: 'scale', sets: ['22'],
@@ -3499,7 +3499,7 @@ var Core = (function () {
     return res;
   }
   // ---------- 누르는 도구와 정보 도구(reviews/23 3.5) ----------
-  // 숫자로 확실한 칸: 안전한 칸, 보물이 확실한 칸, X를 아직 안 그은 지뢰가 확실한 칸(덩이 칸과 보이는 계단은 빼요). 셈 등불과 배짱 표가 써요
+  // 숫자로 확실한 칸: 안전한 칸, 보물이 확실한 칸, X를 아직 안 그은 지뢰가 확실한 칸(덩이 칸과 보이는 계단은 빼요). 안전등과 배짱 표가 써요
   var sureCache = { f: null, key: '', list: [] };
   function sureCells(run) {
     var d = run.d, f = d && d.floor; if (!f) return [];
