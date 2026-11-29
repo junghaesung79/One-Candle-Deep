@@ -1897,7 +1897,7 @@ function openingHtml() {
   var k = ui.opening, h = '<div class="dim" style="background:#0b0a10"></div><div class="dlg" style="width:1010px;border:none;background:transparent"><div style="display:flex;gap:16px;justify-content:center">';
   TEXT.opening.forEach(function (o, i) {
     var on = i <= k;
-    h += '<div style="width:312px;opacity:' + (on ? 1 : 0.12) + ';transition:opacity 0.4s"><canvas class="opCv" data-i="' + i + '" width="104" height="78" style="width:312px;height:234px;image-rendering:pixelated;border:3px solid #34303f;display:block"></canvas>' +
+    h += '<div style="width:312px;opacity:' + (on ? 1 : 0.12) + ';transition:opacity 0.4s"><canvas class="opCv" data-i="' + i + '" width="156" height="117" style="width:312px;height:234px;image-rendering:pixelated;border:3px solid #34303f;display:block"></canvas>' +
       '<div style="min-height:72px;margin-top:8px;font-size:15px;line-height:22px;color:#f1ece2">' + (on ? (o.who ? '<b class="acc">' + esc(o.who) + '</b>: "' + esc(o.cap) + '"' : esc(o.cap)) : '') + '</div></div>';
   });
   h += '</div><div style="display:flex;justify-content:space-between;margin-top:10px"><span style="display:flex;gap:8px"><button id="oOpSkip">건너뛰기</button>' + '' + '</span><button class="primary" id="oOpNext">' + (k >= 2 ? '시작하기' : '다음') + '</button></div></div>';
@@ -1912,36 +1912,56 @@ function opPerson(g, x, y, coat, hat) {   // 작은 사람(머리 4, 몸 6×9)
   rc(g, '#e8c9a0', x + 1, y, 4, 4); if (hat) rc(g, hat, x, y - 1, 6, 2);
   rc(g, coat, x, y + 4, 6, 9); rc(g, '#1d1a24', x + 1, y + 13, 2, 4); rc(g, '#1d1a24', x + 4, y + 13, 2, 4);
 }
+// 오프닝 3컷(156×117, 화면에 2배): 캐릭터와 같은 점 크기. 1 비 오는 골목 게시판의 헐값 전단, 2 달못 중개소의 권리증, 3 보름달 아래 갱구
+function opGlow(g, cx, cy, r, col) { [1, 0.75, 0.5].forEach(function (k, i) { g.fillStyle = col.replace('A', (0.05 + i * 0.03).toFixed(2)); pxCircle(g, cx, cy, Math.round(r * k)); }); }
+function opMoon(g, cx, cy, r) { opGlow(g, cx, cy, r * 2.2, 'rgba(241,236,226,A)'); g.fillStyle = '#f1ece2'; pxCircle(g, cx, cy, r); g.fillStyle = '#d9d3c6'; pxCircle(g, cx + 3, cy - 2, 3); pxCircle(g, cx - 4, cy + 4, 2); pxCircle(g, cx + 5, cy + 5, 1); }
+function opSpr(g, sp, x, y, flip) { if (!sp) return; if (flip) { g.save(); g.translate(x + sp.width, y); g.scale(-1, 1); g.drawImage(sp, 0, 0); g.restore(); } else g.drawImage(sp, x, y); }
 var OPENING_ART = [
-  function (g) {   // 1: 비 오는 골목 게시판, 한 장만 값이 한 자리
-    rc(g, '#14121a', 0, 0, 104, 78);
-    for (var y = 0; y < 60; y += 6) for (var x = (y / 6) % 2 ? 0 : 6; x < 104; x += 12) rc(g, '#1d1a24', x, y, 11, 5);
-    rc(g, '#2a2633', 0, 60, 104, 18); rc(g, '#34303f', 0, 60, 104, 1);
-    rc(g, '#5a3d28', 14, 10, 62, 40); rc(g, '#3d2a1c', 16, 12, 58, 36);
-    [[19, 15], [33, 14], [47, 16], [61, 15], [20, 31], [48, 32], [62, 31]].forEach(function (q) { rc(g, '#a59fb3', q[0], q[1], 10, 13); rc(g, '#5d5868', q[0] + 2, q[1] + 3, 6, 1); rc(g, '#5d5868', q[0] + 2, q[1] + 6, 5, 1); rc(g, '#5d5868', q[0] + 2, q[1] + 9, 6, 1); });
-    rc(g, '#efe7d6', 33, 30, 12, 15); rc(g, '#c4432b', 35, 32, 8, 2); rc(g, '#5d5868', 35, 36, 7, 1); rc(g, '#ffd25a', 37, 39, 3, 4);   // 값이 한 자리인 전단
-    opPerson(g, 70, 46, '#5a3d28', '#3a3542');
-    g.fillStyle = 'rgba(165,159,179,0.55)'; for (var i = 0; i < 40; i++) g.fillRect((i * 37) % 104, (i * 23) % 70, 1, 4);
+  function (g) {   // 1: 비 오는 밤 골목. 게시판 전단 사이 한 장만 '헐값'. 주인공이 그 앞에 섰다
+    rc(g, '#100e15', 0, 0, 156, 117);
+    for (var y = 0; y < 92; y += 8) for (var x = (y / 8) % 2 ? -8 : 0; x < 156; x += 16) { rc(g, '#1a1720', x + 1, y + 1, 14, 6); rc(g, '#211d29', x + 1, y + 1, 14, 1); }   // 벽돌
+    rc(g, '#1d1a24', 0, 92, 156, 25); rc(g, '#2a2633', 0, 92, 156, 2);   // 젖은 길
+    for (var i = 0; i < 9; i++) rc(g, 'rgba(255,210,140,0.10)', 120 + (i % 3) * 3, 96 + i * 2, 10 - (i % 3) * 3, 1);   // 가로등 물그림자
+    rc(g, '#3a3542', 136, 18, 2, 74); rc(g, '#5d5868', 130, 16, 12, 3); opGlow(g, 136, 22, 22, 'rgba(255,200,120,A)'); rc(g, '#ffd25a', 133, 19, 6, 3);   // 가로등
+    rc(g, '#0b0a10', 14, 14, 82, 58); rc(g, '#5a3d28', 16, 16, 78, 54); rc(g, '#3d2a1c', 19, 19, 72, 48);   // 게시판
+    [[22, 22, '#8a8496'], [38, 21, '#a59fb3'], [55, 23, '#7c7889'], [71, 21, '#a59fb3'], [22, 44, '#a59fb3'], [70, 45, '#8a8496']].forEach(function (q) { rc(g, q[2], q[0], q[1], 14, 18); for (var k = 0; k < 4; k++) rc(g, '#5d5868', q[0] + 2, q[1] + 4 + k * 3, 9 - (k % 2) * 3, 1); rc(g, '#c4432b', q[0] + 6, q[1] - 1, 2, 2); });
+    opGlow(g, 47, 54, 16, 'rgba(255,210,90,A)');
+    rc(g, '#efe7d6', 39, 41, 17, 23); rc(g, '#c9c0ad', 54, 41, 2, 23); rc(g, '#c4432b', 41, 43, 13, 3);   // 헐값 전단
+    g.fillStyle = '#f2c14e'; pxCircle(g, 47, 51, 3); rc(g, '#efe7d6', 48, 49, 2, 2);   // 달 그림
+    rc(g, '#5d5868', 41, 56, 13, 1); rc(g, '#c4432b', 44, 59, 6, 3); rc(g, '#efe7d6', 46, 59, 1, 3);   // 값 한 자리
+    rc(g, '#ffd25a', 46, 40, 2, 2);   // 압정
+    opSpr(g, SPR.minerBy.miner, 96, 70);   // 주인공(뒤에서 비를 맞으며)
+    g.fillStyle = 'rgba(165,159,179,0.45)'; for (i = 0; i < 70; i++) g.fillRect((i * 37 + 11) % 156, (i * 53) % 100, 1, 4);   // 비
   },
-  function (g) {   // 2: 달못 중개소 책상, 구 실장이 권리증을 내민다(빈 도장 칸 셋)
-    rc(g, '#1d1a24', 0, 0, 104, 78); rc(g, '#2a2018', 0, 0, 104, 40);
-    rc(g, '#3a3220', 70, 6, 24, 16); rc(g, '#ffd25a', 72, 8, 20, 12); rc(g, '#a8781c', 80, 8, 2, 12);
-    opPerson(g, 44, 18, '#3a3542', null); rc(g, '#1a120b', 45, 17, 4, 2); rc(g, '#c4432b', 46, 23, 2, 4);
-    rc(g, '#5a3d28', 6, 38, 92, 6); rc(g, '#3d2a1c', 6, 44, 92, 34);
-    rc(g, '#efe7d6', 30, 30, 44, 12); rc(g, '#5a3d28', 32, 31, 20, 1);
-    [36, 50, 64].forEach(function (x) { rc(g, '#c4432b', x - 3, 34, 7, 7); rc(g, '#efe7d6', x - 2, 35, 5, 5); });
-    rc(g, '#e8c9a0', 26, 32, 5, 3);
+  function (g) {   // 2: 달못 중개소. 창밖 보름달, 책상 위 권리증(빈 도장 칸), 구 실장이 손바닥으로 권한다
+    rc(g, '#211812', 0, 0, 156, 117);
+    for (var y = 0; y < 66; y += 10) rc(g, '#1b130e', 0, y + 9, 156, 1);
+    rc(g, '#0b0a10', 100, 8, 44, 36); rc(g, '#121018', 102, 10, 40, 32); opMoon(g, 124, 24, 8); rc(g, '#5a3d28', 121, 10, 2, 32); rc(g, '#5a3d28', 102, 25, 40, 2);   // 창
+    rc(g, '#3a3542', 10, 14, 30, 36); rc(g, '#efe7d6', 13, 17, 24, 2); rc(g, '#efe7d6', 13, 22, 20, 1); rc(g, '#efe7d6', 13, 26, 22, 1);   // 벽 액자: 시세표
+    rc(g, '#c4432b', 13, 30, 4, 14); rc(g, '#c4432b', 19, 36, 4, 8); rc(g, '#f2c14e', 25, 33, 4, 11); rc(g, '#c4432b', 31, 40, 4, 4);
+    opSpr(g, SPR.broker, 62, 30);   // 구 실장
+    opGlow(g, 30, 66, 26, 'rgba(255,200,120,A)'); rc(g, '#2a2633', 26, 56, 2, 10); rc(g, '#2e6a3a', 20, 52, 16, 5); rc(g, '#ffd25a', 22, 57, 12, 1);   // 책상 등
+    rc(g, '#0b0a10', 0, 64, 156, 2); rc(g, '#8a5a3a', 0, 66, 156, 5); rc(g, '#6b4426', 0, 71, 156, 46); for (var x = 0; x < 156; x += 26) rc(g, '#5a3a22', x, 71, 1, 46);   // 책상
+    rc(g, '#0b0a10', 38, 74, 80, 34); rc(g, '#e9dfc8', 39, 75, 78, 32); rc(g, '#3a3542', 45, 79, 40, 2); rc(g, '#8a8496', 45, 84, 60, 1);   // 권리증
+    for (var k = 0; k < 5; k++) { var cx = 52 + k * 13; g.fillStyle = '#b8322a'; pxCircle(g, cx, 97, 5); g.fillStyle = '#e9dfc8'; pxCircle(g, cx, 97, 4); }   // 빈 도장 칸 다섯
+    rc(g, '#f0c39a', 84, 66, 8, 4); rc(g, '#c9936a', 84, 69, 8, 1);   // 권하는 손
+    rc(g, '#1a1420', 120, 86, 2, 18); rc(g, '#c4432b', 119, 82, 4, 5);   // 도장
   },
-  function (g) {   // 3: 보름달 아래 갱구, 촛불 든 주인공과 옆 갱구의 곽 씨
-    rc(g, '#14121a', 0, 0, 104, 78);
-    rc(g, '#f1ece2', 76, 6, 14, 14); rc(g, '#f1ece2', 74, 9, 18, 8); rc(g, '#ffd25a', 80, 10, 4, 3);
-    rc(g, '#2a2633', 0, 34, 104, 44); rc(g, '#34303f', 0, 34, 104, 2);
-    rc(g, '#5a3d28', 30, 30, 4, 30); rc(g, '#5a3d28', 58, 30, 4, 30); rc(g, '#5a3d28', 28, 28, 36, 4); rc(g, '#0b0a10', 34, 32, 24, 28);
-    rc(g, '#5a3d28', 80, 42, 3, 18); rc(g, '#5a3d28', 96, 42, 3, 18); rc(g, '#5a3d28', 79, 40, 21, 3); rc(g, '#0b0a10', 83, 43, 13, 17);
-    opPerson(g, 42, 48, '#5a3d28', '#3a3542');
-    g.fillStyle = 'rgba(255,200,120,0.25)'; g.fillRect(36, 42, 20, 18);
-    rc(g, '#efe7d6', 49, 50, 2, 4); rc(g, '#ffd25a', 49, 48, 2, 2);
-    rc(g, '#e8c9a0', 72, 52, 4, 4); rc(g, '#3a3542', 71, 56, 6, 6); rc(g, '#1d1a24', 71, 62, 8, 2);
+  function (g) {   // 3: 보름달 아래 갱구. 촛불 하나를 든 주인공이 들어가고, 옆에서 곽 씨가 손을 든다
+    var SKY = ['#0b0a10', '#0e0c14', '#121018', '#17141e'];
+    for (var i = 0; i < 4; i++) rc(g, SKY[i], 0, i * 18, 156, 18);
+    [[12, 8], [30, 20], [52, 6], [74, 15], [140, 40], [96, 4], [8, 40]].forEach(function (q) { rc(g, '#8a8496', q[0], q[1], 1, 1); });
+    opMoon(g, 118, 22, 12);
+    for (var x = 0; x < 156; x++) { var y = 60 + Math.round(5 * Math.sin(x / 17) + 3 * Math.sin(x / 7 + 2)); rc(g, '#1a1720', x, y, 1, 117 - y); }   // 산
+    rc(g, '#211d29', 0, 92, 156, 25); rc(g, '#2a2633', 0, 92, 156, 1);
+    for (y = 96; y < 117; y += 5) { var l0 = Math.round(62 - (y - 92) * 0.4), r0 = Math.round(80 + (y - 92) * 0.4); rc(g, '#2a2018', l0 - 2, y, r0 - l0 + 5, 2); }   // 침목
+    for (y = 92; y < 117; y++) { rc(g, '#3a3542', Math.round(62 - (y - 92) * 0.4), y, 1, 1); rc(g, '#3a3542', Math.round(80 + (y - 92) * 0.4), y, 1, 1); }   // 레일
+    rc(g, '#0b0a10', 50, 52, 42, 40); rc(g, '#5a3d28', 44, 50, 6, 42); rc(g, '#3d2a1c', 48, 50, 2, 42); rc(g, '#5a3d28', 92, 50, 6, 42); rc(g, '#3d2a1c', 96, 50, 2, 42); rc(g, '#7a5538', 40, 46, 62, 5); rc(g, '#3d2a1c', 40, 50, 62, 1);   // 갱구
+    opGlow(g, 70, 80, 30, 'rgba(255,190,110,A)');
+    opSpr(g, SPR.minerBy.miner, 58, 68);   // 주인공
+    rc(g, '#efe7d6', 80, 74, 2, 5); rc(g, '#ff8a3d', 80, 71, 2, 3); rc(g, '#ffd25a', 80, 70, 1, 2);   // 촛불 하나
+    rc(g, '#5a3d28', 118, 88, 18, 6); rc(g, '#3d2a1c', 118, 93, 18, 1);   // 나무 궤짝
+    opSpr(g, SPR.kwak, 114, 66, true);   // 곽 씨(갱구 쪽을 본다)
   }
 ];
 // 첫 판: 만화 뒤 곧장 판으로 들어갔으니, 첫 밤 정산 뒤 구 실장이 권리증을 건네요. 첫 도장만 또렷하게

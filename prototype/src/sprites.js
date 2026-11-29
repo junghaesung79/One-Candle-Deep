@@ -194,6 +194,17 @@ function iconHtml(name, size, cls) {
     rect(g, 9, 18, 11, 20, 'd'); rect(g, 14, 18, 16, 20, 'd');
     SPR.merchant = mkSprite(rows(outline(g)), { o: '#1a1420', f: '#f0c39a', F: '#c9936a', c: '#5a4a3a', C: '#3a2f24', b: '#8a7a62', k: '#2a2633', G: '#bfe7ef', s: '#a07a62', m: '#7a4a3a', w: '#e9dfc8', v: '#4f6a4a', a: '#8a5a3a', A: '#6b4426', y: '#c9a227', Y: '#8a6a14', d: '#3a3542' });
   })();
+  // 오프닝 만화 인물(같은 굵은 틀): 중개인 구 실장(포마드 머리, 동그란 안경, 잿빛 양복, 붉은 넥타이), 구조꾼 곽 씨(낡은 주황 구조모, 흰 수염, 갈색 작업복)
+  SPR.broker = chr(function (g) {
+    rect(g, 10, 3, 15, 3, 'h'); rect(g, 8, 4, 17, 7, 'h'); rect(g, 9, 4, 12, 4, 'H'); put(g, 8, 8, 'h'); put(g, 17, 8, 'h');
+    rect(g, 9, 9, 11, 9, 'k'); rect(g, 14, 9, 16, 9, 'k'); rect(g, 12, 9, 13, 9, 'k'); put(g, 10, 9, 'G'); put(g, 15, 9, 'G');
+    put(g, 11, 13, 'w'); put(g, 14, 13, 'w'); rect(g, 12, 13, 13, 17, 'q'); put(g, 13, 17, 'Q');
+  }, { h: '#1d1a24', H: '#4a4458', k: '#1a1420', G: '#bfe7ef', w: '#efe7d6', q: '#c4432b', Q: '#8e2f20', r: '#5d6270', R: '#3a3d48', d: '#4a4f5c', D: '#3a3d48' });
+  SPR.kwak = chr(function (g) {
+    helmet(g); rect(g, 12, 5, 13, 6, 'l');
+    rect(g, 9, 11, 16, 12, 'g'); rect(g, 10, 10, 15, 10, 'g'); put(g, 12, 11, 'G'); put(g, 13, 11, 'G'); put(g, 9, 13, 'g'); put(g, 16, 13, 'g');
+    rect(g, 2, 13, 5, 16, 'c'); rect(g, 3, 14, 4, 15, 'C');
+  }, { y: '#d07a2a', Y: '#8e4a18', l: '#fff4c2', g: '#d9d3c6', G: '#a8a296', r: '#7a5538', R: '#5a3d28', d: '#5a4a3a', D: '#43372b', c: '#c9a46a', C: '#8a6a3a' });
   // 상점 뒷벽(516×150, 화면에 2배): 판자 벽, 선반 둘과 물건, 걸린 등잔과 계단식 빛, 판매대, 바닥
   (function () {
     var W = 516, H = 150, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
