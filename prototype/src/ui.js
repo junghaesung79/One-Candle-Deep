@@ -287,9 +287,9 @@ function drainFx() {
         var toPocket = e.vault ? 0 : e.total;   // 광차: 금고로 바로 가서 주머니에 쌓이지 않아요
         ui.pocketPending += toPocket;
         var base = e.scorch ? fmt(e.full || e.base * 2) + ' 반값' : '' + fmt(e.base);   // 01 7.2 "20 반값 ×2 = 20"
-        var small = e.scorch || e.label === '연금 솥' || e.label === '화약';   // 화약 장수가 지뢰에서 캔 화약도 작게
+        var small = e.scorch || e.label === '사금 접시' || e.label === '화약';   // 화약 장수가 지뢰에서 캔 화약도 작게
         var plainT = !e.order && !e.chunk && !small;   // 바로 캔 보물: 무엇을 캤는지 크게 보여 준다
-        var ic = e.order ? '' : iconHtml(e.chunk ? 'chunk' : e.label === '연금 솥' ? 'nugget' : e.label === '화약' ? 'icons.powder' : 'tier.' + (e.tier || 1), e.chunk ? 48 : plainT ? 48 : 24);
+        var ic = e.order ? '' : iconHtml(e.chunk ? 'chunk' : e.label === '사금 접시' ? 'nugget' : e.label === '화약' ? 'icons.powder' : 'tier.' + (e.tier || 1), e.chunk ? 48 : plainT ? 48 : 24);
         if (plainT) anim.pops.push({ x: e.x, y: e.y, t0: now + gainIdx * 120 - 120, kind: 'lift', tier: e.tier || 1 });
         var s1 = ic + (plainT ? '<span class="tname t' + (e.tier || 1) + '">' + TREASURE_NAMES[e.tier || 1] + '</span> ' : '') + base, s2 = s1 + (e.mult > 1 ? ' ' + multTxt(e.mult) : '') + (e.bonus ? ' +' + Math.round(e.bonus * 100) + '%' : '');
         var s3 = s2 + ((e.mult > 1 || e.bonus || e.scorch || e.vault) ? ' = ' + fmt(e.total) : '') + (e.vault ? ' ' + esc(TEXT.vaultTools.vaultNote) : '');
@@ -306,7 +306,7 @@ function drainFx() {
         addFly({ x: gx, y: gy, showAt: 120 + d0, flyAt: (e.chunk ? 1300 : 900) + d0, flyDur: e.chunk ? 500 : 350, size: e.chunk ? 22 : 17, pocket: toPocket, rise: e.chunk ? 40 : 24,
                  steps: [{ t: 120 + d0, h: s1 }, { t: 240 + d0, h: s2 }, { t: 360 + d0, h: s3 }] });
         if (e.chunk) { addShake(4, 300); }
-        if (run.tutorial && run.d.floor.rule === 'pair' && !e.chunk && !e.order && e.label !== '연금 솥' && ui.pairHints < 3) {
+        if (run.tutorial && run.d.floor.rule === 'pair' && !e.chunk && !e.order && e.label !== '사금 접시' && ui.pairHints < 3) {
           ui.pairHints++;
           anim.pairHint = { cells: Core.orthN(run.d.floor, e.x, e.y).filter(function (c) { return c.cover !== 'open'; }).map(function (c) { return { x: c.x, y: c.y }; }), t0: now };
         }
