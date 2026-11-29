@@ -307,7 +307,7 @@ describe('규칙 단위 검사', () => {
       const sv = Core.sellPrice(r2, g2.id), cs = r2.cash;
       check(g2.ok && r2.owned.includes(g2.id) && r2.phase === 'shop' && sv === Math.floor(Core.TOOL_BY_ID[g2.id].price * 0.5 / 10) * 10 && Core.sellBack(r2, g2.id).ok && r2.cash === cs + sv && !r2.owned.includes(g2.id), 'take a tool; sell it for half the shop price');
       check(Core.rateText(r2).indexOf('도장 1개') === 0, 'rate text'); }
-    // 도구 경험: 도구 칸 8, 옛 연장함, 합친 도구, 심 씨 외상
+    // 도구 경험: 도구 칸 8, 옛 연장함, 합친 도구, 심 씨 급전
     { const r = Core.newRun(6201); check(Core.slotsOf(r) === 8, 'eight tool slots');
       r.owned.push('belt'); check(Core.slotsOf(r) === 10, 'belt adds two slots'); r.owned.length = 0;
       // 연장함: 지하 2층 이상, 2일째부터. 묻힌 칸은 숫자에 보물로 세고, 캐면 둘 중 하나를 골라요
@@ -340,7 +340,7 @@ describe('규칙 단위 검사', () => {
       check(Core.fuse(rf, 'bigblast').ok && rf.owned.join() === 'bigblast' && Core.owns(rf, 'sieve') && Core.owns(rf, 'refiner'), 'fused tool replaces both and keeps their effects');
       const rc = Core.newRun(6203); Core.startDay(rc); rc.owned = ['deadcrown']; rc.d.hp = 1;
       check(CONFIG.streakLadder[Core.streakCapIdx(rc)] === 6, 'dead crown: x6 at 1 HP');
-      // 심 씨 외상: 모자라면 빌려서 도장을 찍고, 다음 도장에 1.5배가 붙어요. 한 판에 한 번
+      // 심 씨 급전: 모자라면 빌려서 도장을 찍고, 다음 도장에 1.5배가 붙어요. 한 판에 한 번
       const rl = Core.newRun(6204); Core.debugSkipDay(rl); Core.debugSkipDay(rl); Core.startDay(rl); rl.d.pocket = 200; Core.returnUp(rl); Core.afterSettle(rl);
       const L = Core.loanInfo(rl), next0 = Core.payments(rl)[1].amount;
       check(rl.phase === 'payment' && rl.payment.pending && L.ok && L.short === 100 && L.repay === 150, 'short on stamp day: pending with a loan offer');

@@ -67,7 +67,7 @@ var CONFIG = {
   features: { gang: true, orders: true, mutations: true, awake: true, forkBonus: true, rooms: true, embers: true, lowLight: true,
               sellBack: true, probeBase: true, gravel: 'cell', startGift: true, stampReward: false, chord: false, chunkShown: false,
               relicBox: false, toolSell: false, fusion: false, loan: false, fadedChalk: false, keepsake: false, consumables: false, toolStages: false },
-  // 도구 경험(reviews/14 15장): 판 위 옛 연장함, 팔기, 합친 도구, 심 씨 돈 외상. v22 프리셋에서 켜요
+  // 도구 경험(reviews/14 15장): 판 위 옛 연장함, 팔기, 합친 도구, 심 씨 돈 급전. v22 프리셋에서 켜요
   relic: { chance: 0.25, fuseNight: 'stamp', fuseFrom: 'box', fuseMax: 0, bigStreak: true, minDepth: 2, minDay: 2, pityDay: 7, n: 2, rarity: { '일반': 30, '고급': 45, '희귀': 25 }, junk: 40,
            sellSite: 0.25, sellShop: 0.5, sellBonus: 0.5, beltSlots: 2, loanMul: 1.5 },
   // 도구 풀 단계(R157): 처음엔 0단계 묶음만 나오고, 지금까지 찍어 본 가장 많은 도장 수만큼 단계가 열려요(도장 1개 → 1단계 … 마지막 도장 → 5단계).
@@ -938,7 +938,7 @@ var TEXT = {   // 화면 문구: 02 최신본(R55 해요체, R51 '도장' 표기
          passed: '곽 씨가 연장함을 받아 갔습니다. 주머니 +{n}', dropped: '{name} 곽 씨에게 넘겼습니다. 주머니 +{n}', took: '{name} 챙겼습니다' },
   // 도장 날 금고가 모자랄 때(구 실장은 합니다체, 심 씨는 반말)
   short: { quote: '오늘 밤 안에 채우시면 도장 찍습니다.', sell: '도구를 팔아 채우기', loanAsk: '모자란 {short}, 내가 빌려줄게. 다음 도장 날 도장 값이랑 같이 {repay} 갚아.', loan: '심 씨에게 빌리기: 지금 {short} 받고, 다음 도장 날 {repay} 더 내기',
-           loanUsed: '심 씨 외상은 한 판에 한 번입니다', lastNo: '마지막 도장은 빌릴 수 없습니다', giveUp: '계약 해지', payNow: '도장 찍기', loanLine: '심 씨 빚 {n} · 다음 도장 날 도장 값과 함께 냅니다' },
+           loanUsed: '심 씨 급전은 한 판에 한 번입니다', lastNo: '마지막 도장은 빌릴 수 없습니다', giveUp: '계약 해지', payNow: '도장 찍기', loanLine: '심 씨 빚 {n} · 다음 도장 날 도장 값과 함께 냅니다' },
   keep: { dug: '옛 연장함을 캤습니다. 안에 유물이 하나 들어 있습니다', title: '옛 연장함 · 유물', kwak: '이건 연장이 아니라 사람 물건이로군. 챙기든 두고 가든 자네 뜻이네.', take: '챙기기', leave: '두고 가기',
           took: '{name} 챙겼습니다. 이 판 끝까지 남습니다', left: '유물을 두고 왔습니다', note: '유물은 도구 칸을 쓰지 않고, 팔 수 없고, 이 판 끝까지 남습니다', row: '유물' },
   faded: { locked: '오래된 자국이라 지워지지 않습니다', lockedGiven: '확실한 지뢰라 지워지지 않습니다' },
@@ -1033,7 +1033,7 @@ var TEXT = {   // 화면 문구: 02 최신본(R55 해요체, R51 '도장' 표기
       reroll: ['다른 물건', '상점 진열을 새 물건으로 바꿉니다. 한 밤에 누를 때마다 값이 40씩 오르고(40, 80, 120 …), 다음 밤에 40으로 돌아갑니다.'],
       chunk: ['큰 덩이', '도장 찍는 날마다 큰 보물이 묻힙니다. 금빛 테두리 안 칸을 다 캐야 값을 받고, 숫자는 덩이를 칸마다 따로 셉니다.'],
       faded: ['바랜 분필 자국', '앞서 다녀간 광부가 그은 X와 O입니다. 늘 맞고, 오른쪽 클릭으로도 바뀌지 않습니다.'],
-      loan: ['심 씨 외상', '도장 값이 모자란 밤, 한 판에 한 번 심 씨에게 모자란 만큼 빌릴 수 있습니다. 다음 도장 날 도장 값에 얹어 더 갚습니다.'],
+      loan: ['심 씨 급전', '도장 값이 모자란 밤, 한 판에 한 번 심 씨에게 모자란 만큼 빌릴 수 있습니다. 다음 도장 날 도장 값에 얹어 더 갚습니다.'],
       endless: ['끝없는 갱', '마지막 도장 뒤에도 사흘마다 1.5배 도장을 찍으며 버틸 수 있습니다. 버틴 날이 기록이 됩니다.'],
       payoff: ['남은 도장 모두 찍기', '금고가 남은 도장 값을 모두 덮었습니다. 지금 한꺼번에 내고 판을 끝낼 수 있습니다. 끝낸 뒤 끝없는 갱으로 이어 갈 수도 있습니다. 더 캐서 남길 돈을 늘리려면 그대로 다음 날로 가면 됩니다.']
     }
@@ -3133,7 +3133,7 @@ var Core = (function () {
     P.ok = false; P.pending = false; P.short = Math.max(0, P.amount - run.cash); P.before = run.cash; P.after = run.cash;
     P.quote = pick(payText(run, P.idx).fail, rng).replace('{short}', fmt(P.short));
   }
-  function loanInfo(run) {   // 심 씨 외상: 한 판에 한 번, 마지막 도장은 안 돼요. 모자란 돈을 받고 다음 도장에 1.5배를 함께 내요
+  function loanInfo(run) {   // 심 씨 급전: 한 판에 한 번, 마지막 도장은 안 돼요. 모자란 돈을 받고 다음 도장에 1.5배를 함께 내요
     var P = run.payment;
     if (!feat('loan') || !P || !P.pending) return null;
     var short = Math.max(0, P.amount - run.cash);
