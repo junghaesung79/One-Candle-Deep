@@ -72,7 +72,7 @@ export interface Run {
   record?: boolean;
   /** 판 내내 남는 도구 상태(ctx.keep). run.toolState는 날마다 비워져요 */
   toolRun?: Record<string, Record<string, any>>;
-  /** 뒷방 도 씨의 판(밤 상점, 하룻밤 한 판) */
+  /** 도 씨 평상의 판(밤 상점, 하룻밤 한 판) */
   backRoom?: BackRoomState | { day: number; game: BackGame; [k: string]: any } | null;
   [k: string]: any;
 }
@@ -170,7 +170,7 @@ export interface CoreApi {
   scaleSplit(f: Floor, c: Cell): { m: number; t: number; k: number };
   /** 주변 5×5에 묻힌 보물 수 */
   dowseCount(f: Floor, x: number, y: number): number;
-  /** 뒷방(밤 상점): 열렸는지, 오늘 놀이, 오늘 판 상태(건 판만), 진행 중인지, 오늘 끝났는지, 도 씨 단골 패가 있는지 */
+  /** 도 씨 평상(밤 상점): 열렸는지, 오늘 놀이, 오늘 판 상태(건 판만), 진행 중인지, 오늘 끝났는지, 도 씨 단골 패가 있는지 */
   backInfo(run: Run): { open: boolean; game: BackGame; state: BackRoomState | null; live: boolean; done: boolean; sign: boolean };
   /** 판돈 단추를 눌렀을 때의 새 판돈. 보통은 그 값 하나, 단골 패가 있으면 더하고 금고에서 멈춰요 */
   backStakeAdd(run: Run, cur: number, add: number): number;
@@ -198,9 +198,9 @@ export interface CoreApi {
   [k: string]: any;
 }
 
-/** 뒷방 놀이: 봉투 야바위, 성냥개비 뽑기, 스물하나 */
+/** 도 씨 평상 놀이: 봉투 야바위, 성냥개비 뽑기, 스물하나 */
 export type BackGame = 'env' | 'match' | 'bj';
-/** 뒷방 한 판(run.backRoom). day가 오늘이 아니면 지난밤 판이에요 */
+/** 도 씨 평상 한 판(run.backRoom). day가 오늘이 아니면 지난밤 판이에요 */
 export interface BackRoomState {
   day: number; game: BackGame; stake: number; done: boolean;
   /** 끝난 판의 배수와 받은 돈(소수는 버림) */
@@ -209,8 +209,8 @@ export interface BackRoomState {
   talk: string; step: number;
   /** 봉투 야바위: 자리마다 배수(0, 1, 3), 고른 자리 */
   layout?: number[]; pick?: number | null;
-  /** 성냥개비 뽑기: 탄 성냥 자리, 뽑은 자리 차례 */
-  burnt?: number; drawn?: number[];
+  /** 성냥개비 뽑기: 주먹 안 부러진 성냥 자리(burnt), 손바닥에서 부러뜨린 자리(연출만, 옛 저장에는 없음), 뽑은 자리 차례 */
+  burnt?: number; brokeAt?: number; drawn?: number[];
   /** 스물하나: 받은 나무 패 */
   cards?: number[];
 }

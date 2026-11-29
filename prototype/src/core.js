@@ -80,7 +80,7 @@ var CONFIG = {
     ['wickshears', 'busyhand', 'kwakbox', 'stubpack', 'bandbox', 'junkbox', 'fadedfuse', 'minepairbook', 'crosspick', 'colsledger', 'gobletstand', 'veincollector', 'apron', 'whetstone', 'fadebrush', 'nervemark', 'dosign'],
     ['shortwick', 'emptycharm', 'fullset', 'mimic', 'haggle', 'lastcard', 'scale', 'dowse', 'atlas', 'matchbundle', 'bundle', 'goblinbag', 'matchchest', 'waistpouch', 'minecart', 'kwakmark', 'goldtooth']
   ],
-  // 뒷방 도 씨의 노름판(R167, R168, reviews/29): 밤 상점에서 하룻밤 한 판. 판돈은 금고에서, 받는 돈은 판돈 × 배수(소수는 버림)
+  // 도 씨 평상의 노름판(R167, R168, R170, R171, reviews/29): 밤 상점에서 하룻밤 한 판. 판돈은 금고에서, 받는 돈은 판돈 × 배수(소수는 버림)
   backRoom: { stakes: [100, 200, 400], games: ['env', 'match', 'bj'], env: [0, 1, 3], match: { n: 5, ladder: [1.2, 1.6, 2.4, 5] },
               bj: { top: 10, start: 2, bust: 21, pay: { 21: 3, 20: 1.8, 19: 1.3, 18: 1, 17: 0.7 }, low: 0.4 } },
   chainGravel: { min: 8, per: 1 },
@@ -682,7 +682,7 @@ var TOOLS = [
     badge: function (ctx) { var run = ctx.run; var s = run.toolRun && run.toolRun.piggy; return s && s.grow ? '+' + s.grow : ''; },
     hooks: { on_night: function (ctx) { var s = ctx.run.toolRun.piggy || (ctx.run.toolRun.piggy = {}); s.grow = (s.grow || 0) + CONFIG.piggyGrow; } } },   // 본뜬 연장이 베껴도 단지 하나의 값이 올라요
   { id: 'dosign', axis: '금고', rarity: '희귀', name: '도 씨 단골 패', short: '단골 패', price: 160, kind: 'passive', icon: 'dosign', sets: ['22'],
-    desc: '뒷방에서 판돈에 상한이 없습니다. 100·200·400 단추를 누를 때마다 판돈이 그만큼 더 오릅니다' },   // backStakeAdd. 놀이 배수는 그대로(reviews/29 3장)
+    desc: '도 씨 평상에서 판돈에 상한이 없습니다. 100·200·400 단추를 누를 때마다 판돈이 그만큼 더 오릅니다' },   // backStakeAdd. 놀이 배수는 그대로(reviews/29 3장)
   { id: 'haggle', axis: '금고', rarity: '고급', name: '흥정 수첩', short: '흥정 수첩', price: 190, kind: 'passive', icon: 'haggle', sets: ['22'],
     desc: '상점의 \'다른 물건\' 값이 40이 아니라 20부터 시작해 20씩 오릅니다' },   // rerollPrice
   { id: 'shelf', axis: '금고', rarity: '고급', name: '진열대', short: '진열대', price: 220, kind: 'passive', icon: 'shelf', sets: ['22'],
@@ -1067,31 +1067,34 @@ TEXT.cons = {
   noSell: '팔 수 없습니다. 버리면 돈을 받지 않습니다', dropAsk: '{name} {n}개를 버리시겠습니까? 돈은 받지 않습니다', drop: '버리기', boxNote: '소모품 · 같은 것끼리 한 칸에 쌓입니다'
 };
 TEXT.guide.meet.cons = ['소모품', '도구 칸에 들어가는 한 번 쓰는 물건입니다. 같은 것은 한 칸에 쌓이고, 칸을 눌러서 씁니다. 다 쓰면 칸이 빕니다. 팔 수 없고, 버릴 수는 있습니다.'];
-// 뒷방 도 씨(R167, R168, reviews/29). 설명은 합니다체, 도 씨 말은 능청스러운 반말(문장 둘까지, 느낌표 없음). 화면에 확률은 쓰지 않아요(02 2장)
+// 도 씨 평상(R167, R168, R170, R171, reviews/29): 저녁마다 심 씨 가게 앞 평상에서 대놓고 여는 판. 설명은 합니다체, 도 씨 말은 능청스러운 반말(문장 둘까지, 느낌표 없음). 화면에 확률은 쓰지 않아요(02 2장)
 TEXT.backRoom = {
-  door: '뒷방', doorClosed: '오늘은 끝났습니다', title: '뒷방', who: '도 씨', stakeH: '판돈', vault: '금고', reset: '다시', bet: '걸기', leave: '나가기',
+  door: '도 씨 평상', title: '도 씨 평상', tabShop: '심 씨 가게', tabPq: '도 씨 평상', tabDone: '오늘은 끝', who: '도 씨', again: '한 판 더',
+  meetWho: '심 씨', meet: '저녁마다 도 씨가 우리 가게 앞 평상에서 판을 벌여. 구경은 공짜고, 돈 거는 건 자네 맘이야.',   // 첫 만남 강제 안내(심 씨 한마디)
+  stakeH: '판돈', vault: '금고', reset: '다시', bet: '걸기', leave: '나가기',
   stakeNone: '판돈 단추를 누르십시오', stakeSum: '판돈 {n}', poor: '금고에 100이 없어 판에 앉을 수 없습니다', live: '판이 끝나야 나갈 수 있습니다',
   games: {
     env: { name: '봉투 야바위', rule: '빈 봉투, 본전 봉투, 세 배 봉투를 엎어 섞습니다. 하나를 고르면 그 봉투만큼 받습니다.',
            faces: ['빈 봉투', '본전 봉투', '세 배 봉투'], labels: ['빈 봉투', '본전', '세 배'], pick: '봉투 하나를 누르십시오', watch: '도 씨가 봉투를 섞습니다' },
-    match: { name: '성냥개비 뽑기', rule: '다섯 개 가운데 하나는 머리가 탄 성냥입니다. 성한 것을 뽑을 때마다 배수가 오르고, 언제든 챙길 수 있습니다.',
-             pick: '성냥 머리를 누르면 한 개를 뽑습니다', take: '챙기기 +{n}', takeNone: '챙기기', burnt: '탄 성냥', ladderH: '챙기면' },
+    match: { name: '성냥개비 뽑기', rule: '도 씨가 성냥 다섯 개 가운데 하나를 부러뜨려 주먹에 섞어 쥡니다. 꼬리를 하나씩 뽑아 성한 것이 나올 때마다 받을 돈이 오르고, 언제든 챙길 수 있습니다.',
+             pick: '꼬리 하나를 누르면 그 성냥을 뽑습니다', watch: '도 씨가 하나를 부러뜨려 섞습니다', take: '챙기기 {n}', takeNone: '챙기기', burnt: '부러진 성냥', ladderH: '뽑은 개수 · 받을 돈',
+             count: '남은 성냥 {n}개 · 부러진 것 {b}개', countPre: '성냥 {n}개 · 걸면 도 씨가 하나를 부러뜨립니다', next: '한 개 더 성하면 {n}', first: '한 개 성하면 {n}', unit: '{k}개' },
     bj: { name: '스물하나', rule: '1부터 10까지의 나무 패를 받습니다. 멈춘 합만큼 받고, 21을 넘으면 판돈을 잃습니다.',
           hit: '한 장 더', stand: '멈추기', sumH: '합', tableH: '멈추면', low: '16 이하', over: '22 이상' }
   },
   result: {
     envWin: '{face}입니다. 금고에 {n이} 들어왔습니다.', envEven: '본전 봉투입니다. 판돈 {s이} 그대로 돌아왔습니다.', envLose: '빈 봉투입니다. 판돈 {s을} 잃었습니다.',
-    matchTake: '성냥 {k}개에서 멈췄습니다. 금고에 {n이} 들어왔습니다.', matchAll: '넷 다 성했습니다. 금고에 {n이} 들어왔습니다.', matchLose: '탄 성냥입니다. 판돈 {s을} 잃었습니다.',
+    matchTake: '성냥 {k}개에서 멈췄습니다. 금고에 {n이} 들어왔습니다.', matchAll: '넷 다 성했습니다. 금고에 {n이} 들어왔습니다.', matchLose: '부러진 성냥입니다. 판돈 {s을} 잃었습니다.',
     bjStand: '{sum}에서 멈췄습니다. 금고에 {n이} 들어왔습니다.', bjBust: '{sum}, 21을 넘었습니다. 판돈 {s을} 잃었습니다.'
   },
-  log: { win: '뒷방: 판돈 {s}, 받은 돈 {n}', lose: '뒷방: 판돈 {s을} 잃었습니다' },
+  log: { win: '도 씨 평상: 판돈 {s}, 받은 돈 {n}', lose: '도 씨 평상: 판돈 {s을} 잃었습니다' },
   // 도 씨 말. 상황마다 몇 줄 가운데 하나(시드·날로 고름). gambler는 노름꾼 계약일 때 그 상황의 말을 바꿔요
   talk: {
-    open: ['어서 와. 심 씨는 모르는 방이야.', '문 닫고 들어와. 바람 들면 촛불이 흔들려.', '오늘은 파리만 날렸어. 마침 잘 왔네.', '갱에서 막 올라온 얼굴이구먼. 앉아서 숨 좀 돌려.'],
+    open: ['어서 와. 평상 끝자리는 늘 비워 둬.', '앉아. 등불 밑이 제일 잘 보여.', '오늘은 파리만 날렸어. 마침 잘 왔네.', '갱에서 막 올라온 얼굴이구먼. 앉아서 숨 좀 돌려.', '갱이 하나씩 닫히니 평상에 사람이 늘어. 웃을 일은 아니지.'],
     openSign: ['그 패를 들고 왔네. 오늘은 얼마든 받아 줄게.', '단골 패 손님이시구먼. 판돈은 자네가 정해.'],
-    poor: ['빈 주머니로는 못 앉아. 구경만 하고 가.', '금고부터 채워 와. 의자는 비워 둘게.'],
+    poor: ['빈 주머니로는 못 앉아. 구경만 하고 가.', '금고부터 채워 와. 평상 자리는 비워 둘게.'],
     env: ['잘 봐 둬. 봐도 소용은 없겠지만.', '봉투 셋 가운데 하나는 비었어. 눈 깜빡이지 마.'],
-    match: ['탄 놈은 하나뿐이야. 골라 봐.', '머리만 보면 다 똑같지. 그게 재미야.'],
+    match: ['부러진 놈은 하나뿐이야. 골라 봐.', '꼬리만 보면 다 똑같지. 그게 재미야.'],
     bj: ['두 장 받았지. 더 받을지는 자네 맘이야.', '스물하나까지는 괜찮아. 한 끗이라도 넘으면 내 거고.'],
     safe: ['아직 성하네. 한 번 더 갈 거야?', '손이 안 떨리는구먼.', '여기서 챙겨도 아무도 뭐라 안 해.'],
     hit: ['음, 나쁘지 않은 숫자네.', '한 장 더 받을 거야? 말리진 않아.', '패가 자네 편인지 아직 모르겠어.'],
@@ -1100,7 +1103,7 @@ TEXT.backRoom = {
     even: ['본전이야. 서로 잃은 건 없네.', '오늘은 비긴 걸로 하자. 그냥 돌려줄게.'],
     part: ['반쯤은 돌려줄게. 다 잃은 것보단 낫잖아.', '조금 덜 잃었네. 그것도 재주야.'],
     lose: ['고마워. 이 돈은 잘 쓸게.', '오늘은 내 날이었나 봐. 또 와.'],
-    loseEnv: ['봉투가 비었네. 내가 뺀 건 아니야.'], loseMatch: ['탄 놈을 뽑았구먼. 연기 냄새 좀 봐.'], loseBj: ['욕심이 한 장 많았네. 다들 거기서 넘어.'],
+    loseEnv: ['봉투가 비었네. 내가 뺀 건 아니야.'], loseMatch: ['부러진 놈을 뽑았구먼. 아까 그 똑 소리 들었지.'], loseBj: ['욕심이 한 장 많았네. 다들 거기서 넘어.'],
     take: ['거기서 멈추는 사람은 드물어. 셈이 빠르네.', '챙길 때 챙기는 게 광부 버릇이지.']
   },
   gambler: {
@@ -1111,7 +1114,8 @@ TEXT.backRoom = {
     lose: ['자네는 늘 한 장이 많아. 예전부터 그랬지.', '외상에 얹어 둘까. 농담이야, 이미 받았잖아.']
   }
 };
-TEXT.guide.meet.backroom = ['뒷방', '밤마다 상점 뒷방에서 도 씨가 한 판을 엽니다. 놀이는 밤마다 바뀌고, 금고에서 100·200·400 가운데 하나를 겁니다. 한 번 건 판은 끝까지 해야 나갈 수 있습니다.'];
+TEXT.guide.meet.backroom = ['도 씨 평상', '상점 맨 위의 \'심 씨 가게\', \'도 씨 평상\' 탭으로 오갑니다. 하룻밤 한 판입니다. 놀이는 밤마다 바뀌고, 금고에서 100·200·400 가운데 하나를 겁니다. 한 번 건 판은 끝까지 해야 나갈 수 있습니다.'];
+TEXT.guide.meet.backmatch = ['성냥개비 뽑기', '도 씨가 성냥 다섯 개 가운데 하나를 부러뜨려 주먹에 섞어 쥐면, 꼬리를 하나씩 뽑아 성한 것이 나올 때마다 받을 돈이 오르고 부러진 것을 뽑기 전에는 언제든 챙길 수 있습니다.'];
 
 // 첫 판 고정 층(01 16.2). 기호: . 빈칸  m 지뢰  g 금 알갱이  G 청록 보석  s 계단  X 분필 X가 그어진 지뢰  O 분필 O가 그어진 금 알갱이
 // 자갈은 고정 시드로 뿌린다. 낙서 문구와 번호는 02 6.9, 놓는 자리와 보이는 조건은 01 16.3.
@@ -3625,15 +3629,15 @@ var Core = (function () {
     return { ok: true };
   }
   function nextDay(run) {
-    if (run.phase !== 'shop' || backLive(run)) return { ok: false };   // 뒷방 판이 진행 중이면 끝내고 가요(돈이 걸린 채 남지 않게)
+    if (run.phase !== 'shop' || backLive(run)) return { ok: false };   // 평상 판이 진행 중이면 끝내고 가요(돈이 걸린 채 남지 않게)
     run.day++;
     run.shop = null; run.d = null;
     prepareDay(run);
     return { ok: true };
   }
 
-  // ---------- 뒷방 도 씨의 노름판(R167~R169, reviews/29) ----------
-  // 밤 상점에서 하룻밤 한 판. 놀이·봉투 자리·탄 성냥·나무 패는 모두 시드 + 날 + 용도로 정해져서, 같은 시드면 같은 밤에 같은 결과예요.
+  // ---------- 도 씨 평상의 노름판(R167~R171, reviews/29) ----------
+  // 밤 상점에서 하룻밤 한 판. 놀이·봉투 자리·부러진 성냥·나무 패는 모두 시드 + 날 + 용도로 정해져서, 같은 시드면 같은 밤에 같은 결과예요.
   // 판 상태는 run.backRoom(JSON)에 두어 이어하기가 그대로 돼요. day가 오늘이 아니면 지난밤 것이라 새 판으로 봐요
   var BACK = 0x4241434b;
   function backRng(run, k, n) { return rngFrom(hashSeed(run.seed, run.day, BACK, k, n || 0)); }
@@ -3643,7 +3647,7 @@ var Core = (function () {
     var B = backToday(run); if (B && B.game) return B.game;
     var G = CONFIG.backRoom.games; return G[Math.floor(backRng(run, 0)() * G.length)];
   }
-  function backOpen(run) { return !!(feat('backRoom') && run.phase === 'shop' && !run.tutorial); }   // 첫 계약 안내 판에서는 닫아요. 도장 찍은 밤도 열려요
+  function backOpen(run) { return !!((feat('backRoom') || run.practice) && run.phase === 'shop' && !run.tutorial); }   // 첫 계약 안내 판에서는 닫아요. 도장 찍은 밤도 열려요. practice: 타이틀 임시 단추의 연습 판(저장하지 않음)
   function backInfo(run) {
     var B = backToday(run);
     return { open: backOpen(run), game: backGame(run), state: B && B.stake ? B : null, live: backLive(run), done: !!(B && B.done), sign: owns(run, 'dosign') };
@@ -3666,7 +3670,7 @@ var Core = (function () {
     if (!backOpen(run) || backLive(run) || (backToday(run) && backToday(run).done) || !backStakeOk(run, stake)) return { ok: false };
     var game = backGame(run), B = { day: run.day, game: game, stake: Math.floor(stake), done: false, mult: null, payout: null, talk: game, step: 0 };
     if (game === 'env') { B.layout = shuffle(CONFIG.backRoom.env.slice(), backRng(run, 1)); B.pick = null; }
-    if (game === 'match') { B.burnt = Math.floor(backRng(run, 2)() * CONFIG.backRoom.match.n); B.drawn = []; }
+    if (game === 'match') { B.burnt = Math.floor(backRng(run, 2)() * CONFIG.backRoom.match.n); B.brokeAt = Math.floor(backRng(run, 4)() * CONFIG.backRoom.match.n); B.drawn = []; }   // burnt: 주먹 안 부러진 성냥 자리(이름은 이어하기 때문에 그대로), brokeAt: 손바닥에서 부러뜨린 자리(연출만)
     if (game === 'bj') { B.cards = []; for (var i = 0; i < CONFIG.backRoom.bj.start; i++) B.cards.push(backCard(run, i)); }
     run.cash -= B.stake; run.backRoom = B;
     return { ok: true, state: B };

@@ -520,28 +520,37 @@ button.coachOn { border-color: #ffd25a; color: #ffd25a; background: #3a3220; ani
   #coachBox > .coachSkip { float: right; margin-top: 4px; }
   #stage:has(#ov.show :is(.pauseDlg, .setDlg, #oGuideClose, #oCodexClose)) :is(#coachBox, .coachDim, #coachFrame, #coachCellMark), #stage:has(#look.show) :is(#coachBox, .coachDim, #coachFrame, #coachCellMark) { display: none !important; }   /* 일시 정지·설정·안내서·도감·보기 창이 떠 있으면 첫 판 안내를 잠깐 걷어요 */
   .suPenI.nw { grid-column: 1 / -1; }   /* 새로 붙은 조건은 한 줄을 다 써서 꼬리표가 떨어지지 않게 */
-  /* ---------- 뒷방 도 씨(R169): 상점 오른쪽 벽의 작은 문과 보기 창 ---------- */
-  .shopSim { left: 8px; } .shopBub { left: 196px; }   /* 카드를 왼쪽으로 당겨 오른쪽 벽에 문 자리를 둬요 */
+  /* ---------- 도 씨 평상(R169~R171): 상점 위 탭 줄, 상점 오른쪽 끝의 평상 그림, 보기 창 ---------- */
+  .shopSim { left: 8px; } .shopBub { left: 196px; }   /* 카드를 왼쪽으로 당겨 오른쪽 끝에 평상 자리를 둬요 */
   .scard:hover { z-index: 4; }   /* 진열이 넷이면 겹쳐 세운 카드가 올라와요 */
-  #stage .backDoor { position: absolute; left: 962px; top: 78px; width: 62px; height: 172px; padding: 0; margin: 0; background: none; border: 0; clip-path: none; box-shadow: none; cursor: pointer; z-index: 1; }
-  #stage .backDoor:hover, #stage .backDoor:disabled { background: none; box-shadow: none; border: 0; }
-  .backDoor .bdSign { position: absolute; left: 7px; top: 0; width: 48px; height: 20px; box-sizing: border-box; background: #5a3d28; border: 2px solid #0b0a10; box-shadow: inset 0 2px 0 #8a5f38, 2px 2px 0 rgba(5,4,8,0.5); color: #efe7d6; font-size: 12px; font-weight: 700; line-height: 16px; text-align: center; }
-  .backDoor .bdSign::before, .backDoor .bdSign::after { content: ''; position: absolute; top: -6px; width: 2px; height: 4px; background: #8a8496; }
-  .backDoor .bdSign::before { left: 6px; } .backDoor .bdSign::after { right: 6px; }
-  .backDoor .bdFrame { position: absolute; left: 0; top: 26px; width: 62px; height: 146px; box-sizing: border-box; background: #120d09; border: 2px solid #0b0a10; box-shadow: inset 0 0 0 4px #5a3d28, inset 0 0 0 6px #3a2618; }
-  .backDoor .bdFrame::after { content: ''; position: absolute; right: 6px; top: 8px; bottom: 0; width: 2px; background: #ffb347; opacity: 0.75; }   /* 살짝 열린 틈으로 새는 등잔 빛 */
-  .backDoor .bdLeaf { position: absolute; left: 6px; top: 6px; right: 8px; bottom: 0; background: repeating-linear-gradient(90deg, #4a3020 0 10px, #3a2418 10px 12px); box-shadow: inset 2px 2px 0 rgba(255,220,170,0.08); }
-  .backDoor .bdLeaf::before { content: ''; position: absolute; left: 0; right: 0; top: 26px; height: 6px; background: #5a3d28; box-shadow: 0 72px 0 #5a3d28, 0 2px 0 #0b0a10, 0 74px 0 #0b0a10; }
-  .backDoor .bdKnob { position: absolute; left: 12px; top: 70px; width: 6px; height: 6px; background: #f2c14e; box-shadow: 2px 2px 0 #8a6a14, 0 0 0 2px #0b0a10; }
-  .backDoor .bdLight { position: absolute; left: 6px; right: 8px; top: 170px; height: 2px; background: #ffb347; box-shadow: 0 2px 0 rgba(255,170,70,0.35), -4px 4px 0 rgba(255,170,70,0.15), 4px 4px 0 rgba(255,170,70,0.15); }   /* 문 밑으로 새는 빛(픽셀 계단) */
-  .backDoor:hover:not(:disabled) .bdLeaf { filter: brightness(1.3); }
-  .backDoor:hover:not(:disabled) .bdSign { color: #ffd25a; box-shadow: inset 0 2px 0 #8a5f38, 0 0 0 2px #ffd25a; }
-  .backDoor:hover:not(:disabled) .bdLight { box-shadow: 0 2px 0 rgba(255,170,70,0.6), -4px 4px 0 rgba(255,170,70,0.3), 4px 4px 0 rgba(255,170,70,0.3); }
-  .backDoor.shut { cursor: default; }
-  .backDoor.shut .bdLight, .backDoor.shut .bdFrame::after { display: none; }
-  .backDoor.shut .bdLeaf { filter: brightness(0.65); }
-  .backDoor.shut .bdSign { color: #8a8496; }
-  .backDoor .bdTag { position: absolute; left: 0; top: 64px; width: 62px; box-sizing: border-box; background: #efe7d6; color: #1a120b; border: 2px solid #0b0a10; box-shadow: 3px 3px 0 rgba(5,4,8,0.6); padding: 3px 0; font-size: 11px; line-height: 15px; font-weight: 700; text-align: center; word-break: keep-all; z-index: 2; }
+  .pqTabs { display: flex; gap: 4px; flex: none; margin: -4px 0 8px; border-bottom: 2px solid #5a3d28; }
+  #stage .pqTab { position: relative; padding: 5px 18px 4px; font-size: 14px; font-weight: 700; margin-bottom: -2px; background: #241a12; color: #a59fb3; border: 2px solid #0b0a10; border-bottom: 2px solid #5a3d28; box-shadow: inset 0 2px 0 #3a2618; clip-path: none; }
+  #stage .pqTab:hover:not(:disabled):not(.on) { color: #ffd25a; background: #2e2216; }
+  #stage .pqTab.on { background: #3a2614; color: #fff4c2; border-bottom-color: #3a2614; box-shadow: inset 0 2px 0 #c9a227; cursor: default; }
+  #stage .pqTab:disabled { opacity: 0.55; }
+  .pqTab .pqDone { margin-left: 8px; font-size: 11px; font-weight: 400; color: #8a8496; }
+  #stage.dimOverOv .coachDim { z-index: 9; }   /* 평상 첫 만남: 상점 창 위를 어둡게(탭만 밝게) */
+  #stage .pqView { position: absolute; left: 958px; top: 62px; width: 70px; height: 190px; padding: 0; margin: 0; background: none; border: 0; clip-path: none; box-shadow: none; cursor: pointer; z-index: 1; }
+  #stage .pqView:hover { background: none; box-shadow: none; border: 0; }
+  .pqView .pqSign { position: absolute; left: 13px; top: 0; width: 44px; height: 20px; box-sizing: border-box; background: #5a3d28; border: 2px solid #0b0a10; box-shadow: inset 0 2px 0 #8a5f38, 2px 2px 0 rgba(5,4,8,0.5); color: #efe7d6; font-size: 12px; font-weight: 700; line-height: 16px; text-align: center; }
+  .pqView .pqOut { position: absolute; left: 0; top: 26px; width: 70px; height: 164px; box-sizing: border-box; overflow: hidden; border: 2px solid #0b0a10; box-shadow: inset 0 0 0 4px #5a3d28, inset 0 0 0 6px #3a2618; background: linear-gradient(#141826 0 70%, #1c1a16 70%); }   /* 열린 가게 앞: 밤하늘과 흙바닥 */
+  .pqView .pqLamp { position: absolute; left: 29px; top: 6px; width: 12px; height: 30px; z-index: 2; }
+  .pqView .pqLamp i { position: absolute; display: block; } .pqView .pqLamp i:nth-child(1) { left: 5px; top: 0; width: 2px; height: 12px; background: #3a2618; }
+  .pqView .pqLamp i:nth-child(2) { left: 1px; top: 12px; width: 10px; height: 4px; background: #5d5868; box-shadow: 0 0 0 2px #0b0a10; }
+  .pqView .pqLamp i:nth-child(3) { left: 3px; top: 18px; width: 6px; height: 8px; background: #ffd25a; box-shadow: inset -2px -2px 0 #ffb347, 0 0 0 2px #0b0a10; }
+  .pqView .pqGlow { position: absolute; left: 6px; top: 22px; width: 58px; height: 120px; background: radial-gradient(ellipse at 50% 8%, rgba(255,196,110,0.32) 0, rgba(255,170,70,0.12) 45%, transparent 72%); }
+  .pqView .pqDo { position: absolute; left: 7px; top: 70px; width: 56px; height: 56px; z-index: 1; }
+  .pqView .pqBench { position: absolute; left: 4px; right: 4px; top: 118px; height: 10px; background: #8a5f38; border: 2px solid #0b0a10; box-shadow: inset 0 2px 0 #b07a48; z-index: 2; }   /* 평상 널빤지 */
+  .pqView .pqBench::before, .pqView .pqBench::after { content: ''; position: absolute; top: 10px; width: 6px; height: 16px; background: #5a3d28; border: 2px solid #0b0a10; border-top: 0; }
+  .pqView .pqBench::before { left: 2px; } .pqView .pqBench::after { right: 2px; }
+  .pqView:hover .pqSign { color: #ffd25a; box-shadow: inset 0 2px 0 #8a5f38, 0 0 0 2px #ffd25a; }
+  .pqView:hover .pqGlow { filter: brightness(1.5); }
+  .pqView.shut .pqLamp i:nth-child(3) { background: #5d5868; box-shadow: 0 0 0 2px #0b0a10; } .pqView.shut .pqGlow { display: none; } .pqView.shut .pqDo { filter: brightness(0.55); }
+  .pqView .pqShut { position: absolute; left: 4px; top: 150px; width: 62px; box-sizing: border-box; background: #efe7d6; color: #1a120b; border: 2px solid #0b0a10; box-shadow: 3px 3px 0 rgba(5,4,8,0.6); padding: 2px 0; font-size: 11px; line-height: 15px; font-weight: 700; text-align: center; z-index: 3; }
+  .backDlg.practice { top: 360px; }
+  .tTemp { position: absolute; right: 28px; bottom: 24px; display: flex; gap: 8px; }   /* 임시 단추(나중에 뺌): 간판 밖, 정식 메뉴와 다른 점선 단추 */
+  #stage .tTemp button { padding: 6px 12px; font-size: 13px; background: #14121a; color: #c9c3d6; border: 2px dashed #6f6880; box-shadow: none; clip-path: none; }
+  #stage .tTemp button:hover { color: #ffd25a; border-color: #ffd25a; background: #1d1a24; }
   .backDlg { width: 980px; height: 566px; display: flex; flex-direction: column; padding: 14px 22px 16px; }
   .backDlg .brRule { font-size: 14px; line-height: 20px; color: #efe7d6; max-width: 720px; }
   .brBody { display: flex; gap: 18px; flex: 1; margin-top: 10px; min-height: 0; }
@@ -589,26 +598,55 @@ button.coachOn { border-color: #ffd25a; color: #ffd25a; background: #3a3220; ani
   .env.picked { top: 80px; } .env.picked .envFace { box-shadow: inset 0 0 0 2px #efe7d6, 0 0 0 4px #ffd25a, 6px 6px 0 rgba(5,4,8,0.5); }
   .env.other { opacity: 0.6; }
   .env.reveal { animation: envReveal 0.3s steps(3); } @keyframes envReveal { 0% { transform: scaleX(0.1); } 100% { transform: scaleX(1); } }
-  /* 성냥개비 뽑기: 주먹에 쥔 다섯 개, 머리만 보여요 */
+  /* 성냥개비 뽑기(R170): 손바닥에 세운 다섯 개 → 하나를 부러뜨림 → 주먹에 쥐고 섞음(꼬리만) → 뽑음 → 펼침 */
   .brMatch { position: absolute; inset: 0; }
-  .mHand { position: absolute; left: 190px; top: 0; bottom: 0; width: 200px; }
-  #stage .match { position: absolute; bottom: 0; width: 14px; height: 146px; padding: 0; margin: 0; background: none; border: 0; clip-path: none; box-shadow: none; z-index: 1; }
-  #stage button.match { cursor: pointer; } #stage button.match:hover { background: none; box-shadow: none; transform: translateY(-6px); }
-  .match .mStick { position: absolute; left: 4px; bottom: 0; width: 6px; height: 134px; background: #e9cf9a; box-shadow: inset -2px 0 0 #b8955a, 0 0 0 2px #0b0a10; }
-  .match .mHead { position: absolute; left: 0; top: 0; width: 14px; height: 16px; background: #c4432b; box-shadow: inset -2px -2px 0 #7a2f28, inset 2px 2px 0 #e8826a, 0 0 0 2px #0b0a10; }
-  #stage button.match:hover .mHead { box-shadow: inset -2px -2px 0 #7a2f28, inset 2px 2px 0 #e8826a, 0 0 0 2px #0b0a10, 0 0 0 4px #ffd25a; }
-  .match.drawn { transform: translateY(-86px); }
-  .match.fresh { animation: pullUp 0.3s steps(4); } @keyframes pullUp { 0% { transform: translateY(0); } 100% { transform: translateY(-86px); } }
-  .match.shown { transform: translateY(-44px); }
-  .match.burnt .mHead { background: #2a2626; box-shadow: inset -2px -2px 0 #141212, inset 2px 2px 0 #5d5868, 0 0 0 2px #0b0a10; }
-  .match .smoke { position: absolute; left: 2px; top: -6px; width: 10px; height: 10px; }
-  .match .smoke i { position: absolute; width: 4px; height: 4px; background: #8a8496; opacity: 0; animation: smoke 1.6s steps(8) forwards; }
-  .match .smoke i:nth-child(1) { left: 0; animation-delay: 0.1s; } .match .smoke i:nth-child(2) { left: 6px; animation-delay: 0.35s; } .match .smoke i:nth-child(3) { left: 2px; animation-delay: 0.6s; }
-  @keyframes smoke { 0% { opacity: 0.9; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(4px, -34px); } }
-  .mFist { position: absolute; left: 0; bottom: 0; width: 176px; height: 126px; box-sizing: border-box; background: #e0b080; border: 2px solid #0b0a10; box-shadow: inset -4px -4px 0 #b07850, inset 4px 4px 0 #f0c39a; z-index: 2; }
+  .mCount { position: absolute; left: 16px; top: 14px; padding: 3px 10px; background: #15110d; border: 2px solid #0b0a10; box-shadow: inset 0 0 0 2px #3a2618; font-size: 13px; line-height: 18px; font-weight: 700; color: #efe7d6; z-index: 3; }
+  .mHand { position: absolute; left: 222px; top: 0; width: 250px; bottom: 0; }
+  #stage .mt { position: absolute; width: 12px; padding: 0; margin: 0; background: none; border: 0; clip-path: none; box-shadow: none; z-index: 1; }
+  .mt .mw { position: absolute; left: 2px; top: 0; bottom: 0; width: 8px; background: #e9cf9a; box-shadow: inset -2px 0 0 #b8955a, inset 0 4px 0 #c9a46a, 0 0 0 2px #0b0a10; }   /* 나무, 꼬리 끝은 조금 진하게 */
+  .mt .mh { position: absolute; left: 0; bottom: 0; width: 12px; height: 14px; background: #c4432b; box-shadow: inset -2px -2px 0 #7a2f28, inset 2px 2px 0 #e8826a, 0 0 0 2px #0b0a10; }   /* 머리(손바닥 쪽 아래) */
+  .mt .mj { position: absolute; left: 2px; bottom: -4px; width: 8px; height: 4px; background: linear-gradient(90deg, #e9cf9a 0 2px, transparent 2px 4px, #e9cf9a 4px 6px, transparent 6px); }   /* 부러진 끝: 들쭉날쭉 */
+  #stage button.mt.tail { cursor: pointer; } #stage button.mt.tail:hover { background: none; box-shadow: none; transform: translateY(-6px); }
+  #stage button.mt.tail:hover .mw { box-shadow: inset -2px 0 0 #b8955a, inset 0 4px 0 #c9a46a, 0 0 0 2px #0b0a10, 0 0 0 4px #ffd25a; }
+  .mt.pulled { transform: translateY(-100px); z-index: 3; }
+  .mt.pulled.fresh { animation: mPull 0.35s steps(5); } @keyframes mPull { 0% { transform: translateY(0); } 100% { transform: translateY(-100px); } }
+  .mt.pulled.bad .mw { box-shadow: inset -2px 0 0 #b8955a, inset 0 4px 0 #c9a46a, 0 0 0 2px #0b0a10, 0 0 0 4px #c4432b; }
+  .mt.snapTop { animation: mSnapTop 0.8s steps(16) both; }
+  @keyframes mSnapTop { 0% { transform: none; } 10% { transform: translateX(-1px); } 20% { transform: translateX(1px); } 30% { transform: none; } 45% { transform: translateY(0); } 62% { transform: translateY(72px); } 100% { transform: translateY(72px); } }
+  .mt.snapLow { animation: mSnapLow 0.8s steps(16) both; }
+  @keyframes mSnapLow { 0% { transform: none; opacity: 1; } 10% { transform: translateX(1px); } 20% { transform: translateX(-1px); } 30% { transform: none; opacity: 1; } 55% { transform: translate(18px, 30px) rotate(60deg); opacity: 1; } 85% { transform: translate(30px, 90px) rotate(120deg); opacity: 1; } 100% { transform: translate(34px, 110px) rotate(140deg); opacity: 0; } }
+  .mSnapTxt { position: absolute; top: 96px; font-size: 18px; font-weight: 700; color: #fff4c2; text-shadow: 2px 2px 0 #0b0a10; opacity: 0; animation: mSnapTxt 0.8s steps(8) both; z-index: 4; }
+  @keyframes mSnapTxt { 0%, 25% { opacity: 0; transform: none; } 30% { opacity: 1; transform: translateY(-4px); } 75% { opacity: 1; transform: translateY(-12px); } 100% { opacity: 0; transform: translateY(-16px); } }
+  .mPalm { position: absolute; left: 2px; top: 214px; width: 186px; height: 26px; box-sizing: border-box; background: #e0b080; border: 2px solid #0b0a10; box-shadow: inset 0 4px 0 #f0c39a, inset 0 -4px 0 #b07850; z-index: 2; }   /* 펴 든 손바닥(옆에서) */
+  .mPalm .mFing { position: absolute; left: 182px; top: 2px; width: 58px; height: 16px; box-sizing: border-box; background: repeating-linear-gradient(0deg, #e0b080 0 3px, #b07850 3px 4px); border: 2px solid #0b0a10; border-left: 0; box-shadow: inset 0 2px 0 #f0c39a; }   /* 쭉 편 손가락 */
+  .mPalm .mThumb { position: absolute; left: -2px; top: -14px; width: 18px; height: 14px; box-sizing: border-box; background: #e0b080; border: 2px solid #0b0a10; border-bottom: 0; box-shadow: inset 2px 2px 0 #f0c39a; }
+  .mPalm .mCuff { position: absolute; left: -34px; top: 18px; width: 70px; height: 40px; background: #e9dfc8; border: 2px solid #0b0a10; box-shadow: inset 0 4px 0 #2a2633; }   /* 팔 토시를 한 셔츠 소매 */
+  .mPalm.opening { animation: mOpen 0.3s steps(3); } @keyframes mOpen { 0% { transform: scaleY(2.2) translateY(-20px); } 100% { transform: none; } }
+  .mt.rest { animation: mRest 0.3s steps(3); } @keyframes mRest { 0% { opacity: 0; } 100% { opacity: 1; } }
+  .mLead { position: absolute; width: 2px; background: #ff9a8a; opacity: 0.7; z-index: 3; }
+  .mTag { position: absolute; width: 72px; padding: 1px 0; background: #2a1414; border: 2px solid #0b0a10; color: #ff9a8a; font-size: 11px; line-height: 15px; font-weight: 700; text-align: center; z-index: 3; }
+  .mFist { position: absolute; left: 0; top: 150px; width: 176px; height: 126px; box-sizing: border-box; background: #e0b080; border: 2px solid #0b0a10; box-shadow: inset -4px -4px 0 #b07850, inset 4px 4px 0 #f0c39a; z-index: 2; }
   .mFist::before { content: ''; position: absolute; left: -16px; top: 26px; width: 30px; height: 46px; background: #e0b080; border: 2px solid #0b0a10; border-right: 0; box-shadow: inset 4px 4px 0 #f0c39a, inset 0 -4px 0 #b07850; }   /* 엄지 */
   .mFist i { position: absolute; top: 4px; width: 2px; height: 18px; background: #b07850; } .mFist i:nth-child(1) { left: 42px; } .mFist i:nth-child(2) { left: 86px; } .mFist i:nth-child(3) { left: 130px; }
   .mFist::after { content: ''; position: absolute; left: -2px; right: -2px; bottom: -2px; height: 34px; background: #e9dfc8; border: 2px solid #0b0a10; box-shadow: inset 0 4px 0 #2a2633; }   /* 팔 토시를 한 셔츠 소매 */
+  .mGrip { position: absolute; inset: 0; }
+  .mGrip.closing { animation: mClose 0.25s steps(3) both; } @keyframes mClose { 0% { transform: translateY(24px); opacity: 0.4; } 100% { transform: none; opacity: 1; } }
+  .mGrip.shaking { animation: mShake 1s steps(20) both; }
+  @keyframes mShake { 0%, 100% { transform: none; } 10% { transform: translate(-10px, -4px) rotate(-3deg); } 25% { transform: translate(10px, 2px) rotate(3deg); } 40% { transform: translate(-10px, -4px) rotate(-3deg); } 55% { transform: translate(10px, 2px) rotate(3deg); } 70% { transform: translate(-8px, -2px) rotate(-2deg); } 85% { transform: translate(6px, 0) rotate(1deg); } }
+  .mTray { position: absolute; left: 16px; top: 54px; width: 190px; z-index: 3; }
+  .mTrayH { font-size: 12px; color: #a59fb3; margin-bottom: 6px; }
+  .mLay { display: flex; align-items: center; height: 16px; margin-bottom: 6px; }
+  .mLay .lw { height: 8px; background: #e9cf9a; box-shadow: inset 0 -2px 0 #b8955a, inset 4px 0 0 #c9a46a, 0 0 0 2px #0b0a10; }
+  .mLay .lh { width: 14px; height: 12px; margin-left: 2px; background: #c4432b; box-shadow: inset -2px -2px 0 #7a2f28, inset 2px 2px 0 #e8826a, 0 0 0 2px #0b0a10; }
+  .mLay .lt { margin-left: 10px; font-size: 11px; font-weight: 700; color: #ff9a8a; }
+  .mLad { position: absolute; right: 16px; top: 14px; width: 196px; background: #15110d; border: 2px solid #0b0a10; box-shadow: inset 0 0 0 2px #3a2618; padding: 6px 8px; z-index: 3; }
+  .mLad .tH { font-size: 12px; color: #a59fb3; margin-bottom: 4px; }
+  .mLad .lR { display: flex; align-items: baseline; gap: 8px; height: 44px; box-sizing: border-box; padding: 0 8px; border-top: 2px dashed #3a2618; align-items: center; color: #c9c3d6; }
+  .mLad .lR .k { width: 30px; font-size: 14px; font-weight: 700; } .mLad .lR b { flex: 1; font-size: 18px; text-align: right; } .mLad .lR .x { font-size: 10px; color: #8a8496; width: 34px; text-align: right; }
+  .mLad .lR.on { background: #6b4a12; color: #fff4c2; box-shadow: inset 0 0 0 2px #c9a227; border-top-color: transparent; } .mLad .lR.on .x { color: #e9d9a8; }
+  .mLad .lR.next { color: #ffd25a; box-shadow: inset 0 0 0 2px #6b4a12; }
+  .mLad .lR.past { opacity: 0.45; }
+  .brNext { align-self: center; font-size: 14px; font-weight: 700; color: #ffd25a; }
   /* 스물하나: 나무 패 */
   .brBj { position: absolute; inset: 0; }
   .bjLeft { position: absolute; left: 28px; top: 40px; width: 500px; }
