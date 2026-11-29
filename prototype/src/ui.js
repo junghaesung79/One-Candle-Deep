@@ -1344,17 +1344,16 @@ function setupGrade(dir) {
 function setupHtml() {
   var daily = !!run.daily, cur = Core.charOf(run), peek = ui.peekChar, g = setupGradeShown(), gLock = g > setupOpen();
   var names = Core.stampNames(run), best = (settings.bestBy || {})[daily ? bestKey() : 'grade:' + g] || 0, nOpen = openChars().length;
-  var h = '<div class="dim" style="background:#14121a"></div><div class="setup"><div class="suTop"><button id="suBack">타이틀로</button>' +
-    '<div class="suTabs"><button id="suNormal"' + (daily ? '' : ' class="on"') + '>보통 광산</button><button id="suDaily"' + (daily ? ' class="on"' : '') + '>' + esc(TEXT.daily) + '</button></div></div>';
+  var h = '<div class="dim" style="background:#14121a"></div><div class="setup"><div class="suTop"><button id="suBack">타이틀로</button></div>';
   // 왼쪽: 사람
-  h += '<div class="suLeft"><div class="suH">누구로 캘까요? <span class="note">열린 사람 ' + nOpen + ' / ' + CHARACTERS.length + '</span></div><div class="suHero">';
-  if (peek) h += '<div class="suPort locked">' + iconHtml('minerBy.' + peek, 144) + '</div><div class="suInfo"><div class="suName">???</div><div class="suLine">' + esc(TEXT.charLock[peek] || '') + '</div></div>';
-  else h += '<div class="suPort">' + iconHtml('minerBy.' + cur.id, 144) + '</div><div class="suInfo"><div class="suName">' + esc(cur.name) + '</div><div class="suLine">' + esc(cur.line) + '</div>' +
+  h += '<div class="suLeft"><div class="suH"><span>누구로 캘까요?</span><span class="note">열린 사람 ' + nOpen + ' / ' + CHARACTERS.length + '</span></div><div class="suHero">';
+  if (peek) h += '<div class="suPort locked">' + iconHtml('minerBy.' + peek, 168) + '</div><div class="suInfo"><div class="suName">???</div><div class="suLine">' + esc(TEXT.charLock[peek] || '') + '</div></div>';
+  else h += '<div class="suPort">' + iconHtml('minerBy.' + cur.id, 168) + '</div><div class="suInfo"><div class="suName">' + esc(cur.name) + '</div><div class="suLine">' + esc(cur.line) + '</div>' +
     (clearedOf(cur.id) ? '<div class="note" style="margin-bottom:6px">완납한 가장 높은 광산 ' + gradeName(clearedOf(cur.id)) + '</div>' : '') +
-    skillRow('x', cur.x) + '<div class="note skDesc">' + esc(cur.x.desc) + '</div>' + skillRow('o', cur.o) + '<div class="note skDesc">' + esc(cur.o.desc) + '</div>' +
+    '<div class="suSkill x">' + skillRow('x', cur.x) + '<div class="skDesc">' + esc(cur.x.desc) + '</div></div><div class="suSkill o">' + skillRow('o', cur.o) + '<div class="skDesc">' + esc(cur.o.desc) + '</div></div>' +
     (cur.perk ? '<div class="acc" style="margin-top:8px">' + esc(cur.perk) + '</div>' : '') + (cur.weak ? '<div class="warnTxt" style="margin-top:4px">약점: ' + esc(cur.weak) + '</div>' : '') + '</div>';
   h += '</div><div class="suStrip">';
-  CHARACTERS.forEach(function (c) { var lk = !charOpen(c.id), sel = peek ? c.id === peek : c.id === cur.id; var cl = lk ? 0 : clearedOf(c.id); h += '<div class="suChip' + (lk ? ' locked' : '') + (sel ? ' sel' : '') + '" data-char="' + c.id + '"' + (cl ? ' title="' + gradeName(cl) + ' 완납"' : '') + '>' + (cl ? '<span class="gr">' + cl + '호</span>' : '') + iconHtml('minerBy.' + c.id, 48) + '<div class="nm">' + (lk ? '???' : esc(c.name)) + '</div></div>'; });
+  CHARACTERS.forEach(function (c) { var lk = !charOpen(c.id), sel = peek ? c.id === peek : c.id === cur.id; var cl = lk ? 0 : clearedOf(c.id); h += '<div class="suChip' + (lk ? ' locked' : '') + (sel ? ' sel' : '') + '" data-char="' + c.id + '"' + (cl ? ' title="' + gradeName(cl) + ' 완납"' : '') + '>' + (cl ? '<span class="gr">' + cl + '호</span>' : '') + '<div class="sp">' + iconHtml('minerBy.' + c.id, 72) + '</div><div class="nm">' + (lk ? '???' : esc(c.name)) + '</div></div>'; });
   h += '</div></div>';
   // 오른쪽: 광산(권리증)
   h += '<div class="suRight"><div class="suH">어느 광산을 살까요?</div><div class="deedCard suDeed' + (gLock ? ' locked' : '') + '"><div class="suGrade">' +
@@ -1363,8 +1362,7 @@ function setupHtml() {
   h += (gLock ? '<div class="suLock">' + esc(withRo(cur.name)) + ' ' + gradeName(g - 1) + '을 완납하면 열립니다</div>' : '') + (CONFIG.preset === 'v22' ? gradePenList(g) : gLock ? '' : '<div class="suMeta">광맥 ' + esc(gradeRulesLine(g)) + (gradeMulOf(g) !== 1 ? ' · 도장 값 ×' + gradeMulOf(g) : '') + '</div>');   // v2.2는 광맥이 등급과 상관없이 모두라 불리한 조건만 보여요(R151)
   gradePays(g).forEach(function (p, i) { h += '<div class="suPay"><span>' + names[i] + '</span><span class="px">' + fmt(p.amount) + '</span><span class="d">' + p.day + '일째</span></div>'; });
   h += '</div>';
-  if (daily) h += '<div class="note" style="margin-top:10px">모두 같은 판을 받습니다 · 이 브라우저 최고 점수 ' + fmt(best) + '</div>';
-  else {
+  {   // 오늘의 광산은 뺐어요(R158). 같은 판을 겨루려면 시드를 나눠요
     h += '<div class="suBelow"><div class="note" style="min-height:18px">' + (best && !gLock ? '이 광산 최고 점수 ' + fmt(best) : '') + '</div>';   // 자리는 늘 남겨요. 권리증 높이가 등급마다 달라도 이 줄은 제자리
     h += ui.seedOpen || run.seedSet
       ? '<div class="suSeed"><span class="note">' + esc(TEXT.seed.label) + '</span><input id="seedIn" spellcheck="false" autocomplete="off" placeholder="' + esc(TEXT.seed.hint) + '" style="width:130px" value="' + (run.seedSet ? Core.seedCode(run.seed) : '') + '"><button id="oSeed">' + esc(TEXT.seed.apply) + '</button></div>'
@@ -1835,12 +1833,12 @@ function saveLine(sv) {
 }
 function titleHtml() {
   var sv = ui.save, st = settings.stats || {}, fresh = !settings.tutorialDone && !sv;
-  var h = '<div class="title"><canvas id="titleCv" width="320" height="180"></canvas><div class="tMenu"><div class="tName px">ONE CANDLE DEEP</div><div class="tBtns">';
+  var h = '<div class="title"><canvas id="titleCv" width="320" height="180"></canvas><div class="tMenu"><div class="tName px"><span class="l1">ONE CANDLE</span><span class="l2">DEEP</span></div><div class="tBoard"><i class="post l"></i><i class="post r"></i><div class="tBtns">';
   if (sv) h += '<button class="primary tBig" id="tCont">이어하기<span class="tSub">' + esc(saveLine(sv)) + '</span></button>';
   h += '<button id="tNew"' + (sv ? '' : ' class="primary tBig"') + '>' + (fresh ? '시작하기' : '새로 하기') + '</button>';
   if (st.plays || Object.keys(codex.seen).length) h += '<button id="tCodex">도감</button>';
   h += '<button id="tGuide">안내서</button><button id="tSettings">설정</button>';
-  h += '</div></div></div>';
+  h += '</div></div></div>' + (st.plays ? '<div class="tStats">판 ' + st.plays + ' · 가장 멀리 찍은 도장 ' + (st.maxStamps || 0) + '개</div>' : '') + '</div>';
   return h;
 }
 function titleNew() {
@@ -1871,7 +1869,9 @@ function drawTitle(now) {
   var fl = Math.floor(now / 90), n = Math.sin(fl * 12.9898) * 43758.5453; n -= Math.floor(n);   // 불꽃은 90 ms마다 한 번 떨려요
   var R = 50 + Math.round(n * 3 - 1);
   g.fillStyle = 'rgba(255,190,110,0.022)'; [1, 0.84, 0.69, 0.55, 0.42, 0.3, 0.19].forEach(function (k) { pxCircle(g, 228, 118, Math.round(R * k)); });   // 빛은 겹겹이 옅게
-  openChars().forEach(function (id, k) { var sp = SPR.minerBy[id]; if (sp) g.drawImage(sp, 192 - k * 20, 132 - sp.height); });   // 24 px 그림이라 20씩 벌려요(열 명이면 왼쪽 끝 12까지)
+  var oc = openChars();   // 앞줄 다섯(갱구 쪽부터), 뒷줄 다섯(조금 높이, 사이사이)
+  oc.forEach(function (id, k) { if (k < 5) return; var sp = SPR.minerBy[id]; if (sp) g.drawImage(sp, 184 - (k - 5) * 24, 127 - sp.height + 2); });
+  oc.forEach(function (id, k) { if (k >= 5) return; var sp = SPR.minerBy[id]; if (sp) g.drawImage(sp, 194 - k * 24, 133 - sp.height + 2); });
   rc(g, '#34303f', 222, 128, 12, 4); rc(g, '#2a2633', 222, 131, 12, 1);   // 받침돌
   rc(g, '#efe7d6', 227, 121, 3, 7); rc(g, '#c9c3d6', 229, 121, 1, 7); rc(g, '#1a120b', 228, 120, 1, 1);
   var hgt = n > 0.66 ? 5 : n > 0.33 ? 4 : 3;
@@ -2010,8 +2010,6 @@ function bindOverlay() {
     renderOverlay(); ui.hudDirty = true; }; });
   on('suPrev', function () { setupGrade(-1); }); on('suNext', function () { setupGrade(1); });
   on('suBack', showTitle);
-  on('suNormal', function () { if (run.daily) startNewRun(false); });
-  on('suDaily', function () { if (!run.daily) startNewRun(false, { daily: true }); });
   on('suSeedOpen', function () { ui.seedOpen = true; renderOverlay(); var si = $('seedIn'); if (si) si.focus(); });
   on('oAim', function () { settings.aim = !settings.aim; ui.aim = null; saveSettings(); renderOverlay(); });
   on('oOpening', function () { ui.sub = null; ui.opening = 0; renderOverlay(); });

@@ -470,6 +470,46 @@ button.coachOn { border-color: #ffd25a; color: #ffd25a; background: #3a3220; ani
   .cardCol .hint { width: 176px; font-size: 12px; line-height: 16px; color: #ffd25a; text-align: center; }
   .tcard.cons { --rc: #c9b49c; --rt: #2e2618; }
   .tcard .cnt { position: absolute; right: 18px; top: 82px; font-size: 12px; color: #fff4c2; text-shadow: 2px 2px 0 #0b0a10; }
+  /* ===== 타이틀: 금빛 이름과 나무 간판(2026-11-29) ===== */
+  .tMenu { top: 92px; width: 400px; }
+  .tName { display: flex; flex-direction: column; gap: 10px; font-size: 40px; line-height: 40px; color: #ffd25a; text-shadow: 0 4px 0 #a8781c, 0 8px 0 #3a2608, 6px 12px 0 #0b0a10; }
+  .tName .l2 { font-size: 56px; line-height: 56px; color: #fff4c2; text-shadow: 0 4px 0 #c9a227, 0 8px 0 #6b4a12, 0 12px 0 #3a2608, 6px 16px 0 #0b0a10; }
+  .tBoard { position: relative; margin-top: 40px; padding: 16px 18px 18px; background: repeating-linear-gradient(180deg, #3a2614 0 22px, #2e1e10 22px 24px); border: 2px solid #0b0a10; box-shadow: inset 0 0 0 2px #5a3d28, inset 4px 4px 0 rgba(255,232,190,0.06), 8px 8px 0 rgba(5,4,8,0.6); }
+  .tBoard .post { position: absolute; top: 100%; width: 12px; height: 400px; background: #2a1c12; border: 2px solid #0b0a10; border-top: none; box-shadow: inset 3px 0 0 #3a2614; }
+  .tBoard .post.l { left: 28px; } .tBoard .post.r { right: 28px; }
+  .tBtns { margin-top: 0; gap: 10px; }
+  .tBtns button { position: relative; text-align: left; font-size: 17px; padding: 11px 18px 11px 34px; background: #5a3d28; color: #fff4dc; box-shadow: inset 0 2px 0 #8a5a3a, inset 0 -2px 0 #2a1c12, inset 2px 0 0 #6b4a30; }
+  .tBtns button:before, .tBtns button:after { content: ''; position: absolute; top: 50%; margin-top: -2px; width: 4px; height: 4px; background: #1a120b; box-shadow: inset 1px 1px 0 #8a7a62; }   /* 못 */
+  .tBtns button:before { left: 12px; } .tBtns button:after { right: 12px; }
+  .tBtns button:hover { background: #6b4a30; box-shadow: inset 0 2px 0 #a8784a, inset 0 -2px 0 #2a1c12, inset 2px 0 0 #8a5a3a; transform: translateX(4px); }
+  .tBtns button.primary, .tBtns .tBig { font-size: 21px; padding: 13px 18px 13px 34px; }
+  .tBtns button.primary { background: #8a6414; color: #fff4c2; box-shadow: inset 0 2px 0 #f2c14e, inset 0 -2px 0 #3a2608, inset 2px 0 0 #c9a227; }
+  .tBtns button.primary:hover { background: #a8781c; }
+  .tBtns .tSub { color: #f6e7c0; }
+  .tStats { position: absolute; left: 104px; bottom: 18px; font-size: 12px; color: #6f6880; }
+  /* ===== 판 준비: 사람을 무대 위에(2026-11-29) ===== */
+  .suH { font-size: 17px; color: #ffd25a; text-shadow: 2px 2px 0 #3a2608; }
+  .suH .note { font-size: 12px; text-shadow: none; }
+  .suHero { background: #1d1a24; padding: 16px; gap: 22px; height: 304px; }
+  .suPort { width: 200px; height: 272px; padding-bottom: 4px; border-bottom: none; box-sizing: border-box; position: relative; overflow: hidden;
+            background: radial-gradient(circle at 50% 62%, rgba(255,190,110,0.16) 0 22%, rgba(255,190,110,0.09) 22% 36%, rgba(255,190,110,0.045) 36% 52%, transparent 52%), repeating-linear-gradient(180deg, #1e150f 0 22px, #19110c 22px 24px);
+            border: 2px solid #0b0a10; box-shadow: inset 0 -26px 0 #3a2a1c, inset 0 -28px 0 #0b0a10, inset 2px 2px 0 rgba(255,232,190,0.05); }
+  .suPort img { position: relative; z-index: 1; }
+  .suName { font-size: 28px; line-height: 34px; color: #fff4dc; display: inline-block; padding: 0 10px 2px 0; border-bottom: 4px solid #a8781c; margin-bottom: 8px; }
+  .suLine { font-size: 14px; }
+  .suSkill { background: #15121b; border: 2px solid #0b0a10; box-shadow: inset 2px 2px 0 rgba(0,0,0,0.4), inset -2px -2px 0 #26222e; padding: 8px 10px; margin-top: 8px; clip-path: var(--cut); }
+  .suSkill.x { box-shadow: inset 3px 0 0 #c4432b, inset 2px 2px 0 rgba(0,0,0,0.4); } .suSkill.o { box-shadow: inset 3px 0 0 #3e8a8a, inset 2px 2px 0 rgba(0,0,0,0.4); }
+  .suSkill .skRow b { font-size: 15px; }
+  .suSkill .skDesc { margin: 4px 0 0; font-size: 12px; line-height: 17px; color: #c9c3d6; }
+  .suStrip { grid-template-columns: repeat(10, 1fr); gap: 6px; margin-top: 14px; }
+  .suChip { padding: 0 0 4px; background: #15121b; overflow: hidden; }
+  .suChip .sp { height: 80px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; background: linear-gradient(180deg, #1e150f 0 66px, #3a2a1c 66px 72px, #2a1c12 72px); }
+  .suChip .sp img { margin-bottom: -6px; }
+  .suChip .nm { font-size: 12px; margin-top: 4px; white-space: nowrap; overflow: hidden; }
+  .suChip:hover:not(.locked) { transform: translateY(-3px); }
+  .suChip.sel { transform: translateY(-3px); box-shadow: inset 0 0 0 2px #ffd25a; }
+  .suChip.sel .nm { color: #ffd25a; }
+  .suGo button { font-size: 22px; padding: 14px 48px; }
 </style>
 </head>
 <body>
