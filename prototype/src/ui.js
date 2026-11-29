@@ -81,13 +81,13 @@ function countRun(won) {
   var S = settings.stats || (settings.stats = { plays: 0, clears: 0, streak: 0, bestStreak: 0 });
   var before = openChars(), st0 = Core.poolStageFor(S.maxStamps);
   S.plays++; S.maxStamps = Math.max(S.maxStamps || 0, run.stamps || 0);
-  var st1 = Core.poolStageFor(S.maxStamps); if (CONFIG.features.toolStages && st1 > st0) run.newStage = { from: st0, to: st1 };   // 판 끝 '이번 판에 열린 것'에 새 연장
+  var st1 = Core.poolStageFor(S.maxStamps); if (CONFIG.features.toolStages && st1 > st0) run.newStage = { from: st0, to: st1 };   // 판 끝 '이번 계약에서 열린 것'에 새 연장
   var R = run.stats || {};   // 새 캐릭터 열기에 쓰는 기록(판을 넘어 모아요)
   S.goblets = (S.goblets || 0) + (R.goblets || 0); S.oFloorMax = Math.max(S.oFloorMax || 0, R.oFloorMax || 0); S.collapses = (S.collapses || 0) + (R.collapses || 0);
   S.blastMines = (S.blastMines || 0) + (R.blastMines || 0); S.xFloor10 = (S.xFloor10 || 0) + (R.xFloor10 || 0);
   if (won) { S.clears++; S.streak++; S.bestStreak = Math.max(S.bestStreak, S.streak); } else S.streak = 0;
   saveSettings();
-  run.newChars = openChars().filter(function (id) { return before.indexOf(id) < 0; });   // 판 끝 화면 '이번 판에 열린 것'
+  run.newChars = openChars().filter(function (id) { return before.indexOf(id) < 0; });   // 판 끝 화면 '이번 계약에서 열린 것'
 }
 // 캐릭터 열기(01 15.6): 광부는 처음부터, 나머지는 조건을 채우면 열려요. 잠긴 사람은 실루엣과 조건만
 function charOpen(id) {
@@ -121,8 +121,8 @@ function gradeOpenMax() { return CHARACTERS.reduce(function (a, c) { return Math
 function clearedOf(id) { return (settings.clearedBy || {})[id || 'miner'] || 0; }   // 그 사람으로 완납한 가장 높은 등급
 function withRo(w) { var c = w.charCodeAt(w.length - 1) - 0xac00; if (c < 0 || c > 11171) return w + '로'; var j = c % 28; return w + (j === 0 || j === 8 ? '로' : '으로'); }   // 받침 없거나 ㄹ이면 '로'
 function statsLine() {
-  var S = settings.stats; if (!S || !S.plays) return '아직 끝낸 판이 없습니다';
-  return '판 ' + S.plays + ' · 완납 ' + S.clears + '(' + Math.round(S.clears / S.plays * 100) + '%) · 연속 완납 ' + S.streak + '(최고 ' + S.bestStreak + ')';
+  var S = settings.stats; if (!S || !S.plays) return '아직 끝낸 계약이 없습니다';
+  return '계약 ' + S.plays + '번' + ' · 완납 ' + S.clears + '(' + Math.round(S.clears / S.plays * 100) + '%) · 연속 완납 ' + S.streak + '(최고 ' + S.bestStreak + ')';
 }
 function bestLine() {
   var B = settings.bestBy || {}, out = [];
@@ -1582,7 +1582,7 @@ function settleHtml() {
   return h;
 }
 // 다음 도장까지 얼마나 모았는지: 도장 모양 칸이 금고만큼 차요(reviews/16)
-// 판 끝 '이번 판에 열린 것': 도감에 새로 열린 도구·유물, 새로 열린 사람, 다음에 열릴 사람 하나(reviews/16)
+// 판 끝 '이번 계약에서 열린 것': 도감에 새로 열린 도구·유물, 새로 열린 사람, 다음에 열릴 사람 하나(reviews/16)
 function unlockBlock() {
   var items = (run.newSeen || []).filter(function (id, i, a) { return a.indexOf(id) === i; }).map(function (id) { var t = Core.TOOL_BY_ID[id] || Core.KEEP_BY_ID[id]; return t ? iconHtml('icons.' + t.icon, 16) + ' ' + esc(t.name) : ''; }).filter(Boolean);
   (run.newChars || []).forEach(function (id) { var c = Core.CHAR_BY_ID[id]; items.push(iconHtml('minerBy.' + id, 24) + ' <b class="acc">' + esc(TEXT.firstRun.newChar) + '</b> ' + esc(c.name)); });
@@ -1640,9 +1640,9 @@ function paymentHtml() {
   h += '<div style="margin-top:14px;text-align:right"><button class="primary" id="oPay">' + (P.ok ? (!run.endless && run.day >= CONFIG.days ? '권리증 받기' : CONFIG.features.stampReward ? '도장 선물 고르기' : '상점으로') : '다음') + '</button></div></div>';
   return h;
 }
-// 판 끝 '이번 판 기록': 그래프·숫자·시드는 접어 두고 눌러서 펼쳐요(점수가 가장 크게 보이게)
+// 판 끝 '이번 계약 기록': 그래프·숫자·시드는 접어 두고 눌러서 펼쳐요(점수가 가장 크게 보이게)
 function recordFold(chart, st, extra) {
-  return '<details class="recFold"><summary>이번 판 기록</summary>' + chart + '<div style="margin-top:6px;font-size:14px">' + st + '</div>' + extra +
+  return '<details class="recFold"><summary>이번 계약 기록</summary>' + chart + '<div style="margin-top:6px;font-size:14px">' + st + '</div>' + extra +
     '<div class="note" style="margin-top:8px">' + seedLine() + ' <button id="oSeedCopy">' + esc(TEXT.seed.copy) + '</button></div></details>';
 }
 function finalHtml() {
@@ -1668,7 +1668,7 @@ function finalHtml() {
     saveSettings();
     var EN = F.endless;
     h = '<div class="dim" style="background:#14121a"></div><div class="dlg" style="width:800px"><h2>' + (EN ? esc(TEXT.endless.title.replace('{day}', EN.day)) : F.early ? '<span class="h2sub">' + F.early.day + '일째 · </span>남은 도장을 미리 모두 찍었습니다. ' + gradeName(run.grade) + '은 이제 내 것입니다' : '<span class="h2sub">' + CONFIG.days + '일째 · </span>마지막 도장을 찍었습니다. ' + gradeName(run.grade) + '은 이제 내 것입니다') + '</h2>' + (EN ? '<div class="sub">' + esc(TEXT.endless.sub.replace('{n}', EN.stamps)) + '</div>' : F.early ? '<div class="sub">' + F.early.daysLeft + '일 앞당겨 다 갚았습니다</div>' : '') +
-      (EN ? '<div style="font-size:20px;margin:14px 0">버틴 날 <b class="px acc" style="font-size:32px">' + EN.day + '</b>일째 <span class="sub" style="font-size:14px">남긴 돈 ' + fmt(F.score) + '</span></div>' : '<div style="font-size:20px;margin:14px 0">남긴 돈 (이번 판 점수) <b class="px acc" style="font-size:32px">' + fmt(F.score) + '</b></div>') +
+      (EN ? '<div style="font-size:20px;margin:14px 0">버틴 날 <b class="px acc" style="font-size:32px">' + EN.day + '</b>일째 <span class="sub" style="font-size:14px">남긴 돈 ' + fmt(F.score) + '</span></div>' : '<div style="font-size:20px;margin:14px 0">남긴 돈 (이번 계약 점수) <b class="px acc" style="font-size:32px">' + fmt(F.score) + '</b></div>') +
       '<div class="sub">' + (run.daily ? TEXT.daily + ' ' + run.daily + ' · ' : '') + (best ? (EN ? '이 광산 끝없는 갱 최고 ' + best + '일째' : '이 광산 최고 점수 ' + fmt(best)) + (isNew ? ' → <span class="acc">새 기록</span>' : '') : '이 광산 첫 기록') + '</div>' +
       (unlocked ? '<div class="panel" style="padding:6px 12px;margin-top:8px;border-color:#a8781c">' + esc(Core.charOf(run).name) + '의 <b class="acc">' + gradeName((run.grade || 1) + 1) + '</b>이 열렸습니다. 불리한 조건이 하나 더 붙습니다</div>' : '') +
       unlockBlock() + recordFold(chart, st, '<div class="note" style="margin-top:8px">권리증 뒷면, 작은 글씨</div><div>' + esc(TEXT.deedBack) + '</div><div class="sub" style="margin-top:4px">중개인 구 실장: "' + esc(TEXT.deedNext) + '"</div>') +
@@ -1773,7 +1773,7 @@ function guideHtml() {
 }
 function pauseHtml() {   // 일시 정지: 할 일만. 고르는 값은 모두 설정 창에
   return '<div class="dim"></div><div class="dlg pauseDlg"><h2>일시 정지</h2><div class="pauseBtns">' +
-    '<button class="primary" id="oClose">계속하기</button><button id="oSettings">설정</button><button id="oGuide">안내서</button><button id="oCodex">도감</button><button id="oGiveUp">판 포기</button><button id="oTitle">타이틀로</button></div></div>';
+    '<button class="primary" id="oClose">계속하기</button><button id="oSettings">설정</button><button id="oGuide">안내서</button><button id="oCodex">도감</button><button id="oGiveUp">계약 포기</button><button id="oTitle">타이틀로</button></div></div>';
 }
 // ---------- 설정 창: 탭 다섯 개, 창 높이는 늘 같아요 ----------
 var SET_TABS = [['game', '게임'], ['view', '화면'], ['sound', '소리'], ['ctrl', '조작'], ['rec', '기록']];
@@ -1795,9 +1795,9 @@ function setVol(k) { return '<input type="range" min="0" max="100" step="10" dat
 function settingsHtml() {
   var tab = ui.setTab || 'game', b = '';
   if (tab === 'game') {
-    b += run && run.tutorial && !settings.tutorialDone ? setRow('첫 판 안내 건너뛰기', '정해진 층 대신 보통 판으로 새로 시작합니다', '<button id="oSkipTut">건너뛰기</button>')
-      : setRow('첫 판 안내 다시 하기', '정해진 층으로 처음부터 배웁니다', '<button id="oRestartTut">다시 하기</button>');
-    if (run) b += '<h3>이번 판</h3>' + setRow(esc(Core.charOf(run).name) + ' · ' + seedLine(), '규칙 ' + (CONFIG.preset === 'v21' ? '2차 기획 v2.1' : 'v2.2 시험') + (run.daily ? ' · ' + TEXT.daily + ' ' + run.daily : ''), '<button id="oSeedCopy">' + esc(TEXT.seed.copy) + '</button>');
+    b += run && run.tutorial && !settings.tutorialDone ? setRow('첫 계약 안내 건너뛰기', '정해진 층 대신 보통 계약으로 새로 시작합니다', '<button id="oSkipTut">건너뛰기</button>')
+      : setRow('첫 계약 안내 다시 하기', '정해진 층으로 처음부터 배웁니다', '<button id="oRestartTut">다시 하기</button>');
+    if (run) b += '<h3>이번 계약</h3>' + setRow(esc(Core.charOf(run).name) + ' · ' + seedLine(), '규칙 ' + (CONFIG.preset === 'v21' ? '2차 기획 v2.1' : 'v2.2 시험') + (run.daily ? ' · ' + TEXT.daily + ' ' + run.daily : ''), '<button id="oSeedCopy">' + esc(TEXT.seed.copy) + '</button>');
   } else if (tab === 'view') {
     b += setRow('화면 흔들림', '', setTg('oShake', settings.shake)) + setRow('지뢰 플래시', '지뢰가 터질 때 화면이 번쩍입니다', setTg('oFlash', settings.flash)) +
       setRow('전체 화면', '', setTg('oFull', !!document.fullscreenElement));
@@ -1825,7 +1825,7 @@ function coachHide() {   // 판 밖(타이틀 등)으로 나가면 안내 상자
   ['coachBox', 'coachDimR', 'coachDimB', 'coachDimT', 'coachDimL', 'coachFrame', 'coachCellMark'].forEach(function (id) { var e = $(id); if (e) e.style.display = 'none'; });
   ui.coachKey = null; ui.coachWas = false;
 }
-function coachSkip() {   // 첫 판 안내 건너뛰기: 첫 층 따라 하기와 이번 판의 '처음' 안내를 끝내요. 내용은 안내서에 있어요
+function coachSkip() {   // 첫 계약 안내 건너뛰기: 첫 층 따라 하기와 이번 판의 '처음' 안내를 끝내요. 내용은 안내서에 있어요
   askConfirm(TEXT.coach.skipAsk, function () {
     run.coachStep = 'done'; run.skipTips = true; ui.evCur = null; ui.evQ = []; ui.coachKey = null; ui.coachDoneAt = 0; ui.coachPrev = null;
     if (run.taught) run.taught.chord = true;
@@ -1843,7 +1843,7 @@ function saveLine(sv) {
   var r = sv.run, fv = r.d && r.d.floorsVisited && r.d.floorsVisited[r.d.floorsVisited.length - 1];
   var where = r.phase === 'mine' || r.phase === 'room' ? (fv ? '지하 ' + fv.depth + '층' : '갱 안') : r.phase === 'shop' || r.phase === 'settle' || r.phase === 'payment' ? '밤' : '아침';
   var goal = goalLine(r).replace(/<[^>]+>/g, '');
-  return (r.tutorial ? '첫 판 · ' : '') + r.day + '일째 ' + where + (r.endless ? ' · ' + TEXT.endless.tag : '') + (goal ? ' · ' + goal : '');
+  return (r.tutorial ? '첫 계약 · ' : '') + r.day + '일째 ' + where + (r.endless ? ' · ' + TEXT.endless.tag : '') + (goal ? ' · ' + goal : '');
 }
 function titleHtml() {
   var sv = ui.save, st = settings.stats || {}, fresh = !settings.tutorialDone && !sv;
@@ -1852,13 +1852,13 @@ function titleHtml() {
   h += '<button id="tNew"' + (sv ? '' : ' class="primary tBig"') + '>' + (fresh ? '시작하기' : '새로 하기') + '</button>';
   if (st.plays || Object.keys(codex.seen).length) h += '<button id="tCodex">도감</button>';
   h += '<button id="tGuide">안내서</button><button id="tSettings">설정</button>';
-  h += '</div></div></div>' + (st.plays ? '<div class="tStats">판 ' + st.plays + ' · 한 판에 가장 많이 찍은 도장 ' + (st.maxStamps || 0) + '개</div>' : '') + '</div>';
+  h += '</div></div></div>' + (st.plays ? '<div class="tStats">계약 ' + st.plays + '번 · 한 계약에서 가장 많이 찍은 도장 ' + (st.maxStamps || 0) + '개</div>' : '') + '</div>';
   return h;
 }
 function titleNew() {
   var sv = ui.save;
   function go() { if (sv) run = sv.run; startNewRun(!settings.tutorialDone); }
-  if (sv) askConfirm('이어하던 판(' + sv.run.day + '일째)을 버리고 새로 하시겠습니까? 버린 판은 진 판으로 셉니다.', go, { yes: '새로 하기', no: '그만두기' });
+  if (sv) askConfirm('이어하던 계약(' + sv.run.day + '일째)을 버리고 새로 하시겠습니까? 버린 계약은 진 계약으로 셉니다.', go, { yes: '새로 하기', no: '그만두기' });
   else go();
 }
 // 그림: 밤의 갱구와 촛불 하나. 판을 하며 열린 사람들이 갱구 앞에 하나씩 늘어요
@@ -1969,7 +1969,7 @@ function calHtml() {
       cells += '<div class="' + cls + '">' + inner + '</div>';
     }
     var a = S[Math.min(i, S.length - 1)], b = S[Math.min(i + 1, S.length - 1)], fx = [], isNext = i === run.stamps;   // 풀이는 다음 도장 줄에만(줄마다 같은 말을 되풀이하지 않아요)
-    if (i === P.length - 1) fx.push('금고에 남은 돈이 이번 판 점수입니다');
+    if (i === P.length - 1) fx.push('금고에 남은 돈이 이번 계약 점수입니다');
     else {
       if (b.valueMul !== a.valueMul) fx.push('다음 날부터 캔 값이 ×' + b.valueMul + '로 오릅니다');
       if (b.rowShift > a.rowShift) fx.push('다음 날부터 갱이 한 층 깊어집니다');
@@ -2008,7 +2008,7 @@ function bindOverlay() {
   on('oHp', function () { Core.springChoose(run, 'hp'); afterAction(); }); on('oCd', function () { Core.springChoose(run, 'candle'); afterAction(); });
   on('oNext', settleNext); on('oPay', payNext);
   on('oReroll', function () { Core.reroll(run); renderOverlay(); ui.hudDirty = true; });
-  on('oPayOff', function () { var I = Core.payOffInfo(run); if (!I || !I.ok) return; askConfirm('남은 도장 ' + I.count + '개 값 ' + fmt(I.total) + '을 지금 모두 내고 판을 끝내시겠습니까? 남은 ' + I.daysLeft + '일은 캐지 않습니다.', function () { if (Core.payOff(run).ok) { ui.shownAt = performance.now(); ui.hudDirty = true; renderOverlay(); } }, { yes: '모두 찍기', no: '더 캐기' }); });
+  on('oPayOff', function () { var I = Core.payOffInfo(run); if (!I || !I.ok) return; askConfirm('남은 도장 ' + I.count + '개 값 ' + fmt(I.total) + '을 지금 모두 내고 계약을 끝내시겠습니까? 남은 ' + I.daysLeft + '일은 캐지 않습니다.', function () { if (Core.payOff(run).ok) { ui.shownAt = performance.now(); ui.hudDirty = true; renderOverlay(); } }, { yes: '모두 찍기', no: '더 캐기' }); });
   on('oDay', goNextDay); on('oLeave', function () { Core.leaveRoom(run); afterAction(); });
   on('oService', function () { Core.merchantService(run); drainFx(); renderOverlay(); });
   on('oAgain', function () { startNewRun(false, { grade: run.grade, daily: !!run.daily }); });
@@ -2033,8 +2033,8 @@ function bindOverlay() {
   on('oOpSkip', function () { openingEnd(); }); on('oOpNext', function () { openingNext(); });
   on('oShake', function () { settings.shake = !settings.shake; saveSettings(); renderOverlay(); });
   on('oFlash', function () { settings.flash = !settings.flash; saveSettings(); renderOverlay(); });
-  on('oRestartTut', function () { askConfirm(run && inProgress(run) ? '지금 판을 버리고 첫 판 안내로 새로 시작하시겠습니까? 버린 판은 진 판으로 셉니다.' : '첫 판 안내(정해진 층)로 시작하시겠습니까?', function () { if (ui.title && ui.save) run = ui.save.run; startNewRun(true); }); });
-  on('oGiveUp', function () { askConfirm('판을 포기하시겠습니까? 계약이 해지되고 판이 끝납니다.', function () { ui.sub = null; run.payment = { short: Math.max(0, (Core.nextPayment(run) || { amount: 0 }).amount - run.cash) }; run.final = { success: false, score: 0, stamps: run.stamps, day: run.day, short: run.payment.short, body: ['판을 포기했습니다. 갱구는 잠겼고 다음 보름에 다시 열립니다.'] }; run.phase = 'final'; renderOverlay(); }); });
+  on('oRestartTut', function () { askConfirm(run && inProgress(run) ? '지금 계약을 버리고 첫 계약 안내로 새로 시작하시겠습니까? 버린 계약은 진 계약으로 셉니다.' : '첫 계약 안내(정해진 층)로 시작하시겠습니까?', function () { if (ui.title && ui.save) run = ui.save.run; startNewRun(true); }); });
+  on('oGiveUp', function () { askConfirm('계약을 포기하시겠습니까? 계약이 해지됩니다.', function () { ui.sub = null; run.payment = { short: Math.max(0, (Core.nextPayment(run) || { amount: 0 }).amount - run.cash) }; run.final = { success: false, score: 0, stamps: run.stamps, day: run.day, short: run.payment.short, body: ['계약을 포기했습니다. 갱구는 잠겼고 다음 보름에 다시 열립니다.'] }; run.phase = 'final'; renderOverlay(); }); });
   on('oClose', function () { ui.sub = null; renderOverlay(); });
   on('oTitle', showTitle);
   on('tCont', function () { var sv = loadSave(); if (sv) resumeRun(sv); else { ui.save = null; renderOverlay(); } });
