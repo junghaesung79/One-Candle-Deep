@@ -1686,6 +1686,13 @@ function finalHtml() {
   ui.finalAt = performance.now();
   return h;
 }
+// 도구 카드 앞면(어두운 돌 카드): 종류 띠, 희귀도 보석, 희귀도 빛이 도는 그림 창(4배), 나무 이름판, 파인 설명 칸
+function toolCardFace(t, name, unk) {
+  return '<div class="ax">' + axisName(t) + '</div><div class="gem" title="' + esc(t.rarity || '') + '"></div>' +
+    '<div class="art">' + iconHtml('icons.' + t.icon, 64) + '</div>' +
+    '<div class="plate' + (unk ? ' unknown' : '') + '">' + esc(name) + '</div>' +
+    '<div class="ds">' + esc(t.desc) + '</div>';
+}
 function shopHtml(merchant) {   // 상점: 판매대 뒤 심 씨, 판매대 위에 세운 도구 카드. 카드를 누르거나 아래 값표를 누르면 삽니다
   var S = merchant ? run.room : run.shop, np = Core.nextPayment(run), G = Core.goalInfo(run);
   var eve = !merchant && np && np.day === run.day + 1;
@@ -1701,18 +1708,15 @@ function shopHtml(merchant) {   // 상점: 판매대 뒤 심 씨, 판매대 위�
   var RN = { '일반': 1, '고급': 2, '희귀': 3, '합침': 4 };
   S.stock.forEach(function (id, i) {
     var pos = ' style="left:' + (446 + i * 188) + 'px"';
-    if (!id) { h += '<div class="scard empty"' + pos + '><div class="emp">빈 자리</div></div>'; return; }
+    if (!id) { h += '<div class="tcard scard empty"' + pos + '><div class="emp">빈 자리</div></div>'; return; }
     var t = Core.TOOL_BY_ID[id];
-    if (S.sold[i]) { h += '<div class="scard sold"' + pos + rarAttr(id) + '><div class="win">' + iconHtml('icons.' + t.icon, 48) + '</div><div class="nm">' + esc(tName(id)) + '</div><div class="soldStamp">팔렸습니다</div></div>'; return; }
+    if (S.sold[i]) { h += '<div class="tcard scard sold"' + pos + rarAttr(id) + '>' + toolCardFace(t, tName(id), false) + '<div class="soldStamp">팔렸습니다</div></div>'; return; }
     var pr = Core.priceOf(run, id, merchant), can = run.cash >= pr, left = run.cash - pr;
     var short = np ? Math.max(0, np.amount - left) : 0;
     var warn = np && np.day === run.day + (merchant ? 0 : 1) && left < np.amount;
     var unk = t.kind === 'passive' && !codex.seen[id];
-    h += '<div class="scard' + (can ? '' : ' poor') + '" data-buy="' + i + '" data-tool="' + id + '"' + rarAttr(id) + pos + '>' +
-      '<div class="top"><span>' + axisName(t) + '</span><b>' + esc(t.rarity || '') + '</b></div>' +
-      '<div class="win">' + iconHtml('icons.' + t.icon, 48) + '</div>' +
-      '<div class="nm' + (unk ? ' unknown' : '') + '">' + esc(t.kind === 'passive' ? tName(id) : t.name) + '</div>' +
-      '<div class="ds">' + esc(t.desc) + '</div>' +
+    h += '<div class="tcard scard' + (can ? '' : ' poor') + '" data-buy="' + i + '" data-tool="' + id + '"' + rarAttr(id) + pos + '>' +
+      toolCardFace(t, t.kind === 'passive' ? tName(id) : t.name, unk) +
       (can && warn && short > 0 ? '<div class="wn">사면 ' + (merchant ? '오늘' : '내일') + ' 도장 값이 ' + fmt(short) + ' 모자랍니다</div>' : '') +
       '<button class="tag" ' + (can ? '' : 'disabled ') + 'data-buyb="' + i + '" aria-label="사기 ' + fmt(pr) + '">' + iconHtml('coins', 16) + '<span class="px">' + fmt(pr) + '</span></button></div>';
   });
@@ -2103,15 +2107,16 @@ function boxHtml() {
   var h = '<div class="dim" style="background:rgba(11,10,16,0.78)"></div><div class="dlg" style="width:860px"><h2 style="display:flex;align-items:center;gap:8px">' + iconHtml('icons.box', 32) + esc(TEXT.box.title) + (B.scorch ? ' <span class="badge">그을림</span>' : '') + '</h2>';
   h += (tipNote('box') || (B.cons ? tipNote('cons') : '')) + '<div class="quote">구조꾼 곽 씨: "' + esc(B.quote) + '"</div>';
   if (nPick) {
-    h += '<div style="display:flex;gap:14px;margin-top:10px">';
+    h += '<div class="cardRow">';
     B.opts.forEach(function (id, i) {
       var t = Core.TOOL_BY_ID[id];
-      h += '<div class="fork panel' + (ui.boxSel === i ? ' sel' : '') + '" data-boxpick="' + i + '" data-tool="' + id + '"' + rarAttr(id) + ' style="min-height:170px;position:relative">' + iconHtml('icons.' + t.icon, 48) +
-        '<div class="nm' + (codex.seen[id] ? '' : ' unknown') + '">' + esc(tName(id)) + '</div><div class="note" style="margin-bottom:6px">' + axisName(t) + ' · ' + t.rarity + ' · 상점 값 ' + fmt(t.price) + '</div><div class="tx">' + esc(t.desc) + '</div>' + (CONFIG.features.fusion && !run.tutorial && isPart(id) ? '<div class="acc" style="font-size:12px;margin-top:6px">' + esc(TEXT.fuse.boxHint) + '</div>' : '') + '</div>';
+      h += '<div class="cardCol"><div class="tcard' + (ui.boxSel === i ? ' sel' : '') + '" data-boxpick="' + i + '" data-tool="' + id + '"' + rarAttr(id) + '>' + toolCardFace(t, tName(id), !codex.seen[id]) + '</div>' +
+        (CONFIG.features.fusion && !run.tutorial && isPart(id) ? '<div class="hint">' + esc(TEXT.fuse.boxHint) + '</div>' : '') + '</div>';
     });
-    if (B.cons) { var bk = Core.CONS_BY_ID[B.cons.id], have = Core.consumableCount(run, B.cons.id);   // 소모품 묶음 카드: 점선 테두리
-      h += '<div class="fork panel consCard' + (selCons ? ' sel' : '') + '" data-boxpick="' + B.opts.length + '" data-cons="' + B.cons.id + '" style="min-height:170px;position:relative">' + iconHtml('icons.' + bk.icon, 48) +
-        '<div class="nm">' + esc(bk.name) + ' <span class="px">×' + B.cons.n + '</span></div><div class="note" style="margin-bottom:6px">' + esc(TEXT.cons.boxNote) + (have ? ' · ' + esc(TEXT.cons.have.replace('{n}', have)) : '') + '</div><div class="tx">' + esc(bk.desc) + '</div></div>'; }
+    if (B.cons) { var bk = Core.CONS_BY_ID[B.cons.id], have = Core.consumableCount(run, B.cons.id);   // 소모품 묶음 카드: 흙빛 테두리
+      h += '<div class="cardCol"><div class="tcard cons' + (selCons ? ' sel' : '') + '" data-boxpick="' + B.opts.length + '" data-cons="' + B.cons.id + '">' +
+        '<div class="ax">' + esc(TEXT.cons.boxNote) + '</div><div class="art">' + iconHtml('icons.' + bk.icon, 64) + '</div><div class="cnt px">×' + B.cons.n + '</div><div class="plate">' + esc(bk.name) + '</div><div class="ds">' + esc(bk.desc) + '</div></div>' +
+        (have ? '<div class="hint" style="color:#c9c3d6">' + esc(TEXT.cons.have.replace('{n}', have)) + '</div>' : '') + '</div>'; }
     h += '</div>';
   } else h += '<div class="note" style="margin-top:10px">쓸 만한 도구는 이미 다 가졌습니다</div>';
   if (full && nPick) {
@@ -2184,12 +2189,10 @@ function giftHtml() {
   if (stampR) h += tipNote('gift');
   h += '<div class="quote">중개인 구 실장: "' + esc(q) + '"</div>' + (stampR && full ? '<div class="note" style="margin-top:6px">' + esc(TEXT.reward.full) + '</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' +
       run.owned.map(function (id) { var t = Core.TOOL_BY_ID[id], rm = Core.canRemove(run, id, false); return '<button data-psell="' + id + '"' + (rm ? '' : ' disabled') + ' style="display:flex;align-items:center;gap:4px;padding:4px 8px">' + iconHtml('icons.' + t.icon, 16) + esc(t.name) + ' 팔기 +' + fmt(Core.sellPrice(run, id)) + '</button>'; }).join('') +
-      (run.consumables || []).map(function (e) { var k = Core.CONS_BY_ID[e.id]; return '<button data-gdrop="' + e.id + '" style="display:flex;align-items:center;gap:4px;padding:4px 8px">' + iconHtml('icons.' + k.icon, 16) + esc(k.name) + ' ×' + e.n + ' 버리기</button>'; }).join('') + '</div>' : '') + '<div style="display:flex;gap:14px;margin-top:10px;' + (stampR && full ? 'opacity:0.45' : '') + '">';
+      (run.consumables || []).map(function (e) { var k = Core.CONS_BY_ID[e.id]; return '<button data-gdrop="' + e.id + '" style="display:flex;align-items:center;gap:4px;padding:4px 8px">' + iconHtml('icons.' + k.icon, 16) + esc(k.name) + ' ×' + e.n + ' 버리기</button>'; }).join('') + '</div>' : '') + '<div class="cardRow"' + (stampR && full ? ' style="opacity:0.45"' : '') + '>';
   run.giftOpts.forEach(function (id, i) {
     var t = Core.TOOL_BY_ID[id];
-    h += '<div class="fork panel' + (ui.sel === i ? ' sel' : '') + '" data-gift="' + i + '"' + rarAttr(id) + ' style="min-height:210px;position:relative">' + iconHtml('icons.' + t.icon, 48) +
-      '<div class="nm' + (codex.seen[id] ? '' : ' unknown') + '">' + esc(tName(id)) + '</div><div class="note" style="margin-bottom:6px">' + axisName(t) + ' · 상점 값 ' + fmt(t.price) + '</div><div class="tx">' + esc(t.desc) + '</div>' +
-      '</div>';
+    h += '<div class="tcard' + (ui.sel === i ? ' sel' : '') + '" data-gift="' + i + '"' + rarAttr(id) + '>' + toolCardFace(t, tName(id), !codex.seen[id]) + '</div>';
   });
   var ownRow = stampR && full ? '' : '<span class="giftOwn"><span class="lbl">가진 도구 ' + Core.slotsUsed(run) + '/' + Core.slotsOf(run) + '</span>' + run.owned.map(function (id) { return '<span class="slot"' + rarAttr(id) + ' title="' + esc(tName(id)) + '">' + iconHtml('icons.' + Core.TOOL_BY_ID[id].icon, 16) + '</span>'; }).join('') + (run.consumables || []).map(function (e) { var k = Core.CONS_BY_ID[e.id]; return '<span class="slot cons" style="cursor:default" title="' + esc(k.name) + ' ×' + e.n + '">' + iconHtml('icons.' + k.icon, 16) + '</span>'; }).join('') + '</span>';   // 엮이는 도구를 고르려면 지금 가진 것이 보여야 해요(reviews/21 5). 칸이 차서 팔기 줄이 있으면 그 줄이 대신해요
   h += '</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">' + ownRow + '<span style="display:flex;gap:10px;margin-left:auto">' +

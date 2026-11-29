@@ -431,28 +431,32 @@ button.coachOn { border-color: #ffd25a; color: #ffd25a; background: #3a3220; ani
   .shopBub { position: absolute; left: 214px; top: 48px; width: 192px; background: #efe7d6; color: #1a120b; border: 2px solid #0b0a10; box-shadow: 4px 4px 0 rgba(5,4,8,0.6); padding: 8px 10px; font-size: 14px; line-height: 20px; font-weight: 700; z-index: 2; }
   .shopBub b { display: block; font-size: 12px; color: #6b4a2a; }
   .shopBub:after { content: ''; position: absolute; left: -14px; top: 54px; border: 6px solid transparent; border-right-color: #0b0a10; }
-  .scard { --rc: #7c7889; position: absolute; top: 14px; width: 176px; height: 234px; background: #241f2c; border: 2px solid #0b0a10; box-sizing: border-box; cursor: pointer; z-index: 2; transition: transform 0.08s steps(2);
+  .tcard { --rc: #7c7889; position: relative; flex: none; width: 176px; height: 234px; background: #241f2c; border: 2px solid #0b0a10; box-sizing: border-box; cursor: pointer; z-index: 2; transition: transform 0.08s steps(2);
            box-shadow: inset 0 0 0 3px var(--rc), inset 0 0 0 5px #15121b, inset 7px 7px 0 rgba(255,244,220,0.05), 4px 4px 0 rgba(5,4,8,0.5); }
-  .scard[data-rar="2"] { --rc: #4f9a4a; } .scard[data-rar="3"] { --rc: #3d7fd9; } .scard[data-rar="4"] { --rc: #9b6fd6; } .scard[data-rar="5"] { --rc: #d9a62a; }
-  .scard:hover { transform: translateY(-8px); box-shadow: inset 0 0 0 3px #ffd25a, inset 0 0 0 5px #15121b, inset 7px 7px 0 rgba(255,244,220,0.06), 4px 12px 0 rgba(5,4,8,0.5); }
-  .scard .top { position: absolute; left: 12px; right: 12px; top: 10px; display: flex; justify-content: space-between; font-size: 12px; color: #a59fb3; }
-  .scard .top b { color: var(--rc); }
-  .scard .win { position: absolute; left: 58px; top: 30px; width: 60px; height: 60px; background: #15121b; border: 2px solid #0b0a10; box-sizing: border-box; box-shadow: inset 2px 2px 0 rgba(0,0,0,0.6), inset -2px -2px 0 #2e2938; display: flex; align-items: center; justify-content: center; }
-  .scard .nm { position: absolute; left: 8px; right: 8px; top: 98px; text-align: center; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .scard .ds { position: absolute; left: 14px; right: 14px; top: 122px; font-size: 12px; line-height: 16px; color: #d9d3e2; max-height: 80px; overflow: hidden; }
-  .scard .wn { position: absolute; left: 10px; right: 10px; bottom: 22px; font-size: 12px; line-height: 15px; color: #ff8a7a; text-align: center; }
-  .scard .tag { position: absolute; left: 50%; bottom: -16px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 5px 12px 5px 8px; white-space: nowrap; z-index: 3;
+  .tcard[data-rar="2"] { --rc: #4f9a4a; } .tcard[data-rar="3"] { --rc: #3d7fd9; } .tcard[data-rar="4"] { --rc: #9b6fd6; } .tcard[data-rar="5"] { --rc: #d9a62a; }
+  .scard { position: absolute; top: 14px; }   /* 상점 카드는 판매대 위에 세워요 */
+  .tcard.sel, .tcard:hover { transform: translateY(-8px); box-shadow: inset 0 0 0 3px #ffd25a, inset 0 0 0 5px #15121b, inset 7px 7px 0 rgba(255,244,220,0.06), 4px 12px 0 rgba(5,4,8,0.5); }
+  .tcard { height: 248px; }
+  .tcard[data-rar="1"], .tcard:not([data-rar]) { --rt: #2a2633; } .tcard[data-rar="2"] { --rt: #1f3a24; } .tcard[data-rar="3"] { --rt: #16284a; } .tcard[data-rar="4"] { --rt: #2e1f44; } .tcard[data-rar="5"] { --rt: #3a2e10; }
+  .tcard .ax { position: absolute; left: 10px; top: 8px; font-size: 12px; color: #c9c3d6; background: #15121b; padding: 1px 6px; border: 2px solid #0b0a10; }
+  .tcard .gem { position: absolute; right: 11px; top: 10px; width: 10px; height: 10px; background: var(--rc); transform: rotate(45deg); box-shadow: inset 2px 2px 0 rgba(255,255,255,0.35), 0 0 0 2px #0b0a10; }
+  .tcard .art { position: absolute; left: 10px; right: 10px; top: 30px; height: 76px; background: repeating-linear-gradient(90deg, transparent 0 6px, rgba(255,255,255,0.04) 6px 8px), var(--rt, #2a2633); border: 2px solid #0b0a10; box-sizing: border-box; box-shadow: inset 2px 2px 0 rgba(0,0,0,0.5), inset -2px -2px 0 rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; }
+  .tcard .plate { position: absolute; left: 4px; right: 4px; top: 110px; height: 24px; background: #3a2f24; border-top: 2px solid #0b0a10; border-bottom: 2px solid #0b0a10; box-shadow: inset 0 2px 0 #5a4a3a; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #fff4dc; white-space: nowrap; overflow: hidden; }
+  .tcard .plate.unknown { color: #a59fb3; }
+  .tcard .ds { position: absolute; left: 10px; right: 10px; top: 140px; height: 78px; font-size: 12px; line-height: 16px; color: #e9dfc8; background: #1a1620; padding: 4px 6px; box-sizing: border-box; box-shadow: inset 2px 2px 0 rgba(0,0,0,0.45); overflow: hidden; }
+  .tcard .wn { position: absolute; left: 10px; right: 10px; bottom: 30px; background: #2a1214; padding: 2px 0; font-size: 12px; line-height: 15px; color: #ff8a7a; text-align: center; }
+  .tcard .tag { position: absolute; left: 50%; bottom: -16px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 5px 12px 5px 8px; white-space: nowrap; z-index: 3;
                 background: #6b4a12; color: #fff4c2; box-shadow: inset 2px 2px 0 #c9a227, inset -2px -2px 0 #3a2608; }
-  .scard .tag .px { font-size: 14px; }
-  .scard .tag:hover { background: #82591a; box-shadow: inset 2px 2px 0 #f2c14e, inset -2px -2px 0 #3a2608; }
-  .scard .tag:active:not(:disabled) { transform: translateX(-50%) translateY(1px); }
-  .scard .tag:disabled { background: #1f1c26; color: #6f6880; box-shadow: inset 2px 2px 0 #2e2938; }
-  .scard.poor { cursor: default; } .scard.poor:hover { transform: none; box-shadow: inset 0 0 0 3px var(--rc), inset 0 0 0 5px #15121b, 4px 4px 0 rgba(5,4,8,0.5); }
-  .scard.poor .ds, .scard.poor .nm { color: #8f86a3; }
-  .scard.sold { cursor: default; filter: saturate(0.3) brightness(0.6); } .scard.sold:hover { transform: none; }
-  .scard .soldStamp { position: absolute; left: 22px; right: 22px; top: 140px; text-align: center; font-size: 18px; font-weight: 700; color: #e5484d; border: 3px solid #e5484d; padding: 4px 0; transform: rotate(-10deg); }
-  .scard.empty { cursor: default; background: rgba(20,18,26,0.6); box-shadow: inset 0 0 0 2px #2a2633; } .scard.empty:hover { transform: none; }
-  .scard .emp { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #5d5868; font-size: 14px; }
+  .tcard .tag .px { font-size: 14px; }
+  .tcard .tag:hover { background: #82591a; box-shadow: inset 2px 2px 0 #f2c14e, inset -2px -2px 0 #3a2608; }
+  .tcard .tag:active:not(:disabled) { transform: translateX(-50%) translateY(1px); }
+  .tcard .tag:disabled { background: #1f1c26; color: #6f6880; box-shadow: inset 2px 2px 0 #2e2938; }
+  .tcard.poor { cursor: default; } .tcard.poor:hover { transform: none; box-shadow: inset 0 0 0 3px var(--rc), inset 0 0 0 5px #15121b, 4px 4px 0 rgba(5,4,8,0.5); }
+  .tcard.poor { filter: saturate(0.55); } .tcard.poor .ds, .tcard.poor .plate { color: #8f86a3; }
+  .tcard.sold { cursor: default; filter: saturate(0.3) brightness(0.6); } .tcard.sold:hover { transform: none; }
+  .tcard .soldStamp { position: absolute; left: 22px; right: 22px; top: 150px; background: rgba(26,22,32,0.85); text-align: center; font-size: 18px; font-weight: 700; color: #e5484d; border: 3px solid #e5484d; padding: 4px 0; transform: rotate(-10deg); }
+  .tcard.empty { cursor: default; background: rgba(20,18,26,0.6); box-shadow: inset 0 0 0 2px #2a2633; } .tcard.empty:hover { transform: none; box-shadow: inset 0 0 0 2px #2a2633; }
+  .tcard .emp { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #5d5868; font-size: 14px; }
   .shopLow { display: flex; gap: 16px; flex: 1; min-height: 0; margin-top: 22px; }
   .shopOwn { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; min-height: 0; }
   .shopOwn .ownList { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; align-content: start; }
@@ -460,6 +464,12 @@ button.coachOn { border-color: #ffd25a; color: #ffd25a; background: #3a3220; ani
   #shopDesc { flex: 1; min-height: 60px; padding: 8px 10px; font-size: 12px; line-height: 18px; overflow: hidden; }
   .shopBtns { display: flex; gap: 8px; align-items: center; flex: none; }
   .shopBtns #oDay, .shopBtns #oLeave { font-size: 16px; padding: 10px 22px; }
+  .cardRow { display: flex; gap: 24px; justify-content: center; margin: 18px 0 8px; align-items: flex-start; }
+  .cardRow .tcard { height: 248px; }
+  .cardCol { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .cardCol .hint { width: 176px; font-size: 12px; line-height: 16px; color: #ffd25a; text-align: center; }
+  .tcard.cons { --rc: #c9b49c; --rt: #2e2618; }
+  .tcard .cnt { position: absolute; right: 18px; top: 82px; font-size: 12px; color: #fff4c2; text-shadow: 2px 2px 0 #0b0a10; }
 </style>
 </head>
 <body>
