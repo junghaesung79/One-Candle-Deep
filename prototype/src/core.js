@@ -105,7 +105,7 @@ var CONFIG = {
   gradeNames: ['달못 1호 갱', '달못 4호 갱', '달못 9호 갱'],
   nuggetBag: 3, dripPer: 4, dripMax: 120,     // 금 알갱이 주머니, 촛농 받이(reviews/23)
   // 깊이·하루·금고·칸 도구(reviews/23 3.7~3.8): 깊은 주머니, 광차, 곽 씨 표식, 금 이빨, 이자 장부, 저금 단지, 흥정 수첩, 진열대, 선물 보자기, 빈 칸 부적, 한 벌 연장
-  deepPocket: 10, cartRate: 0.85, kwakMarkBack: 0.5, goldTooth: { add: 10, loss: 0.1 }, interest: { per: 5, max: 25 }, piggyGrow: 40,
+  deepPocket: 10, cartRate: 0.85, kwakMarkBack: 0.5, goldTooth: { add: 10, loss: 0.1 }, interest: { per: 10, max: 100 }, piggyGrow: 40,
   haggle: { start: 20, up: 20 }, shelfPlus: 1, giftWrapMul: 2, emptyCharm: 0.15, fullSet: 0.04,
   lensMinMult: 1.5,                          // 감정 렌즈가 켜지는 콤보 배율                           // 성냥 묶음: 불씨일 때 켜면 촛불 +10
   fx: { breakStop: 60, treasureStop: 110, boxStop: 120, mineStop: 140, ringMs: 35, ringMinMs: 12, chainMaxMs: 600, openAnimMs: 120, startChainMs: 600 }
@@ -671,7 +671,7 @@ var TOOLS = [
       on_hurt: function (ctx) { var d = ctx.run.d, n = Math.floor(d.pocket * CONFIG.goldTooth.loss + 1e-6); if (n <= 0) return; ctx.addPocket(-n, 'tooth'); ctx.proc('주머니 -' + n); ctx.log(TEXT.vaultTools.toothLoss.replace('{n}', Core.fmt(n)), 'bad'); }
     } },
   { id: 'interest', axis: '금고', rarity: '고급', name: '이자 장부', short: '이자 장부', price: 200, kind: 'passive', icon: 'interest', sets: ['22'],
-    desc: '밤마다 금고 100당 이자 5가 붙습니다. 하룻밤에 25까지입니다',
+    desc: '밤마다 금고 100당 이자 10이 붙습니다. 하룻밤에 100까지입니다',
     badge: function (ctx) { var run = ctx.run; return Math.min(CONFIG.interest.max, Math.floor(Math.max(0, run.cash) / 100) * CONFIG.interest.per); },
     hooks: { on_night: function (ctx) { var n = Math.min(CONFIG.interest.max, Math.floor(Math.max(0, ctx.run.cash) / 100) * CONFIG.interest.per); if (n > 0) ctx.addVault(n, '이자 장부'); } } },
   { id: 'piggy', axis: '금고', rarity: '일반', name: '저금 단지', short: '저금 단지', price: 110, kind: 'passive', icon: 'bank', sets: ['22'],

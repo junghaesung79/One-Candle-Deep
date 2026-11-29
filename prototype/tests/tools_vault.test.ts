@@ -91,13 +91,13 @@ describe('깊이·하루·금고·칸 도구', () => {
     check(q.d.hp === 2 && q.d.pocketLines.tooth === 30 && q.d.pocket === p.d.pocket - 30, 'lose 10% of pocket when hurt');
   });
 
-  it('이자 장부: 밤마다 금고 100마다 5(최대 25)', () => {
+  it('이자 장부: 밤마다 금고 100마다 10(최대 100)', () => {
     const r = mineRun(7107, ['interest']); r.cash = 430; r.d.pocket = 0;
     Core.debugEndDay(r);
-    check(r.cash === 450, '430 -> +20');
+    check(r.cash === 470, '430 -> +40');
     const q = mineRun(7107, ['interest']); q.cash = 2000; q.d.pocket = 0;
     Core.debugEndDay(q);
-    check(q.cash === 2025, 'cap 25');
+    check(q.cash === 2100, 'cap 100');
   });
 
   it('저금 단지: 밤마다 파는 값 +40, 팔면 처음부터', () => {
