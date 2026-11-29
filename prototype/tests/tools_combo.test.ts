@@ -162,7 +162,7 @@ describe('콤보·발파·열림 도구', () => {
     check(r.d.candle === 60 - 1 + 3, 'candle +3');
   });
 
-  it('달빛 체(v2.2): 열린 칸 10개마다 다음 보물 10%, 최대 두 배', () => {
+  it('선광 체(v2.2): 열린 칸 10개마다 다음 보물 10%, 최대 두 배', () => {
     const r = setup(['moonsieve'], put(WIDE, [[14, 0, 'g'], [13, 0, 'm'], [14, 1, 'm'], [13, 1, 'm']]));
     Core.hit(r, 8, 5);
     check(Core.toolBadge(r, 'moonsieve') === '100', 'charged to 100%');

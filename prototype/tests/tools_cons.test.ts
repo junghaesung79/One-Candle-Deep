@@ -138,7 +138,7 @@ describe('소모품 도구', () => {
     check(Core.consumableCount(r3, 'stub') === 0, 'a melted treasure: none');
   });
 
-  it('도깨비 주머니: 밤마다 가장 많은 소모품 하나(지도 조각은 빼고)', () => {
+  it('알뜰 주머니: 밤마다 가장 많은 소모품 하나(지도 조각은 빼고)', () => {
     Core.applyPreset('v22');
     const r = mineRun(8001, ['goblinbag']);
     Core.addConsumable(r, 'bandage', 2); Core.addConsumable(r, 'stub', 3); Core.addConsumable(r, 'mapscrap', 5);

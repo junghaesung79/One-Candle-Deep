@@ -271,9 +271,9 @@ var TOOLS = [
   { id: 'fuse', axis: '발파', rarity: '일반', name: '긴 도화선', short: '도화선', price: 130, kind: 'passive', icon: 'fuse', sets: ['21'],   // v2.2는 폭파공만(R135)
    
     desc: 'X 칸을 발파하면 두 걸음 안의 다른 X 칸도 함께 터집니다. 촛불은 한 번만 듭니다' },
-  { id: 'refiner', axis: '발파', rarity: '희귀', name: '연금 솥', short: '연금 솥', price: 360, kind: 'passive', icon: 'refiner', sets: ['21', '22'],
+  { id: 'refiner', axis: '발파', rarity: '희귀', name: '사금 접시', short: '사금 접시', price: 360, kind: 'passive', icon: 'refiner', sets: ['21', '22'],
     desc: '발파 한 번에 지뢰가 3개 이상 터지면 터진 자리마다 금 알갱이가 남습니다. 이 금 알갱이로는 콤보가 오르지 않습니다',
-    hooks: { on_blast_mine: function (ctx, ev) { var big = ctx.owns('bigblast'); if (ev.n >= (big ? 1 : CONFIG.refinerMin)) ctx.treasure(ev.x, ev.y, CONFIG.treasureValue[1], big ? '큰 발파' : '연금 솥', { noStreak: !(big && CONFIG.relic.bigStreak) }); } } },   // R33. 큰 발파는 한 개부터, 콤보도 올라요
+    hooks: { on_blast_mine: function (ctx, ev) { var big = ctx.owns('bigblast'); if (ev.n >= (big ? 1 : CONFIG.refinerMin)) ctx.treasure(ev.x, ev.y, CONFIG.treasureValue[1], big ? '큰 발파' : '연금 솥', { noStreak: !(big && CONFIG.relic.bigStreak) }); } } },   // 라벨 '연금 솥'은 화면에 안 뜨는 내부 표지(ui.js가 금 알갱이 그림을 작게 고를 때 비교해요). 도구 이름은 사금 접시. R33. 큰 발파는 한 개부터, 콤보도 올라요
   { id: 'sieve', axis: '발파', rarity: '고급', name: '그을음 체', short: '그을음 체', price: 240, kind: 'passive', icon: 'sieve', sets: ['21', '22'],
     desc: '발파 한 번에 지뢰가 2개 이상 터지면 휩쓸린 보물이 그을리지 않습니다. 제값을 받고 콤보도 오릅니다',
     hooks: { on_blast: function (ctx, ev) { if (ev.mines >= 2 && ev.scorch) { ev.scorch = false; ctx.proc('그을음 없음'); } } } },
@@ -562,7 +562,7 @@ var TOOLS = [
   { id: 'minepairbook', axis: '보물', rarity: '고급', name: '지뢰 짝 장부', short: '짝 장부', price: 200, kind: 'passive', icon: 'twomine', sets: ['22'],
     desc: '지뢰 짝 광맥 층에서 짝을 이룬 지뢰 둘이 한 번의 발파로 함께 터지면 그 자리에 금 알갱이가 남습니다',
     hooks: {
-      on_blast_mine: function (ctx, ev) {   // 같은 발파에서 짝의 둘째가 터질 때 그 자리에 금 알갱이 하나. 연금 솥처럼 이 금 알갱이로는 콤보가 오르지 않아요
+      on_blast_mine: function (ctx, ev) {   // 같은 발파에서 짝의 둘째가 터질 때 그 자리에 금 알갱이 하나. 사금 접시처럼 이 금 알갱이로는 콤보가 오르지 않아요
         var f = ctx.floor(); if (!f || f.rule !== 'minepair') return;
         var b = ctx.run.d.stats.blasts; if (ctx.state.blast !== b) { ctx.state.blast = b; ctx.state.set = {}; }
         ctx.state.set[ev.y * CONFIG.W + ev.x] = 1;
@@ -743,7 +743,7 @@ var TOOLS = [
       var T = f.cells.filter(function (c) { return c.haz === 'treasure' || c.haz === 'chunk'; });
       if (T.length && T.every(function (c) { return c.removed && !c.melted; })) ctx.addConsumable('stub', 1, '보물을 모두 캠');
     } } },
-  { id: 'goblinbag', axis: '소모품', rarity: '희귀', name: '도깨비 주머니', short: '도깨비 주머니', price: 300, kind: 'passive', icon: 'csGoblin', sets: ['22'],
+  { id: 'goblinbag', axis: '소모품', rarity: '희귀', name: '알뜰 주머니', short: '알뜰 주머니', price: 300, kind: 'passive', icon: 'csGoblin', sets: ['22'],
     desc: '밤마다 가장 많이 가진 소모품이 하나 더 생깁니다(지도 조각은 빼고)',
     hooks: { on_shop_open: function (ctx) {   // 수가 같으면 칸에서 앞에 있는 것
       var L = (ctx.run.consumables || []).filter(function (e) { return e.id !== 'mapscrap' && e.n > 0; }); if (!L.length) return;
@@ -779,7 +779,7 @@ var TOOLS = [
   // 합친 도구: 재료 둘을 가진 밤에 곽 씨가 합쳐 줘요. 상점·선물·연장함에는 나오지 않아요. 재료의 효과를 다 가지고 하나가 더 세져요
   { id: 'bigblast', axis: '발파', rarity: '합침', name: '곽 씨의 큰 발파', short: '큰 발파', price: 490, kind: 'passive', icon: 'bigblast', sets: ['22'], fusion: ['refiner', 'sieve'],   // R135: 긴 도화선이 폭파공만의 것이 되어 재료를 바꿈
     desc: '발파로 터진 지뢰 자리마다 금 알갱이가 남고, 이 금 알갱이로도 콤보가 오릅니다. 발파 한 번에 지뢰가 2개 이상 터지면 휩쓸린 보물이 그을리지 않습니다' },
-  { id: 'moontongs', axis: '발파', rarity: '합침', name: '달빛 집게', short: '달빛 집게', price: 550, kind: 'passive', icon: 'moontongs', sets: [], fusion: ['tongs', 'sieve'],   // R135에서 뺌(해체는 해체공만)
+  { id: 'moontongs', axis: '발파', rarity: '합침', name: '명인 집게', short: '명인 집게', price: 550, kind: 'passive', icon: 'moontongs', sets: [], fusion: ['tongs', 'sieve'],   // R135에서 뺌(해체는 해체공만)
     desc: '발파한 X 칸이 지뢰가 아니면 제값으로 꺼냅니다. X 칸이 모두 지뢰가 아니었으면 촛불도 들지 않습니다. 발파 한 번에 지뢰가 2개 이상 터지면 휩쓸린 보물이 그을리지 않습니다' },
   { id: 'toughcharm', axis: '콤보', rarity: '합침', name: '질긴 부적', short: '질긴 부적', price: 400, kind: 'passive', icon: 'toughcharm', sets: ['22'], fusion: ['gloves', 'amulet'],   // R135
     desc: '배짱 장갑과 곽 씨 부적의 효과를 함께 내고, 둘 다 하루에 두 번씩 쓰입니다' },
@@ -790,7 +790,7 @@ var TOOLS = [
   { id: 'ledger', axis: '열림', rarity: '고급', name: '연쇄 장부', short: '장부', price: 230, kind: 'passive', icon: 'ledger', sets: ['21', '22'],   // v2.2에도 되살림(reviews/23 3.3). 효과는 v2.1 그대로
     desc: '한 번에 15칸 이상 열리면 촛불 3을 얻습니다(층에 도착할 때는 빼고)',
     hooks: { on_chain_open: function (ctx, ev) { if (!ev.floorStart && ev.count >= 15) ctx.addCandle(3, '한 번에 ' + ev.count + '칸'); } } },
-  { id: 'moonsieve', axis: '열림', rarity: '고급', name: '달빛 체', short: '달빛 체', price: 180, kind: 'passive', icon: 'moonsieve', sets: ['21', '22'],   // v2.2에도 되살림(reviews/23 3.3). 효과는 v2.1 그대로(층에 도착할 때 열린 칸은 세지 않아요)
+  { id: 'moonsieve', axis: '열림', rarity: '고급', name: '선광 체', short: '선광 체', price: 180, kind: 'passive', icon: 'moonsieve', sets: ['21', '22'],   // v2.2에도 되살림(reviews/23 3.3). 효과는 v2.1 그대로(층에 도착할 때 열린 칸은 세지 않아요)
     desc: '칸이 10개 열릴 때마다 다음 보물 값이 10%씩 오릅니다(최대 두 배). 보물을 캐면 0%로 돌아갑니다',
     badge: function (ctx) { return ctx.state.charge ? ctx.state.charge * 10 : ''; },
     hooks: {
@@ -2759,7 +2759,7 @@ var Core = (function () {
       });
     }
     if (tongs && fizz.length) {   // 해체 집게: 불발 칸을 그냥 깬다(촛불 1, 점화 촛불은 돌려받음)
-      if (cost && charOf(run).id !== 'defuser') addCandle(run, moon && !boom.length ? cost : Math.max(0, cost - fizz.length));   // 달빛 집게: 다 불발이면 촛불이 안 들어요. 해체공은 돌려받지 않아요(R139)
+      if (cost && charOf(run).id !== 'defuser') addCandle(run, moon && !boom.length ? cost : Math.max(0, cost - fizz.length));   // 명인 집게: 다 불발이면 촛불이 안 들어요. 해체공은 돌려받지 않아요(R139)
       fx(run, { t: 'proc', id: moon ? 'moontongs' : 'tongs', icon: moon ? 'moontongs' : 'tongs', label: moon ? '제값으로 꺼냄' : '불발 칸 깨기' });
       fizz.forEach(function (s) { d.stats.breaks++; if (moon) s.fizzle = false; resolveBreak(run, s, { direct: true, mark: 0 }); s.fizzle = false; });
     }
