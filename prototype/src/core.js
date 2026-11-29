@@ -74,8 +74,8 @@ var CONFIG = {
   // 쉬운 것(수만 바꾸는 중심 도구) → 조건이 붙는 것 → 개수를 세거나 판 규칙을 비트는 것. 짝(만드는 도구와 쓰는 도구)은 같은 단계나 쓰는 쪽을 뒤에
   toolStages: [
     ['gloves', 'crown', 'firstdig', 'amulet', 'nuggetbag', 'horseshoe', 'borderline', 'sieve', 'ledger', 'deeppick', 'deeppocket', 'interest', 'giftwrap', 'countlamp', 'herbbag', 'sheet', 'dripdish', 'belt'],
-    ['flint', 'resthand', 'matchtin', 'quickhand', 'refiner', 'wedge', 'sparkbook', 'tireless', 'pick7', 'stubjar', 'regular'],
-    ['lonelamp', 'paireye', 'plumbline', 'triosack', 'lonechest', 'bignum', 'dusk', 'crackedhelm', 'tornsleeve', 'firstknot', 'windguard', 'stairchart', 'fanshovel'],
+    ['flint', 'resthand', 'matchtin', 'quickhand', 'refiner', 'wedge', 'sparkbook', 'tireless', 'pick7', 'stubjar', 'regular', 'chalkcount', 'perfectlog'],
+    ['lonelamp', 'paireye', 'plumbline', 'triosack', 'lonechest', 'bignum', 'dusk', 'crackedhelm', 'tornsleeve', 'firstknot', 'windguard', 'stairchart', 'fanshovel', 'blastbook', 'safesign', 'deepmap'],
     ['charmthread', 'surveybook', 'gravelbox', 'moonsieve', 'bigtumble', 'fusebundle', 'firegloves', 'counterfire', 'sootmap', 'chunkchisel', 'jewelglass', 'tallyrule', 'bandcharm', 'piggy', 'shelf'],
     ['wickshears', 'busyhand', 'kwakbox', 'stubpack', 'bandbox', 'junkbox', 'fadedfuse', 'minepairbook', 'crosspick', 'colsledger', 'gobletstand', 'veincollector', 'apron', 'whetstone', 'fadebrush', 'nervemark'],
     ['shortwick', 'emptycharm', 'fullset', 'mimic', 'haggle', 'lastcard', 'scale', 'dowse', 'atlas', 'matchbundle', 'bundle', 'goblinbag', 'matchchest', 'waistpouch', 'minecart', 'kwakmark', 'goldtooth']
@@ -225,7 +225,7 @@ var TUTORIAL_MUT8 = 'blur';                                // R29 첫 판 Day 8 
 // 도구: 데이터 + 이벤트 훅. 05 문서 v0.3 4장 32종 가운데 프로토타입에 넣은 12종 + 소모품 2종(효과·가격은 05 4장과 같다)
 // 훅 이름: on_day_start, on_floor_enter, on_floor_leave, on_treasure(ev.base/ev.bonus 수정), on_streak_break(ev.to),
 //          on_mine(ev.damage), on_blast(ev: mines, scorch), on_blast_mine(ev.n: 이번 점화에서 터진 지뢰 수), on_chain_open(ev.count), on_break, on_mark_hit
-//          on_ignite_cost(ev.cost, ev.faded: X 칸 동작의 촛불 값), on_shop_open(상점이 열리는 밤), on_floor_enter의 ev.newDeep(그 판에서 가장 깊은 층에 처음)
+//          on_ignite_cost(ev.cost, ev.faded: X 칸 동작의 촛불 값), on_blast_melt(발파로 보물이 녹음), on_shop_open(상점이 열리는 밤), on_floor_enter의 ev.newDeep(그 판에서 가장 깊은 층에 처음)
 //          on_ignite(발파 한 번, 불발·캐릭터 X 동작 포함), on_opened(ev.nums: 이번 행동으로 열린 칸의 숫자), on_chord(ev.opened), on_treasure의 ev.mul(값 배수)·ev.dig(곡괭이로 캠), on_mine의 ev.keepStreak(콤보 안 끊김)
 //          badge(ctx): 도구 그림 오른쪽 아래에 붙는 숫자(쌓기 도구). ''이나 0이면 안 붙어요
 // ctx.proc(라벨)은 계산 연출에 아이콘을 띄운다. 값 변화는 ctx.gain / ctx.addCandle / ctx.streakUp으로만.
@@ -338,6 +338,43 @@ var TOOLS = [
       on_floor_leave: function (ctx, ev) { var f = ctx.floor(), s = ctx.runState(); if (ev.reason === 'collapse' || !f || f.mineHits > 0) return; if ((s.k || 0) < 8) { s.k = (s.k || 0) + 1; ctx.proc('보물 값 +' + s.k * 5 + '%'); } },
       on_mine: function (ctx) { var s = ctx.runState(); if (s.k) { s.k = 0; ctx.proc('처음으로'); } },
       on_treasure: function (ctx, ev) { var k = ctx.runState().k || 0; if (k && !ev.chunk && !ev.tool) ev.bonus += 0.05 * k; }
+    } },
+  // ==== 판 내내 쌓이는 도구(R159, 2026-11-29): 칸 오른쪽 아래 숫자가 셈. 사서 올리는 레벨업은 없어요 ====
+  { id: 'chalkcount', axis: '분필', rarity: '고급', name: '분필 셈판', short: '셈판', price: 190, kind: 'passive', icon: 'chalkcount', sets: ['22'],
+    desc: 'O 표시를 한 칸에서 보물이 나올 때마다 셈이 1 오릅니다. 셈 1마다 보물 값이 1% 높습니다',
+    badge: function (ctx) { return ctx.runState().n || ''; },
+    hooks: {
+      on_mark_hit: function (ctx, ev) { if (ev.mark !== 2 || ev.content !== 'treasure') return; var s = ctx.runState(); s.n = (s.n || 0) + 1; ctx.proc('셈판 ' + s.n); },
+      on_treasure: function (ctx, ev) { var n = ctx.runState().n || 0; if (n && !ev.chunk && !ev.tool) ev.bonus += 0.01 * n; }
+    } },
+  { id: 'blastbook', axis: '발파', rarity: '고급', name: '발파 장부', short: '발파 장부', price: 200, kind: 'passive', icon: 'blastbook', sets: ['22'],
+    desc: '발파로 지뢰를 터뜨릴 때마다 셈이 1 오릅니다. 셈 4마다 X 칸을 누를 때 드는 촛불이 1 줄어듭니다(최소 1). 발파로 보물이 녹으면 셈이 2 줄어듭니다',
+    badge: function (ctx) { return ctx.runState().n || ''; },
+    hooks: {
+      on_blast_mine: function (ctx) { var s = ctx.runState(); s.n = (s.n || 0) + 1; },
+      on_blast_melt: function (ctx) { var s = ctx.runState(); if (s.n) { s.n = Math.max(0, s.n - 2); ctx.proc('발파 장부 −2'); } },
+      on_ignite_cost: function (ctx, ev) { var k = Math.floor((ctx.runState().n || 0) / 4); if (k && ev.cost > 1) { ev.cost = Math.max(1, ev.cost - k); ctx.proc('발파 장부 촛불 −' + k); } }
+    } },
+  { id: 'safesign', axis: '보물', rarity: '고급', name: '무사고 표지판', short: '무사고', price: 200, kind: 'passive', icon: 'safesign', sets: ['22'],
+    desc: '다치지 않고 하루를 마칠 때마다 셈이 1 오릅니다. 셈 1마다 보물 값이 6% 높습니다. 다치면 셈이 0이 됩니다',
+    badge: function (ctx) { return ctx.runState().n || ''; },
+    hooks: {
+      on_hurt: function (ctx) { ctx.state.hurt = true; var s = ctx.runState(); if (s.n) { s.n = 0; ctx.proc('무사고 0일'); } },
+      on_day_end: function (ctx, ev) { if (ctx.state.hurt || ev.reason === 'collapse') return; var s = ctx.runState(); s.n = (s.n || 0) + 1; },
+      on_treasure: function (ctx, ev) { var n = ctx.runState().n || 0; if (n && !ev.chunk && !ev.tool) ev.bonus += 0.06 * n; }
+    } },
+  { id: 'deepmap', axis: '깊이', rarity: '고급', name: '깊은 갱 지도', short: '깊은 지도', price: 190, kind: 'passive', icon: 'deepmap', sets: ['22'],
+    desc: '이 판에서 가장 깊은 층에 처음 내려갈 때마다 셈이 1 오릅니다. 셈 1마다 하루 촛불이 2 늘어납니다',
+    badge: function (ctx) { return ctx.runState().n || ''; },
+    hooks: {
+      on_floor_enter: function (ctx, ev) { if (!ev.newDeep || ev.depth < 2) return; var s = ctx.runState(), d = ctx.run.d; s.n = (s.n || 0) + 1; if (d) { d.candleMax += 2; d.candle += 2; } ctx.proc('깊은 갱 지도 촛불 +2'); }
+    } },
+  { id: 'perfectlog', axis: '보물', rarity: '고급', name: '완벽 일지', short: '완벽 일지', price: 200, kind: 'passive', icon: 'perfectlog', sets: ['22'],
+    desc: '보물을 모두 캐고 지뢰를 한 번도 치지 않은 채 층을 떠날 때마다 셈이 1 오릅니다. 셈 1마다 보물 값이 5% 높습니다',
+    badge: function (ctx) { return ctx.runState().n || ''; },
+    hooks: {
+      on_floor_leave: function (ctx, ev) { var f = ctx.floor(); if (!f || ev.reason === 'collapse' || f.mineHits > 0) return; if (f.cells.some(function (c) { return c.haz === 'treasure' && (!c.removed || c.melted); })) return; var s = ctx.runState(); s.n = (s.n || 0) + 1; ctx.proc('완벽 일지 ' + s.n); },
+      on_treasure: function (ctx, ev) { var n = ctx.runState().n || 0; if (n && !ev.chunk && !ev.tool) ev.bonus += 0.05 * n; }
     } },
   { id: 'apron', axis: '콤보', rarity: '고급', name: '장인 앞치마', short: '앞치마', price: 200, kind: 'passive', icon: 'apron', sets: ['22'],
     desc: '오늘 지뢰를 치기 전까지 4 이상인 숫자를 열면, 다음에 지뢰를 쳐도 콤보가 한 번 끊기지 않습니다',
@@ -2001,7 +2038,7 @@ var Core = (function () {
   function startDay(run) {
     if (run.phase !== 'board' && run.phase !== 'deed' && run.phase !== 'ready' && run.phase !== 'gift') return { ok: false };
     if (run.orders.length && !run.order) chooseOrder(run, 0);
-    var cm = CONFIG.candleMax + (gradePen(run).candle || 0) + (gang(run, 'shallow') ? 10 : 0) - (gang(run, 'rough') ? 10 : 0) + (charOf(run).candleDelta || 0) + keepSum(run, 'candle') + consHoard(run, 'candle');
+    var cm = CONFIG.candleMax + (gradePen(run).candle || 0) + (gang(run, 'shallow') ? 10 : 0) - (gang(run, 'rough') ? 10 : 0) + (charOf(run).candleDelta || 0) + keepSum(run, 'candle') + consHoard(run, 'candle') + (owns(run, 'deepmap') ? 2 * (((run.toolRun || {}).deepmap || {}).n || 0) : 0);
     var hm = Math.max(1, CONFIG.hpMax + keepSum(run, 'hp') + (gradePen(run).hp || 0) + consHoard(run, 'hp'));
     var pay = paymentFor(run.day, run);
     var chunkSrc = pay && (CONFIG.chunks[run.day] || (run.endless ? CONFIG.chunks[CONFIG.days] : null)), chunkSpec = chunkSrc ? Object.assign({}, chunkSrc) : null;   // 끝없는 도장 날은 마지막 도장 날 덩이
@@ -2683,7 +2720,7 @@ var Core = (function () {
     if (CONFIG.fizzle === 'melt' && !tongs) {   // 불이 닿은 보물은 녹아 없어진다(칸이 열리고 주변 숫자가 준다)
       fizz.forEach(function (s) {
         if (s.haz !== 'treasure') return;
-        openRaw(run, s, 0); s.removed = true; s.melted = true; d.stats.melted = (d.stats.melted || 0) + 1;
+        openRaw(run, s, 0); s.removed = true; s.melted = true; d.stats.melted = (d.stats.melted || 0) + 1; emit(run, 'on_blast_melt', { x: s.x, y: s.y });
         hazardRemoved(run, s); if (numAt(f, s) === 0) chainFrom(run, s);
         if (s.box) { f.box.state = 'melted'; log(run, TEXT.box.melt, 'bad'); fx(run, { t: 'boxMelt', x: s.x, y: s.y }); }
         else log(run, TEXT.fizzle.meltName.replace('{name}', TREASURE_NAMES[s.tier]), 'bad');
