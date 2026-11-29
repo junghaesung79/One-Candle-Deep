@@ -1,5 +1,5 @@
 import { Core, CONFIG, TEXT, RULES, MUTATIONS, TUTORIAL, TREASURE_NAMES, CHARACTERS, TOOLS } from './core.js';
-import { SPR, iconHtml } from './sprites.js';
+import { SPR, iconHtml, sprUrl } from './sprites.js';
 
 // ================= 화면, 입력, 연출 (배치·시간: 03_art_ui.md v0.3 3.6, 6장) =================
 var run = null;
@@ -1686,41 +1686,44 @@ function finalHtml() {
   ui.finalAt = performance.now();
   return h;
 }
-function shopHtml(merchant) {
+function shopHtml(merchant) {   // 상점: 판매대 뒤 심 씨, 판매대 위에 세운 도구 카드. 카드를 누르거나 아래 값표를 누르면 삽니다
   var S = merchant ? run.room : run.shop, np = Core.nextPayment(run), G = Core.goalInfo(run);
   var eve = !merchant && np && np.day === run.day + 1;
-  var h = '<div class="dim" style="' + (merchant ? '' : 'background:#14121a') + '"></div><div class="dlg" style="width:1080px;height:636px;display:flex;flex-direction:column;padding:14px 22px;' + (eve ? 'border-color:#c4432b' : '') + '">';
-  h += '<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin-bottom:4px">' + (merchant ? '상인 방 <span class="h2sub">· 광산 안 (산 도구는 바로 효과)</span>' : '<span class="h2sub">지상 · 밤 · </span>상인 심 씨') + (eve ? ' <span class="badge">내일 도장 찍는 날</span>' : '') + '</h2><div style="font-size:16px">' + iconHtml('coins', 16) + ' 금고 <b class="px acc">' + fmt(run.cash) + '</b></div></div>';
-  h += '<div style="font-size:15px;margin-bottom:4px">' + goalLine(run) + '</div>';
+  var h = '<div class="dim" style="' + (merchant ? '' : 'background:#14121a') + '"></div><div class="dlg shopDlg"' + (eve ? ' style="border-color:#c4432b"' : '') + '>';
+  h += '<div class="shopHead"><div><h2>' + (merchant ? '상인 방 <span class="h2sub">· 광산 안 (산 도구는 바로 효과)</span>' : '<span class="h2sub">지상 · 밤 · </span>상인 심 씨') + (eve ? ' <span class="badge">내일 도장 찍는 날</span>' : '') + '</h2><div class="shopGoal">' + goalLine(run) + '</div></div>' +
+    '<div class="shopVault">' + iconHtml('coins', 32) + '<span>금고</span><b class="px">' + fmt(run.cash) + '</b></div></div>';
   var PO = !merchant && Core.payOffInfo(run);
   if (!merchant) h += (PO && PO.ok ? tipNote('payoff') : '') || tipNote('flow') || (S.fuse && S.fuse.length ? tipNote('fuse') : '') || (S.rerolls ? tipNote('reroll') : '');
-  h += '<div class="sub" style="font-size:14px;margin-bottom:8px">상인 심 씨: "' + esc(merchant ? '금고 돈으로만 받아. 산 도구는 지금부터 효과가 나.' : TEXT.shopTalk[run.day % TEXT.shopTalk.length]) + '"</div>';
-  h += '<div style="display:flex;gap:16px;flex:1;min-height:0"><div style="flex:1.6;display:flex;flex-direction:column;gap:6px">';
+  // 가게 장면
+  h += '<div class="shopScene" style="background-image:url(' + sprUrl('shopWall', SPR.shopWall) + ')">';
+  h += '<div class="shopSim">' + iconHtml('merchant', 192) + '</div>';
+  h += '<div class="shopBub"><b>심 씨</b>' + esc(merchant ? '금고 돈으로만 받아. 산 도구는 지금부터 효과가 나.' : TEXT.shopTalk[run.day % TEXT.shopTalk.length]) + '</div>';
+  var RN = { '일반': 1, '고급': 2, '희귀': 3, '합침': 4 };
   S.stock.forEach(function (id, i) {
-    if (!id) { h += '<div class="card panel sold"><div class="t muted">빈 자리</div></div>'; return; }
+    var pos = ' style="left:' + (446 + i * 188) + 'px"';
+    if (!id) { h += '<div class="scard empty"' + pos + '><div class="emp">빈 자리</div></div>'; return; }
     var t = Core.TOOL_BY_ID[id];
-    if (S.sold[i]) { h += '<div class="card panel sold"><div class="ic">' + iconHtml('icons.' + t.icon, 32) + '</div><div class="t"><div class="n">' + esc(tName(id)) + '</div><div class="d">팔렸습니다</div></div></div>'; return; }
+    if (S.sold[i]) { h += '<div class="scard sold"' + pos + rarAttr(id) + '><div class="win">' + iconHtml('icons.' + t.icon, 48) + '</div><div class="nm">' + esc(tName(id)) + '</div><div class="soldStamp">팔렸습니다</div></div>'; return; }
     var pr = Core.priceOf(run, id, merchant), can = run.cash >= pr, left = run.cash - pr;
     var short = np ? Math.max(0, np.amount - left) : 0;
     var warn = np && np.day === run.day + (merchant ? 0 : 1) && left < np.amount;
-    h += '<div class="card panel' + (ui.shopSel === i ? ' sel' : '') + '" data-buy="' + i + '" data-tool="' + id + '"' + rarAttr(id) + ' style="position:relative">' + '<div class="ic">' + iconHtml('icons.' + t.icon, 32) + '</div><div class="t"><div class="n' + (t.kind === 'passive' && !codex.seen[id] ? ' unknown' : '') + '">' + (t.kind === 'passive' ? tName(id) : t.name) +
-      ' <span class="muted" style="font-size:12px;font-weight:400">' + axisName(t) + '</span></div><div class="d">' + esc(t.desc) + '</div>' +
-      (can && warn && short > 0 ? '<div class="note warnTxt">사면 ' + (merchant ? '오늘' : '내일') + ' 도장 값이 ' + fmt(short) + ' 모자랍니다</div>' : '') + '</div><div class="p"' + (can ? '' : ' style="color:#6f6880"') + '>' + fmt(pr) + '</div>' +
-      '<button ' + (can ? '' : 'disabled') + ' data-buyb="' + i + '">사기</button></div>';
+    var unk = t.kind === 'passive' && !codex.seen[id];
+    h += '<div class="scard' + (can ? '' : ' poor') + '" data-buy="' + i + '" data-tool="' + id + '"' + rarAttr(id) + pos + '>' +
+      '<div class="top"><span>' + axisName(t) + '</span><b>' + esc(t.rarity || '') + '</b></div>' +
+      '<div class="win">' + iconHtml('icons.' + t.icon, 48) + '</div>' +
+      '<div class="nm' + (unk ? ' unknown' : '') + '">' + esc(t.kind === 'passive' ? tName(id) : t.name) + '</div>' +
+      '<div class="ds">' + esc(t.desc) + '</div>' +
+      (can && warn && short > 0 ? '<div class="wn">사면 ' + (merchant ? '오늘' : '내일') + ' 도장 값이 ' + fmt(short) + ' 모자랍니다</div>' : '') +
+      '<button class="tag" ' + (can ? '' : 'disabled ') + 'data-buyb="' + i + '" aria-label="사기 ' + fmt(pr) + '">' + iconHtml('coins', 16) + '<span class="px">' + fmt(pr) + '</span></button></div>';
   });
-  if (!merchant) h += '<div style="display:flex;gap:10px;align-items:center"><button id="oReroll" ' + (run.cash >= Core.rerollPrice(run) ? '' : 'disabled') + '>다른 물건 ' + Core.rerollPrice(run) + '</button>' + (CONFIG.shop.cons ? '<span class="note">도구 세 자리만 바뀝니다</span>' : '') + '</div>';
-  else h += '<div style="display:flex;gap:10px;align-items:center"><button id="oService" ' + (!run.room.serviced && run.cash >= Core.servicePrice(run) ? '' : 'disabled') + '>촛불 손질 ' + Core.servicePrice(run) + ': 촛불 +' + CONFIG.shop.merchantService.candle + (run.room.serviced ? ' (했습니다)' : '') + '</button><span class="note">지금 촛불 ' + run.d.candle + '</span></div>';
+  h += '</div>';
+  // 판매대 아래: 가진 것(왼쪽) | 설명·합치기·단추(오른쪽)
   var canSell = !merchant && (CONFIG.features.sellBack || CONFIG.features.toolSell) && (!run.tutorial || Core.slotsUsed(run) >= Core.slotsOf(run));   // 첫 판은 칸이 찼을 때만 팔기(reviews/16)
-  h += '</div><div style="flex:1;display:flex;flex-direction:column;gap:5px;min-height:0"><div class="lbl" data-term="가진 도구">가진 도구 ' + Core.slotsUsed(run) + '/' + Core.slotsOf(run) + (!canSell || !Core.slotsUsed(run) ? '' : CONFIG.features.toolSell ? ' · 심 씨는 상점 값의 ' + (Core.owns(run, 'regular') ? '75%' : '절반') + '에 삽니다' : ' · 되팔면 산 값의 절반입니다') + '</div>';
-  if (!merchant && S.fuse && S.fuse.length) S.fuse.forEach(function (fid, fi) {   // 합치기: 재료 둘을 가진 밤. 곽 씨 말은 첫 칸에만
-    var ft = Core.TOOL_BY_ID[fid], a = Core.TOOL_BY_ID[ft.fusion[0]], b = Core.TOOL_BY_ID[ft.fusion[1]];
-    h += '<div class="panel" style="padding:8px 10px;border-color:#a8781c;flex:none">' + (fi ? '' : '<div class="sub" style="font-size:12px">구조꾼 곽 씨: "' + esc(TEXT.fuse.talk) + '"</div>') + '<div style="display:flex;align-items:center;gap:6px;margin-top:' + (fi ? 0 : 4) + 'px">' + iconHtml('icons.' + a.icon, 16) + '+' + iconHtml('icons.' + b.icon, 16) + '→' + iconHtml('icons.' + ft.icon, 32) +
-      '<b style="flex:1"' + (codex.seen[fid] ? '' : ' class="unknown"') + '>' + esc(tName(fid)) + '</b><button class="primary" data-fuse="' + fid + '" data-tool="' + fid + '">' + TEXT.fuse.button + '</button></div><div class="d" style="font-size:12px;margin-top:2px">' + esc(ft.desc) + '</div></div>';
-  });
+  h += '<div class="shopLow"><div class="shopOwn"><div class="lbl" data-term="가진 도구">가진 도구 ' + Core.slotsUsed(run) + '/' + Core.slotsOf(run) + (!canSell || !Core.slotsUsed(run) ? '' : CONFIG.features.toolSell ? ' · 심 씨는 상점 값의 ' + (Core.owns(run, 'regular') ? '75%' : '절반') + '에 삽니다' : ' · 되팔면 산 값의 절반입니다') + '</div>';
   h += '<div class="ownList">';   // 가진 도구·소모품·유물: 넘치면 이 안에서만 스크롤해요(줄이 눌려 겹치지 않게)
   run.owned.forEach(function (id) {
     var t = Core.TOOL_BY_ID[id], rm = Core.canRemove(run, id, false);
-    h += '<div class="card panel" style="padding:2px 8px;cursor:grab;min-height:0;align-items:center" data-tool="' + id + '" data-oi="' + run.owned.indexOf(id) + '" draggable="true"' + rarAttr(id) + '><div class="ic" style="width:32px;height:32px;position:relative">' + iconHtml('icons.' + t.icon, 32) + '</div><div class="t"><div class="n" style="font-size:12px">' + t.name + '</div></div>' +   // 효과는 마우스를 올리면 아래 설명 칸에
+    h += '<div class="card panel" style="padding:2px 8px;cursor:grab;min-height:0;align-items:center" data-tool="' + id + '" data-oi="' + run.owned.indexOf(id) + '" draggable="true"' + rarAttr(id) + '><div class="ic" style="width:32px;height:32px;position:relative">' + iconHtml('icons.' + t.icon, 32) + '</div><div class="t"><div class="n" style="font-size:12px">' + t.name + '</div></div>' +   // 효과는 마우스를 올리면 오른쪽 설명 칸에
       (!canSell ? '' : '<button data-sell="' + id + '"' + (rm ? '' : ' disabled title="이걸 빼면 칸이 모자랍니다"') + '>' + (CONFIG.features.toolSell ? '팔기' : '되팔기') + ' +' + Core.sellPrice(run, id) + '</button>') + '</div>';
   });
   (run.consumables || []).forEach(function (e) {   // 소모품: 팔 수 없고 버릴 수만 있어요(돈 0)
@@ -1729,17 +1732,26 @@ function shopHtml(merchant) {
       (merchant ? '' : '<button data-cdrop="' + e.id + '">' + esc(TEXT.cons.drop) + '</button>') + '</div>';
   });
   if (!run.owned.length && !(run.consumables || []).length) h += '<div class="note">아직 없습니다</div>';
-  if ((run.keeps || []).length) {   // 유물: 판 위 오른쪽 칸에만 있던 것을 상점에서도(도구를 고를 때 엮이는 것이 있어요)
+  h += '</div>';
+  if ((run.keeps || []).length) {   // 유물: 도구를 고를 때 엮이는 것이 있어요
     h += '<div class="lbl" style="margin-top:6px">' + esc(TEXT.keep.row) + '</div><div style="display:flex;flex-wrap:wrap;gap:4px 12px">';
     run.keeps.forEach(function (id) { var k = Core.KEEP_BY_ID[id]; h += '<span data-keep="' + id + '" style="display:inline-flex;align-items:center;gap:4px;font-size:12px">' + iconHtml('icons.' + k.icon, 16) + esc(k.name) + '</span>'; });
     h += '</div>';
   }
-  h += '</div>';
   var probe = CONFIG.features.probeBase || Core.owns(run, 'tapper');
-  if (CONFIG.shop.cons) h += '<div class="lbl" style="margin-top:6px" data-term="버튼으로 쓰는 것">버튼으로 쓰는 것</div><div class="note">' + [(probe ? '두드려 보기' : '')].concat(run.cons.map(function (a) { return Core.TOOL_BY_ID[a.id].name + ' ×' + a.n; })).filter(Boolean).join(' · ') + (run.cons.length ? '' : (probe ? ' · ' : '') + '한 번 쓰는 물건은 없습니다') + '</div>';   // v2.2에는 한 번 쓰는 물건이 없어서 이 줄을 빼요(두드려 보기는 청진 망치가 도구 줄에 있어요)
-  h += '<div class="panel" id="shopDesc" style="flex:none;padding:8px 10px;margin-top:auto;min-height:80px;font-size:12px;line-height:18px">' + (ui.shopNote && performance.now() - ui.shopNote.at < 5000 ? ui.shopNote.h : '<span class="muted">물건에 마우스를 올리면 설명이 보입니다.</span>') + '</div></div></div>';   // 방금 사거나 합친 것은 잠깐 설명 칸에
-  h += '<div style="display:flex;justify-content:flex-end;gap:10px;align-items:center;margin-top:8px">' +
-    (PO && PO.ok ? '<button id="oPayOff">남은 도장 모두 찍기 −' + fmt(PO.total) + '</button>' : '') + (merchant ? '<button class="primary" id="oLeave">나가기: 지하 ' + run.room.next + '층(' + RULES[run.room.rule || 'plain'].name + ')</button>' : '<button class="primary" id="oDay">다음 날로</button>') + '</div></div>';
+  if (CONFIG.shop.cons) h += '<div class="lbl" style="margin-top:6px" data-term="버튼으로 쓰는 것">버튼으로 쓰는 것</div><div class="note">' + [(probe ? '두드려 보기' : '')].concat(run.cons.map(function (a) { return Core.TOOL_BY_ID[a.id].name + ' ×' + a.n; })).filter(Boolean).join(' · ') + (run.cons.length ? '' : (probe ? ' · ' : '') + '한 번 쓰는 물건은 없습니다') + '</div>';
+  h += '</div><div class="shopSide">';
+  if (!merchant && S.fuse && S.fuse.length) S.fuse.forEach(function (fid, fi) {   // 합치기: 재료 둘을 가진 밤. 곽 씨 말은 첫 칸에만
+    var ft = Core.TOOL_BY_ID[fid], a = Core.TOOL_BY_ID[ft.fusion[0]], b = Core.TOOL_BY_ID[ft.fusion[1]];
+    h += '<div class="panel" style="padding:8px 10px;border-color:#a8781c;flex:none">' + (fi ? '' : '<div class="sub" style="font-size:12px">구조꾼 곽 씨: "' + esc(TEXT.fuse.talk) + '"</div>') + '<div style="display:flex;align-items:center;gap:6px;margin-top:' + (fi ? 0 : 4) + 'px">' + iconHtml('icons.' + a.icon, 16) + '+' + iconHtml('icons.' + b.icon, 16) + '→' + iconHtml('icons.' + ft.icon, 32) +
+      '<b style="flex:1"' + (codex.seen[fid] ? '' : ' class="unknown"') + '>' + esc(tName(fid)) + '</b><button class="primary" data-fuse="' + fid + '" data-tool="' + fid + '">' + TEXT.fuse.button + '</button></div><div class="d" style="font-size:12px;margin-top:2px">' + esc(ft.desc) + '</div></div>';
+  });
+  h += '<div class="panel" id="shopDesc">' + (ui.shopNote && performance.now() - ui.shopNote.at < 5000 ? ui.shopNote.h : '<span class="muted">가진 도구에 마우스를 올리면 설명이 보입니다.</span>') + '</div>';   // 방금 사거나 합친 것은 잠깐 설명 칸에
+  h += '<div class="shopBtns">' + (!merchant ? '<button id="oReroll" ' + (run.cash >= Core.rerollPrice(run) ? '' : 'disabled') + '>다른 물건 ' + Core.rerollPrice(run) + '</button>' :
+    '<button id="oService" ' + (!run.room.serviced && run.cash >= Core.servicePrice(run) ? '' : 'disabled') + '>촛불 손질 ' + Core.servicePrice(run) + ': 촛불 +' + CONFIG.shop.merchantService.candle + (run.room.serviced ? ' (했습니다)' : '') + '</button>') +
+    '<span style="flex:1"></span>' + (PO && PO.ok ? '<button id="oPayOff">남은 도장 모두 찍기 −' + fmt(PO.total) + '</button>' : '') +
+    (merchant ? '<button class="primary" id="oLeave">나가기: 지하 ' + run.room.next + '층(' + RULES[run.room.rule || 'plain'].name + ')</button>' : '<button class="primary" id="oDay">다음 날로</button>') + '</div>';
+  h += '</div></div></div>';
   return h;
 }
 // 안내서(R124): 목적과 흐름, 기본, 만난 것. 만나지 않은 것은 ???로

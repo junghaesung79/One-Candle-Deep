@@ -275,7 +275,7 @@
   .suGo button { font-size: 20px; padding: 12px 44px; }
   .quote { font-size: 15px; color: #c9c3d6; margin: 8px 0; }
   .card { padding: 8px 10px; display: flex; gap: 10px; align-items: center; cursor: pointer; }
-  #shopDesc { background: #17151d; border-color: #2a2633; }   /* 읽는 칸은 한 단 낮게(판 위 설명 칸과 같게) */
+  #shopDesc { background: #17151d; }   /* 읽는 칸은 한 단 낮게(판 위 설명 칸과 같게) */
   .card .ic { width: 40px; height: 40px; background: #2a2633; display: flex; align-items: center; justify-content: center; flex: none; }
   .card .t { flex: 1; min-width: 0; }
   .card .n { font-size: 15px; font-weight: 700; }
@@ -418,6 +418,48 @@ button.coachOn { border-color: #ffd25a; color: #ffd25a; background: #3a3220; ani
   #stage ::-webkit-scrollbar-track { background: #14121a; }
   #stage ::-webkit-scrollbar-thumb { background: #4a4458; border: 2px solid #14121a; box-shadow: inset 2px 2px 0 #6f6880; }
   #stage ::-webkit-scrollbar-corner { background: #14121a; }
+  /* ===== 상점: 판매대 뒤 심 씨, 판매대 위에 세운 도구 카드(2026-11-29) ===== */
+  .shopDlg { width: 1080px; height: 636px; display: flex; flex-direction: column; padding: 14px 22px 16px; }
+  .shopHead { display: flex; justify-content: space-between; align-items: flex-start; flex: none; }
+  .shopHead h2 { margin: 0 0 2px; font-size: 24px; }
+  .shopGoal { font-size: 14px; color: #efe7d6; }
+  .shopVault { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; background: #1a1410; border: 2px solid #0b0a10; box-shadow: inset 0 0 0 2px #5a3d28, inset 4px 4px 0 rgba(255,244,220,0.05); padding: 4px 14px 4px 8px; clip-path: var(--cut); }
+  .shopVault .px { font-size: 18px; color: #ffd25a; }
+  .shopScene { position: relative; width: 1032px; height: 300px; flex: none; margin-top: 8px; background-size: 1032px 300px; image-rendering: pixelated; border: 2px solid #0b0a10; box-sizing: border-box; }
+  .shopSim { position: absolute; left: 24px; top: 102px; width: 192px; height: 144px; overflow: hidden; }   /* 판매대 아래(다리)는 가려요 */
+  .shopSim img { display: block; }
+  .shopBub { position: absolute; left: 214px; top: 48px; width: 192px; background: #efe7d6; color: #1a120b; border: 2px solid #0b0a10; box-shadow: 4px 4px 0 rgba(5,4,8,0.6); padding: 8px 10px; font-size: 14px; line-height: 20px; font-weight: 700; z-index: 2; }
+  .shopBub b { display: block; font-size: 12px; color: #6b4a2a; }
+  .shopBub:after { content: ''; position: absolute; left: -14px; top: 54px; border: 6px solid transparent; border-right-color: #0b0a10; }
+  .scard { --rc: #7c7889; position: absolute; top: 14px; width: 176px; height: 234px; background: #241f2c; border: 2px solid #0b0a10; box-sizing: border-box; cursor: pointer; z-index: 2; transition: transform 0.08s steps(2);
+           box-shadow: inset 0 0 0 3px var(--rc), inset 0 0 0 5px #15121b, inset 7px 7px 0 rgba(255,244,220,0.05), 4px 4px 0 rgba(5,4,8,0.5); }
+  .scard[data-rar="2"] { --rc: #4f9a4a; } .scard[data-rar="3"] { --rc: #3d7fd9; } .scard[data-rar="4"] { --rc: #9b6fd6; } .scard[data-rar="5"] { --rc: #d9a62a; }
+  .scard:hover { transform: translateY(-8px); box-shadow: inset 0 0 0 3px #ffd25a, inset 0 0 0 5px #15121b, inset 7px 7px 0 rgba(255,244,220,0.06), 4px 12px 0 rgba(5,4,8,0.5); }
+  .scard .top { position: absolute; left: 12px; right: 12px; top: 10px; display: flex; justify-content: space-between; font-size: 12px; color: #a59fb3; }
+  .scard .top b { color: var(--rc); }
+  .scard .win { position: absolute; left: 58px; top: 30px; width: 60px; height: 60px; background: #15121b; border: 2px solid #0b0a10; box-sizing: border-box; box-shadow: inset 2px 2px 0 rgba(0,0,0,0.6), inset -2px -2px 0 #2e2938; display: flex; align-items: center; justify-content: center; }
+  .scard .nm { position: absolute; left: 8px; right: 8px; top: 98px; text-align: center; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .scard .ds { position: absolute; left: 14px; right: 14px; top: 122px; font-size: 12px; line-height: 16px; color: #d9d3e2; max-height: 80px; overflow: hidden; }
+  .scard .wn { position: absolute; left: 10px; right: 10px; bottom: 22px; font-size: 12px; line-height: 15px; color: #ff8a7a; text-align: center; }
+  .scard .tag { position: absolute; left: 50%; bottom: -16px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 5px 12px 5px 8px; white-space: nowrap; z-index: 3;
+                background: #6b4a12; color: #fff4c2; box-shadow: inset 2px 2px 0 #c9a227, inset -2px -2px 0 #3a2608; }
+  .scard .tag .px { font-size: 14px; }
+  .scard .tag:hover { background: #82591a; box-shadow: inset 2px 2px 0 #f2c14e, inset -2px -2px 0 #3a2608; }
+  .scard .tag:active:not(:disabled) { transform: translateX(-50%) translateY(1px); }
+  .scard .tag:disabled { background: #1f1c26; color: #6f6880; box-shadow: inset 2px 2px 0 #2e2938; }
+  .scard.poor { cursor: default; } .scard.poor:hover { transform: none; box-shadow: inset 0 0 0 3px var(--rc), inset 0 0 0 5px #15121b, 4px 4px 0 rgba(5,4,8,0.5); }
+  .scard.poor .ds, .scard.poor .nm { color: #8f86a3; }
+  .scard.sold { cursor: default; filter: saturate(0.3) brightness(0.6); } .scard.sold:hover { transform: none; }
+  .scard .soldStamp { position: absolute; left: 22px; right: 22px; top: 140px; text-align: center; font-size: 18px; font-weight: 700; color: #e5484d; border: 3px solid #e5484d; padding: 4px 0; transform: rotate(-10deg); }
+  .scard.empty { cursor: default; background: rgba(20,18,26,0.6); box-shadow: inset 0 0 0 2px #2a2633; } .scard.empty:hover { transform: none; }
+  .scard .emp { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #5d5868; font-size: 14px; }
+  .shopLow { display: flex; gap: 16px; flex: 1; min-height: 0; margin-top: 22px; }
+  .shopOwn { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; min-height: 0; }
+  .shopOwn .ownList { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; align-content: start; }
+  .shopSide { width: 380px; flex: none; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  #shopDesc { flex: 1; min-height: 60px; padding: 8px 10px; font-size: 12px; line-height: 18px; overflow: hidden; }
+  .shopBtns { display: flex; gap: 8px; align-items: center; flex: none; }
+  .shopBtns #oDay, .shopBtns #oLeave { font-size: 16px; padding: 10px 22px; }
 </style>
 </head>
 <body>

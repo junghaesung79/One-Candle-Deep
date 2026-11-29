@@ -181,6 +181,37 @@ function iconHtml(name, size, cls) {
   var MINER_KEEP = CHAR_DRAW.miner;
   SPR.miner = chr(MINER_KEEP[0], MINER_KEEP[1]);
   SPR.minerBy = {}; CHARACTERS.forEach(function (c) { var d = CHAR_DRAW[c.id]; SPR.minerBy[c.id] = d ? chr(d[0], d[1], d[2]) : chr(MINER_KEEP[0], Object.assign({}, MINER_KEEP[1], { r: c.color })); });
+  // 상인 심 씨(상점 판매대 뒤): 같은 굵은 틀. 납작한 헌팅캡, 동그란 안경, 수염 자국, 흰 셔츠에 쑥색 조끼, 가죽 앞치마, 목에 건 동전 주머니
+  (function () {
+    var g = blank();
+    rect(g, 8, 8, 17, 11, 'f'); rect(g, 17, 8, 17, 11, 'F'); rect(g, 9, 12, 16, 12, 'F');
+    rect(g, 9, 4, 16, 5, 'c'); rect(g, 8, 6, 17, 6, 'c'); rect(g, 6, 7, 18, 7, 'C'); rect(g, 15, 4, 16, 6, 'C'); put(g, 12, 4, 'b');
+    rect(g, 9, 9, 11, 9, 'k'); rect(g, 14, 9, 16, 9, 'k'); put(g, 12, 9, 'k'); put(g, 13, 9, 'k'); put(g, 10, 9, 'G'); put(g, 15, 9, 'G');
+    put(g, 9, 11, 's'); put(g, 11, 11, 's'); put(g, 14, 11, 's'); put(g, 16, 11, 's'); rect(g, 12, 11, 13, 11, 'm');
+    rect(g, 7, 13, 18, 13, 'w'); rect(g, 6, 14, 8, 15, 'w'); rect(g, 17, 14, 19, 15, 'w'); rect(g, 6, 16, 7, 16, 'f'); rect(g, 18, 16, 19, 16, 'f');
+    rect(g, 9, 13, 10, 17, 'v'); rect(g, 15, 13, 16, 17, 'v'); rect(g, 11, 14, 14, 17, 'a'); rect(g, 11, 14, 14, 14, 'A');
+    rect(g, 12, 15, 13, 16, 'y'); put(g, 13, 16, 'Y');
+    rect(g, 9, 18, 11, 20, 'd'); rect(g, 14, 18, 16, 20, 'd');
+    SPR.merchant = mkSprite(rows(outline(g)), { o: '#1a1420', f: '#f0c39a', F: '#c9936a', c: '#5a4a3a', C: '#3a2f24', b: '#8a7a62', k: '#2a2633', G: '#bfe7ef', s: '#a07a62', m: '#7a4a3a', w: '#e9dfc8', v: '#4f6a4a', a: '#8a5a3a', A: '#6b4426', y: '#c9a227', Y: '#8a6a14', d: '#3a3542' });
+  })();
+  // 상점 뒷벽(516×150, 화면에 2배): 판자 벽, 선반 둘과 물건, 걸린 등잔과 계단식 빛, 판매대, 바닥
+  (function () {
+    var W = 516, H = 150, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    function R(x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+    R(0, 0, W, H, '#1e150f');
+    for (var y = 0; y < 124; y += 12) { R(0, y, W, 12, (y / 12) % 2 ? '#221812' : '#1e150f'); R(0, y + 11, W, 1, '#140d08'); }
+    for (var x = 24; x < W; x += 48) R(x, 0, 1, 124, '#140d08');
+    [[30, '#3a3542', 10, 16], [42, '#4f6a4a', 8, 12], [52, '#6b4426', 11, 18], [66, '#c9a227', 7, 10], [108, '#3a3542', 14, 15], [124, '#8a5a3a', 9, 11]].forEach(function (b) { R(b[0], 30 - b[3], b[2], b[3], b[1]); R(b[0], 30 - b[3], b[2], 1, 'rgba(255,240,200,0.14)'); });
+    [[30, '#6b4426', 15, 15], [48, '#5d6270', 9, 19], [60, '#3a3542', 13, 12], [112, '#c9a227', 11, 13], [126, '#4f6a4a', 15, 16]].forEach(function (b) { R(b[0], 74 - b[3], b[2], b[3], b[1]); R(b[0], 74 - b[3], b[2], 1, 'rgba(255,240,200,0.14)'); });
+    R(22, 30, 128, 4, '#5a3d28'); R(22, 34, 128, 2, '#2a1c12'); R(22, 74, 128, 4, '#5a3d28'); R(22, 78, 128, 2, '#2a1c12');
+    var lx = 196, ly = 22;
+    [[64, 'rgba(255,190,110,0.035)'], [46, 'rgba(255,190,110,0.045)'], [30, 'rgba(255,190,110,0.055)'], [16, 'rgba(255,200,120,0.08)']].forEach(function (c) { g.fillStyle = c[1]; for (var yy = -c[0]; yy <= c[0]; yy += 2) { var w = Math.floor(Math.sqrt(c[0] * c[0] - yy * yy) / 2) * 2; g.fillRect(lx - w, ly + yy, w * 2, 2); } });
+    R(lx, 0, 1, 8, '#2a2633'); R(lx - 4, 8, 9, 2, '#3a3542'); R(lx - 3, 10, 7, 7, '#ffd25a'); R(lx - 2, 11, 5, 5, '#fff4c2'); R(lx - 4, 17, 9, 2, '#3a3542');
+    R(0, 124, W, 1, '#0b0a10'); R(0, 125, W, 4, '#a8784a'); R(0, 129, W, 12, '#7a5232'); R(0, 141, W, 3, '#4a3020'); R(0, 144, W, 1, '#0b0a10'); R(0, 145, W, 5, '#121017');
+    for (x = 0; x < W; x += 60) R(x, 129, 1, 12, '#5a3a22');
+    SPR.shopWall = cv;
+  })();
   // 목수가 세운 기둥(R141): 위아래 가로대와 굵은 기둥, 나뭇결과 못
   var PIL = blank();
   for (var y0 = 2; y0 <= 5; y0++) hl(PIL, y0, 2, 21, y0 === 2 ? 'B' : y0 === 5 ? 'd' : 'b');
