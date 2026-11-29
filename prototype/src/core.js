@@ -113,44 +113,44 @@ var CONFIG = {
 
 // 캐릭터(시험). 캐릭터는 X 칸이나 O 칸을 누를 때 하는 일 하나만 바꿔요. 좋고 나쁜 점은 그 행동 안에 담고, 따로 붙는 약점·장점·능력치는 없어요(R135)
 var CHARACTERS = [   // 판 준비 화면의 순서 그대로예요
-  { id: 'miner', name: '광부', line: '곡괭이 한 자루로 여기까지 버텨 온 사람입니다', color: '#c4432b',
-    x: { name: '발파', desc: 'X 칸을 누르면 불을 붙여 터뜨립니다(촛불 4). 지뢰면 주변이 열리고, 보물이면 녹아 없어집니다' },
+  { id: 'miner', name: '광부', line: '달못 탄광이 문 닫던 날까지 막장에 있었습니다', color: '#c4432b',
+    x: { name: '발파', desc: 'X 칸을 누르면 촛불 4를 써서 터뜨립니다. 지뢰면 주변이 열리고, 보물이면 녹아 없어집니다' },
     o: { name: '캐기', desc: 'O는 생각을 적어 둔 표시일 뿐입니다. 누르면 평소처럼 캡니다' },
     weak: '' },
-  { id: 'surveyor', name: '측량사', line: '달못 중개소에서 갱 도면을 그리던 사람입니다', color: '#3e8a8a', surveyPerDay: 2,
-    x: { name: '발파', desc: 'X 칸을 누르면 불을 붙여 터뜨립니다(촛불 4)' },
-    o: { name: '청진', desc: 'O 칸을 누르면 캐기 전에 먼저 두드려 봅니다(촛불 2). 지뢰면 터뜨리지 않고 X로 바꿔 두고, 지뢰가 아니면 그대로 캡니다. 하루 2번까지 쓸 수 있습니다' },
+  { id: 'surveyor', name: '측량사', line: '구 실장은 이 사람이 그린 도면만 믿습니다', color: '#3e8a8a', surveyPerDay: 2,
+    x: { name: '발파', desc: 'X 칸을 누르면 촛불 4를 써서 터뜨립니다' },
+    o: { name: '청진', desc: 'O 칸을 누르면 캐기 전에 촛불 2를 써서 먼저 두드려 봅니다. 지뢰면 터뜨리지 않고 X로 바꿔 두고, 지뢰가 아니면 그대로 캡니다. 하루 2번까지 쓸 수 있습니다' },
     weak: '' },
-  { id: 'foreman', name: '갱 반장', line: '일꾼들을 데리고 남의 갱만 파 오던 사람입니다', color: '#3d6fb8', oSkill: 'crew', crewWage: 10,
-    x: { name: '발파', desc: 'X 칸을 누르면 불을 붙여 터뜨립니다(촛불 4)' },
-    o: { name: '맡기기', desc: 'O 칸은 일꾼에게 맡기고, 촛불 대신 오늘 주머니에서 일당 10을 냅니다(캔 값이 오르면 일당도 같이 오릅니다). 주머니가 모자라면 촛불을 써서 직접 캡니다. 지뢰면 평소처럼 다칩니다' },
+  { id: 'foreman', name: '갱 반장', line: '옛 일꾼들이 아직도 반장님이라고 부릅니다', color: '#3d6fb8', oSkill: 'crew', crewWage: 10,
+    x: { name: '발파', desc: 'X 칸을 누르면 촛불 4를 써서 터뜨립니다' },
+    o: { name: '맡기기', desc: 'O 칸은 일꾼에게 맡기고, 촛불 대신 오늘 주머니에서 일당 10을 냅니다. 캔 값이 오르면 일당도 오릅니다. 주머니가 모자라면 촛불을 써서 직접 캡니다. 지뢰면 평소처럼 다칩니다' },
     weak: '' },
   { id: 'veiner', name: '광맥꾼', line: '한번 잡은 광맥은 끝까지 따라가는 사람입니다', color: '#b84f7a', oSkill: 'vein', veinMineExtra: 1,
-    x: { name: '발파', desc: 'X 칸을 누르면 불을 붙여 터뜨립니다(촛불 4)' },
+    x: { name: '발파', desc: 'X 칸을 누르면 촛불 4를 써서 터뜨립니다' },
     o: { name: '이어 캐기', desc: 'O 칸을 누르면 그 칸과 이어 붙은 O 칸을 차례로 모두 캡니다. 촛불은 첫 칸에만 1이 듭니다. 지뢰를 만나면 거기서 멈추고, 그 지뢰에는 체력이 1 더 줄어듭니다' },
     weak: '' },
-  { id: 'gambler', name: '노름꾼', line: '숫자가 맞다 싶으면 크게 거는 사람입니다', color: '#8e4fa8', innate: ['betchalk'],
-    x: { name: '발파', desc: 'X 칸을 누르면 불을 붙여 터뜨립니다(촛불 4)' },
+  { id: 'gambler', name: '노름꾼', line: '숫자가 맞다 싶으면 크게 겁니다. 심 씨 가게에 외상이 있습니다', color: '#8e4fa8', innate: ['betchalk'],
+    x: { name: '발파', desc: 'X 칸을 누르면 촛불 4를 써서 터뜨립니다' },
     o: { name: '걸기', desc: 'O 칸을 캐서 보물이면 콤보가 한 번에 2개 단계 오릅니다. 지뢰면 체력이 1 더 줄어듭니다' },
     weak: '' },
-  { id: 'defuser', name: '해체공', line: '곽 씨 밑에서 가스 다루는 법을 배운 사람입니다', color: '#4f8a4a', innate: ['tongs'], igniteDelta: 1,
-    x: { name: '해체', desc: 'X 칸을 누르면 조심스럽게 해체합니다(촛불 5). 지뢰면 터뜨리고, 지뢰가 아니면 녹이지 않고 꺼냅니다. 꺼낸 보물은 그을려 값이 절반이고, 쓴 촛불은 돌아오지 않습니다' },
+  { id: 'defuser', name: '해체공', line: '곽 씨 밑에서 가스 빼는 일을 배웠습니다. 손가락이 아홉 개입니다', color: '#4f8a4a', innate: ['tongs'], igniteDelta: 1,
+    x: { name: '해체', desc: 'X 칸을 누르면 촛불 5를 써서 조심스럽게 해체합니다. 지뢰면 터뜨리고, 지뢰가 아니면 녹이지 않고 꺼냅니다. 꺼낸 보물은 그을려 값이 절반이고, 쓴 촛불은 돌아오지 않습니다' },
     o: { name: '캐기', desc: 'O는 생각을 적어 둔 표시일 뿐입니다. 누르면 평소처럼 캡니다' },
     weak: '' },
-  { id: 'jeweler', name: '세공사', line: '보석에 흠 하나 내지 않고 캐내는 사람입니다', color: '#c9a227', oSkill: 'gentle', oExtra: 2, oBonus: 0.5,
-    x: { name: '발파', desc: 'X 칸을 누르면 불을 붙여 터뜨립니다(촛불 4)' },
+  { id: 'jeweler', name: '세공사', line: '시내 금은방에서 원석을 다듬었습니다', color: '#c9a227', oSkill: 'gentle', oExtra: 2, oBonus: 0.5,
+    x: { name: '발파', desc: 'X 칸을 누르면 촛불 4를 써서 터뜨립니다' },
     o: { name: '살살 캐기', desc: 'O 칸은 살살 캐서 촛불이 2 더 듭니다. 보물이면 값이 50% 높습니다. 지뢰면 평소처럼 다칩니다' },
     weak: '' },
-  { id: 'powderman', name: '화약 장수', line: '지뢰도 캐다 팔면 돈이라는 사람입니다', color: '#6a7080', xSkill: 'powder', xCost: 3, powderValue: 10,
-    x: { name: '화약 캐기', desc: 'X 칸을 누르면 터뜨리지 않고 캐냅니다(촛불 3). 지뢰면 화약으로 팔아 10을 받고, 보물을 캔 것처럼 콤보도 오릅니다. 주변 칸은 열리지 않습니다. 지뢰가 아니면 화약을 잘못 다뤄 체력이 1 줄고, 그 칸에 보물이 있었으면 녹습니다' },
+  { id: 'powderman', name: '화약 장수', line: '곽 씨는 이 사람과 한 갱에 들어가지 않습니다', color: '#6a7080', xSkill: 'powder', xCost: 3, powderValue: 10,
+    x: { name: '화약 캐기', desc: 'X 칸을 누르면 촛불 3을 써서 터뜨리지 않고 캐냅니다. 지뢰면 화약으로 팔아 10을 받고, 보물을 캔 것처럼 콤보도 오릅니다. 주변 칸은 열리지 않습니다. 지뢰가 아니면 화약을 잘못 다뤄 체력이 1 줄고, 그 칸에 보물이 있었으면 녹습니다' },
     o: { name: '캐기', desc: 'O는 생각을 적어 둔 표시일 뿐입니다. 누르면 평소처럼 캡니다' },
     weak: '' },
-  { id: 'carpenter', name: '목수', line: '무너지려는 갱도마다 버팀목을 대 온 사람입니다', color: '#9a6532', xSkill: 'prop', xCost: 1,
-    x: { name: '버팀목', desc: 'X 칸을 누르면 그 칸을 흙으로 메우고 기둥을 세웁니다(촛불 1). 그 칸에 무엇이 있었는지는 끝내 알 수 없습니다. 기둥 칸은 열린 칸처럼 지나다닐 수 있습니다' },
+  { id: 'carpenter', name: '목수', line: '달못 갱도 버팀목의 절반은 이 사람이 깎았습니다', color: '#9a6532', xSkill: 'prop', xCost: 1,
+    x: { name: '버팀목', desc: 'X 칸을 누르면 촛불 1로 그 칸을 흙으로 메우고 기둥을 세웁니다. 그 칸에 무엇이 있었는지는 끝내 알 수 없습니다. 기둥 칸은 열린 칸처럼 지나다닐 수 있습니다' },
     o: { name: '캐기', desc: 'O는 생각을 적어 둔 표시일 뿐입니다. 누르면 평소처럼 캡니다' },
     weak: '' },
-  { id: 'blaster', name: '폭파공', line: '화약 냄새가 몸에 밴 사람입니다', color: '#e0782b', innate: ['fuse'],
-    x: { name: '큰 발파', desc: 'X 칸을 누르면 두 걸음 안에 있는 X 칸까지 한꺼번에 터뜨립니다(촛불 4). 함께 터진 X 가운데 지뢰가 아닌 칸이 있으면 그 칸마다 촛불이 4 더 듭니다' },
+  { id: 'blaster', name: '폭파공', line: '귀가 조금 어둡습니다', color: '#e0782b', innate: ['fuse'],
+    x: { name: '큰 발파', desc: 'X 칸을 누르면 촛불 4로 두 걸음 안에 있는 X 칸까지 한꺼번에 터뜨립니다. 함께 터진 X 가운데 지뢰가 아닌 칸이 있으면 그 칸마다 촛불이 4 더 듭니다' },
     o: { name: '캐기', desc: 'O는 생각을 적어 둔 표시일 뿐입니다. 누르면 평소처럼 캡니다' },
     weak: '' }
 ];
@@ -177,14 +177,14 @@ var CHUNK_RULES = ['plain', 'lonely', 'border'];   // 덩이 층은 덩이와 �
 var GANG = [   // 02 6.3(R59 "~ 날" 이름)
   { id: 'smell', name: '냄새가 진한 날', desc: '모든 층에 지뢰가 2개, 보물이 2개 더 묻혀 있습니다' },
   { id: 'quiet', name: '조용한 날', desc: '모든 층에 지뢰가 2개, 보물이 1개 덜 묻혀 있습니다' },
-  { id: 'shallow', name: '바람이 잘 드는 날', desc: '촛불 90으로 시작합니다(평소 80)' },
-  { id: 'rough', name: '공기가 탁한 날', desc: '촛불 70으로 시작합니다. 대신 보물 값이 20% 오릅니다(자갈과 큰 덩이는 뺍니다)' },
-  { id: 'deep', name: '사다리가 튼튼한 날', desc: '계단을 내려갈 때 촛불이 1 + 도착 층만 듭니다(평소 2 + 도착 층)' },
-  { id: 'dry', name: '마른 갱', desc: '발파에 촛불이 3만 듭니다(평소 4)' },
+  { id: 'shallow', name: '바람이 잘 드는 날', desc: '촛불 80이 아니라 90으로 시작합니다' },
+  { id: 'rough', name: '공기가 탁한 날', desc: '촛불 70으로 시작합니다. 대신 자갈과 큰 덩이를 뺀 보물 값이 20% 오릅니다' },
+  { id: 'deep', name: '사다리가 튼튼한 날', desc: '계단을 내려갈 때 촛불이 평소보다 1 덜 듭니다' },
+  { id: 'dry', name: '마른 갱', desc: '발파에 촛불이 4가 아니라 3만 듭니다' },
   { id: 'moon', name: '손이 잘 풀린 날', desc: '콤보가 1단계에서 시작합니다. 끊기면 0단계로 돌아갑니다' },
-  { id: 'ember', name: '불씨가 오래가는 날', desc: '촛불이 꺼진 뒤 불씨가 일곱 번입니다(평소 다섯 번)' },
+  { id: 'ember', name: '불씨가 오래가는 날', desc: '촛불이 꺼진 뒤 불씨가 두 번 더, 일곱 번입니다' },
   { id: 'gravel', name: '자갈이 굵은 날', desc: '자갈 값이 두 배입니다' },
-  { id: 'thin', name: '벽이 얇은 날', desc: '두드려 보기를 4번 쓸 수 있습니다(평소 2번). 촛불은 그대로 2씩 듭니다' },
+  { id: 'thin', name: '벽이 얇은 날', desc: '두드려 보기를 2번 더, 모두 4번 쓸 수 있습니다. 촛불은 그대로 2씩 듭니다' },
   { id: 'idle', name: '곽 씨가 한가한 날', desc: '쓰러져도 주머니의 4분의 1만 잃습니다' },
   { id: 'toss', name: '밤새 바닥이 꺼진 날', desc: '지하 2층에서 시작합니다. 내려가는 촛불은 안 듭니다' },
   { id: 'twin', name: '쌍둥이 지뢰', desc: '모든 층에서 지뢰가 위아래나 옆으로 둘씩 붙어 있습니다. 하나를 찾으면 짝이 바로 옆입니다', good: true }
@@ -193,15 +193,15 @@ var GANG = [   // 02 6.3(R59 "~ 날" 이름)
 // 주문 16종(01 11.3 조건, 02 6.4 문구). 보상 수치는 시세 ×1 기준(05 8.9). 하루 두 장은 서로 다른 묶음(group)에서 뽑는다
 var ORDERS = [
   { id: 'blast4',   group: '발파', text: '발파로 지뢰 4개를 터뜨려 주십시오', goal: 4, reward: { cons: 'powder', n: 2 } },
-  { id: 'chain3',   group: '발파', text: '발파 한 번에 지뢰 3개 이상을 터뜨려 주십시오(불을 붙인 칸도 셉니다)', goal: 1, reward: { pocket: 60 } },
-  { id: 'clean3',   group: '발파', text: '보물을 그을리지 않고 발파를 3번 해 주십시오(불발은 세지 않습니다)', goal: 3, reward: { cons: 'powder', n: 2 } },
+  { id: 'chain3',   group: '발파', text: '발파 한 번에 지뢰 3개 이상을 터뜨려 주십시오', goal: 1, reward: { pocket: 60 } },
+  { id: 'clean3',   group: '발파', text: '지뢰를 터뜨리는 발파를 3번, 보물을 그을리지 않고 해 주십시오', goal: 3, reward: { cons: 'powder', n: 2 } },
   { id: 'streak3',  group: '콤보',   text: '콤보 ×3을 한 번 찍어 주십시오', goal: 1, reward: { candle: 8 } },
   { id: 'deepStreak', group: '콤보', text: '콤보 ×2 이상인 채로 지하 4층에 도착해 주십시오', goal: 1, reward: { pocket: 80 } },
   { id: 'noMine',   group: '콤보',   text: '지뢰를 한 번도 터뜨리지 않고 보물 4개 이상을 캐서 하루를 마쳐 주십시오', goal: 1, reward: { pocket: 100 }, atEnd: true },
   { id: 'xRight',   group: '분필', text: '직접 그은 X 6칸을 맞혀 주십시오. 틀린 X가 나오면 실패입니다', goal: 6, reward: { candle: 6 } },
   { id: 'chalkO',   group: '분필', text: 'O를 그은 칸에서 보물 5개를 캐 주십시오. O 칸에서 지뢰가 나오면 실패입니다', goal: 5, reward: { pocket: 50 } },
   { id: 'bigNum',   group: '분필', text: '4 이상인 숫자와 닿은 칸에서 보물 3개를 캐 주십시오', goal: 3, reward: { pocket: 80 } },
-  { id: 'chain20',  group: '깊이', text: '한 번에 21칸 이상을 열어 주십시오(층에 도착할 때 열리는 것은 세지 않습니다)', goal: 1, reward: { candle: 5 } },
+  { id: 'chain20',  group: '깊이', text: '층에 도착할 때 말고, 한 번에 21칸 이상을 열어 주십시오', goal: 1, reward: { candle: 5 } },
   { id: 'floor5',   group: '깊이', text: '한 층에서 보물 5개를 캐 주십시오', goal: 5, reward: { candle: 6 } },
   { id: 'reach5',   group: '깊이', text: '지하 5층에 도착해 주십시오', goal: 1, reward: { pocket: 60 } },
   { id: 'noProbe',  group: '분필', text: '두드려 보기를 한 번도 쓰지 않고 보물 8개를 캐 주십시오', goal: 8, reward: { pocket: 60 } },
@@ -283,7 +283,7 @@ var TOOLS = [
   { id: 'wedge', axis: '발파', rarity: '고급', name: '울림 쐐기', short: '쐐기', price: 220, kind: 'passive', icon: 'wedge', sets: ['21', '22'],
     desc: '보물이나 지뢰를 없애 옆 숫자가 0이 되면, 그 숫자 칸에서 두 칸 안의 안전한 칸이 함께 열립니다' },
   { id: 'tapper', axis: '발파', rarity: '일반', name: '청진 망치', short: '망치', price: 120, kind: 'passive', icon: 'tapper', sets: [],
-    desc: '하루 두 번 칸을 두드려 지뢰인지 알아봅니다(촛불 2)' },
+    desc: '하루 두 번, 촛불 2를 써서 칸을 두드려 지뢰인지 알아봅니다' },
   // 두루 쓰는 도구(도구 경험 정리, v22)
   { id: 'belt', axis: '', rarity: '희귀', name: '넓은 연장 띠', short: '연장 띠', price: 260, kind: 'passive', icon: 'belt', sets: ['22'],
     desc: '도구 칸이 두 칸 늘어납니다' },
@@ -291,7 +291,7 @@ var TOOLS = [
     desc: '도구를 팔 때 상점에서는 제값을 다 받고, 갱에서 곽 씨에게 넘기면 4분의 3을 받습니다' },
   // 맞바꿈(단점이 있는 것)은 팔 수 있는 도구로(유물에서 옮김, R129). candle·hp·treasureBonus·capPlus는 유물과 같은 칸 이름이라 keepSum이 함께 세요
   { id: 'shortwick', axis: '', rarity: '고급', name: '짧은 심지', short: '짧은 심지', price: 180, kind: 'passive', icon: 'kWick', sets: ['22'],
-    desc: '하루 촛불이 15 줄어듭니다. 대신 보물 값이 25% 높습니다(큰 덩이는 빼고)', candle: -15, treasureBonus: 0.25 },
+    desc: '하루 촛불이 15 줄어듭니다. 대신 큰 덩이를 뺀 보물 값이 25% 높습니다', candle: -15, treasureBonus: 0.25 },
   { id: 'crackedhelm', axis: '콤보', rarity: '일반', name: '금 간 투구', short: '금 간 투구', price: 130, kind: 'passive', icon: 'kCrack', sets: ['22'],
     desc: '체력이 1 줄어듭니다. 대신 콤보가 2개 단계 더 높이까지 오릅니다', hp: -1, capPlus: 2 },
   // 도구 80종의 처음 풀에서 새로 넣은 넷(reviews/23, R121)
@@ -312,7 +312,7 @@ var TOOLS = [
       on_treasure: function (ctx, ev) { if (ev.chunk || ev.tier !== 1) return; ev.base += CONFIG.nuggetBag; }
     } },
   { id: 'dripdish', axis: '', rarity: '일반', name: '촛농 받이', short: '촛농 받이', price: 110, kind: 'passive', icon: 'dripdish', sets: ['22'],
-    desc: '올라가기로 하루를 끝내면 남은 촛불 1당 4씩 금고에 들어옵니다(최대 120)',
+    desc: '올라가기로 하루를 끝내면 남은 촛불 1당 4씩, 120까지 금고에 들어옵니다',
     hooks: {
       on_day_end: function (ctx, ev) { var d = ctx.run.d; if (ev.reason !== 'return' || !d || d.candle <= 0) return; var n = Math.min(CONFIG.dripMax, d.candle * CONFIG.dripPer); d.pocket += n; d.pocketLines.drip = (d.pocketLines.drip || 0) + n; }
     } },
@@ -332,7 +332,7 @@ var TOOLS = [
     badge: function (ctx) { return (ctx.runState().n || 0) % 7; },
     hooks: { on_treasure: function (ctx, ev) { if (!ev.dig) return; var s = ctx.runState(); s.n = (s.n || 0) + 1; if (s.n % 7 === 0) { ev.mul *= 2; ctx.proc('보물 값 ×2'); } } } },
   { id: 'tireless', axis: '콤보', rarity: '고급', name: '쉬지 않는 곡괭이', short: '쉬지 않는', price: 200, kind: 'passive', icon: 'pickgold', sets: ['22'],
-    desc: '지뢰를 한 번도 치지 않고 층을 떠날 때마다 보물 값이 5%씩 오릅니다(최대 40%). 지뢰를 치면 0%로 돌아갑니다',
+    desc: '지뢰를 한 번도 치지 않고 층을 떠날 때마다 보물 값이 5%씩, 40%까지 오릅니다. 지뢰를 치면 0%로 돌아갑니다',
     badge: function (ctx) { var k = ctx.runState().k || 0; return k ? k * 5 : ''; },
     hooks: {
       on_floor_leave: function (ctx, ev) { var f = ctx.floor(), s = ctx.runState(); if (ev.reason === 'collapse' || !f || f.mineHits > 0) return; if ((s.k || 0) < 8) { s.k = (s.k || 0) + 1; ctx.proc('보물 값 +' + s.k * 5 + '%'); } },
@@ -365,7 +365,7 @@ var TOOLS = [
       on_treasure: function (ctx, ev) { var p = ctx.runState().p || 0; if (p && !ev.chunk && !ev.tool) ev.bonus += p / 100; }
     } },
   { id: 'deepmap', axis: '깊이', rarity: '고급', name: '깊은 갱 지도', short: '깊은 지도', price: 190, kind: 'passive', icon: 'deepmap', sets: ['22'],
-    desc: '이번 계약에서 처음 닿는 깊이까지 내려갈 때마다 하루 촛불이 2씩 늘어납니다(지하 2층부터)',
+    desc: '지하 2층부터, 이번 계약에서 처음 닿는 깊이까지 내려갈 때마다 하루 촛불이 2씩 늘어납니다',
     badge: function (ctx) { var n = ctx.runState().n || 0; return n ? '+' + n * 2 : ''; },
     hooks: {
       on_floor_enter: function (ctx, ev) { if (!ev.newDeep || ev.depth < 2) return; var s = ctx.runState(), d = ctx.run.d; s.n = (s.n || 0) + 1; if (d) { d.candleMax += 2; d.candle += 2; } ctx.proc('하루 촛불 +2'); }
@@ -387,14 +387,14 @@ var TOOLS = [
       on_treasure: function (ctx, ev) { var p = ctx.state.p || 0; if (p && !ev.chunk && !ev.tool) ev.bonus += p / 100; }
     } },
   { id: 'wage', axis: '금고', rarity: '고급', name: '일당 봉투', short: '일당 봉투', price: 180, kind: 'passive', icon: 'wage', sets: ['22'],
-    desc: '오늘 보물을 캘 때마다 일당이 2%씩 오릅니다(최대 40%). 올라가기로 하루를 끝내면 오늘 주머니에 그 비율만큼 일당이 더 붙습니다. 쓰러지면 받지 못합니다',
+    desc: '오늘 보물을 캘 때마다 일당이 2%씩, 40%까지 오릅니다. 올라가기로 하루를 끝내면 오늘 주머니에 그 비율만큼 일당이 더 붙습니다. 쓰러지면 받지 못합니다',
     badge: function (ctx) { var p = ctx.state.p || 0; return p ? '+' + p + '%' : ''; },
     hooks: {
       on_treasure: function (ctx, ev) { if (ev.dig) ctx.state.p = Math.min(40, (ctx.state.p || 0) + 2); },
       on_day_end: function (ctx, ev) { var d = ctx.run.d, p = ctx.state.p || 0; if (ev.reason !== 'return' || !d || !p || d.pocket <= 0) return; var n = Math.round(d.pocket * p / 100); ctx.addPocket(n, 'wage'); ctx.proc('주머니 +' + n); }
     } },
   { id: 'combobank', axis: '콤보', rarity: '고급', name: '콤보 저금통', short: '저금통', price: 170, kind: 'passive', icon: 'combobank', sets: ['22'],
-    desc: '콤보가 끊길 때 잃은 단계 하나마다 다음 보물 값이 10%씩 오릅니다(최대 두 배). 그 보물을 캐면 0%로 돌아갑니다',
+    desc: '콤보가 끊길 때 잃은 단계 하나마다 다음 보물 값이 10%씩, 두 배까지 오릅니다. 그 보물을 캐면 0%로 돌아갑니다',
     badge: function (ctx) { var p = ctx.state.p || 0; return p ? '+' + p + '%' : ''; },
     hooks: {
       on_streak_break: function (ctx, ev) { var k = Math.max(0, (ev.from || 0) - Math.max(0, ev.to || 0)); if (k) { ctx.state.p = Math.min(100, (ctx.state.p || 0) + 10 * k); ctx.proc('다음 보물 값 +' + ctx.state.p + '%'); } },
@@ -516,7 +516,7 @@ var TOOLS = [
     desc: '숫자로 확실히 알 수 있는 칸이 없으면 등불이 꺼져 알려 줍니다',
     iconNow: function (run) { return run.d && run.d.floor && run.phase === 'mine' && !Core.sureCells(run).length ? 'lanternOff' : 'lantern'; } },
   { id: 'scale', axis: '정보', rarity: '희귀', name: '보물 저울', short: '저울', price: 300, kind: 'passive', icon: 'scale', sets: ['22'],
-    desc: '층마다 한 번, 숫자 하나를 지뢰 몇 개와 보물 몇 개로 나눠 보여 줍니다(촛불 3)',
+    desc: '층마다 한 번, 촛불 3을 써서 숫자 하나를 지뢰 몇 개와 보물 몇 개로 나눠 보여 줍니다',
     active: { target: 'number', cost: 3, aim: '나눠 볼 숫자 칸을 누르십시오. 촛불이 3 듭니다. 오른쪽 클릭하면 그만둡니다',
               need: '숫자가 보이는 칸을 고르십시오', spent: '보물 저울은 이 층에서 이미 썼습니다' },
     left: function (run) { var d = run.d, s = run.toolState.scale; return d && d.floor ? (s && s.floor === d.floorIdx ? 0 : 1) : null; },
@@ -671,7 +671,7 @@ var TOOLS = [
       on_hurt: function (ctx) { var d = ctx.run.d, n = Math.floor(d.pocket * CONFIG.goldTooth.loss + 1e-6); if (n <= 0) return; ctx.addPocket(-n, 'tooth'); ctx.proc('주머니 -' + n); ctx.log(TEXT.vaultTools.toothLoss.replace('{n}', Core.fmt(n)), 'bad'); }
     } },
   { id: 'interest', axis: '금고', rarity: '고급', name: '이자 장부', short: '이자 장부', price: 200, kind: 'passive', icon: 'interest', sets: ['22'],
-    desc: '밤마다 금고 100당 이자 5가 붙습니다(최대 25)',
+    desc: '밤마다 금고 100당 이자 5가 붙습니다. 하룻밤에 25까지입니다',
     badge: function (ctx) { var run = ctx.run; return Math.min(CONFIG.interest.max, Math.floor(Math.max(0, run.cash) / 100) * CONFIG.interest.per); },
     hooks: { on_night: function (ctx) { var n = Math.min(CONFIG.interest.max, Math.floor(Math.max(0, ctx.run.cash) / 100) * CONFIG.interest.per); if (n > 0) ctx.addVault(n, '이자 장부'); } } },
   { id: 'piggy', axis: '금고', rarity: '일반', name: '저금 단지', short: '저금 단지', price: 110, kind: 'passive', icon: 'bank', sets: ['22'],
@@ -679,13 +679,13 @@ var TOOLS = [
     badge: function (ctx) { var run = ctx.run; var s = run.toolRun && run.toolRun.piggy; return s && s.grow ? '+' + s.grow : ''; },
     hooks: { on_night: function (ctx) { var s = ctx.run.toolRun.piggy || (ctx.run.toolRun.piggy = {}); s.grow = (s.grow || 0) + CONFIG.piggyGrow; } } },   // 본뜬 연장이 베껴도 단지 하나의 값이 올라요
   { id: 'haggle', axis: '금고', rarity: '고급', name: '흥정 수첩', short: '흥정 수첩', price: 190, kind: 'passive', icon: 'haggle', sets: ['22'],
-    desc: '상점의 \'다른 물건\' 값이 40이 아니라 20부터 시작해 20씩 오릅니다(20, 40, 60 …)' },   // rerollPrice
+    desc: '상점의 \'다른 물건\' 값이 40이 아니라 20부터 시작해 20씩 오릅니다' },   // rerollPrice
   { id: 'shelf', axis: '금고', rarity: '고급', name: '진열대', short: '진열대', price: 220, kind: 'passive', icon: 'shelf', sets: ['22'],
     desc: '상점 진열이 한 자리 늘어납니다' },   // shopToolCount. 산 밤에는 다른 물건을 볼 때부터
   { id: 'giftwrap', axis: '금고', rarity: '일반', name: '선물 보자기', short: '선물 보자기', price: 120, kind: 'passive', icon: 'giftwrap', sets: ['22'],
     desc: '도장 선물로 금고 돈을 고르면 두 배를 받습니다' },   // afterPayment의 giftCash
   { id: 'emptycharm', axis: '금고', rarity: '희귀', name: '빈 칸 부적', short: '빈 칸 부적', price: 280, kind: 'passive', icon: 'emptyslot', sets: ['22'],
-    desc: '빈 도구 칸 하나마다 보물 값이 15% 높습니다(이 부적 자리도 빈 칸으로 칩니다)',
+    desc: '빈 도구 칸 하나마다 보물 값이 15% 높습니다. 이 부적이 든 칸도 빈 칸으로 칩니다',
     badge: function (ctx) { var run = ctx.run; return Core.emptySlots(run) * 15 + '%'; },
     hooks: { on_treasure: function (ctx, ev) { if (ev.chunk || ev.tool) return; var n = Core.emptySlots(ctx.run); if (n > 0) { ev.bonus += n * CONFIG.emptyCharm; ctx.proc('빈 칸 ' + n + ' · +' + Math.round(n * CONFIG.emptyCharm * 100) + '%'); } } } },
   { id: 'fullset', axis: '금고', rarity: '고급', name: '한 벌 연장', short: '한 벌 연장', price: 200, kind: 'passive', icon: 'toolset', sets: ['22'],
@@ -704,7 +704,7 @@ var TOOLS = [
     desc: '올라가기로 하루를 끝내면 남은 촛불 5당 몽당초가 하나씩 생깁니다',
     hooks: { on_day_end: function (ctx, ev) { var d = ctx.run.d, n = d ? Math.floor(d.candle / 5) : 0; if (ev.reason === 'return' && n > 0) ctx.addConsumable('stub', n, '남은 촛불 ' + d.candle); } } },
   { id: 'atlas', axis: '소모품', rarity: '희귀', name: '옛 갱도 지도첩', short: '지도첩', price: 280, kind: 'passive', icon: 'csAtlas', sets: ['22'],
-    desc: '그날 지뢰를 한 번도 치지 않은 채 이번 계약에서 처음 닿는 깊이까지 내려가면 지도 조각이 하나 생깁니다(지하 5층부터)',
+    desc: '지하 5층부터, 그날 지뢰를 한 번도 치지 않은 채 이번 계약에서 처음 닿는 깊이까지 내려가면 지도 조각이 하나 생깁니다',
     hooks: { on_floor_enter: function (ctx, ev) { var d = ctx.run.d; if (ev.newDeep && ev.depth >= 5 && d && !d.stats.mines) ctx.addConsumable('mapscrap', 1, '지하 ' + ev.depth + '층 처음'); } } },
   { id: 'matchbundle', axis: '소모품', rarity: '희귀', name: '성냥 다발', short: '성냥 다발', price: 260, kind: 'passive', icon: 'csBundle', sets: ['22'],
     desc: '성냥이 셋 이상일 때 성냥을 쓰면 셋을 한꺼번에 쓰고, 터진 지뢰마다 주변 5×5가 열립니다',
@@ -744,7 +744,7 @@ var TOOLS = [
       if (T.length && T.every(function (c) { return c.removed && !c.melted; })) ctx.addConsumable('stub', 1, '보물을 모두 캠');
     } } },
   { id: 'goblinbag', axis: '소모품', rarity: '희귀', name: '알뜰 주머니', short: '알뜰 주머니', price: 300, kind: 'passive', icon: 'csGoblin', sets: ['22'],
-    desc: '밤마다 가장 많이 가진 소모품이 하나 더 생깁니다(지도 조각은 빼고)',
+    desc: '밤마다 지도 조각을 뺀 소모품 가운데 가장 많이 가진 것이 하나 더 생깁니다',
     hooks: { on_shop_open: function (ctx) {   // 수가 같으면 칸에서 앞에 있는 것
       var L = (ctx.run.consumables || []).filter(function (e) { return e.id !== 'mapscrap' && e.n > 0; }); if (!L.length) return;
       var best = L[0]; L.forEach(function (e) { if (e.n > best.n) best = e; });
@@ -788,10 +788,10 @@ var TOOLS = [
     hooks: { on_treasure: function (ctx, ev) { if (ctx.run.d && ctx.run.d.hp === 1 && !ev.scorch) ctx.addCandle(1, '체력 1'); } } },
   // v2.1에만 있는 도구(수치만 올리는 도구라 재미 보고서에서 뺐어요)
   { id: 'ledger', axis: '열림', rarity: '고급', name: '연쇄 장부', short: '장부', price: 230, kind: 'passive', icon: 'ledger', sets: ['21', '22'],   // v2.2에도 되살림(reviews/23 3.3). 효과는 v2.1 그대로
-    desc: '한 번에 15칸 이상 열리면 촛불 3을 얻습니다(층에 도착할 때는 빼고)',
+    desc: '한 번에 15칸 이상 열리면 촛불 3을 얻습니다. 층에 도착하며 열리는 칸은 세지 않습니다',
     hooks: { on_chain_open: function (ctx, ev) { if (!ev.floorStart && ev.count >= 15) ctx.addCandle(3, '한 번에 ' + ev.count + '칸'); } } },
   { id: 'moonsieve', axis: '열림', rarity: '고급', name: '선광 체', short: '선광 체', price: 180, kind: 'passive', icon: 'moonsieve', sets: ['21', '22'],   // v2.2에도 되살림(reviews/23 3.3). 효과는 v2.1 그대로(층에 도착할 때 열린 칸은 세지 않아요)
-    desc: '칸이 10개 열릴 때마다 다음 보물 값이 10%씩 오릅니다(최대 두 배). 보물을 캐면 0%로 돌아갑니다',
+    desc: '칸이 10개 열릴 때마다 다음 보물 값이 10%씩, 두 배까지 오릅니다. 보물을 캐면 0%로 돌아갑니다',
     badge: function (ctx) { return ctx.state.charge ? ctx.state.charge * 10 : ''; },
     hooks: {
       on_day_start: function (ctx) { ctx.state.charge = 0; ctx.state.acc = 0; },
@@ -805,7 +805,7 @@ var TOOLS = [
       on_treasure: function (ctx, ev) { if (ctx.state.charge > 0) { ev.bonus += ctx.state.charge * 0.1; ctx.state.charge = 0; ctx.proc('보물 값 +' + Math.round(ev.bonus * 100) + '%'); } }
     } },
   { id: 'sheet', axis: '분필', rarity: '일반', name: '현장 검수표', short: '검수표', price: 140, kind: 'passive', icon: 'sheet', sets: ['21', '22'],   // v2.2에도 냄(reviews/23 3.4)
-    desc: '층을 떠날 때 그은 X가 모두 지뢰였으면 X 하나마다 촛불 1을 얻습니다(최대 6)',
+    desc: '층을 떠날 때 그은 X가 모두 지뢰였으면 X 하나마다 촛불 1을 얻습니다. 한 층에 6까지입니다',
     hooks: {
       on_floor_leave: function (ctx, ev) {
         if (CONFIG.preset === 'v22') {   // v2.2: 계단이나 올라가기로 떠날 때. 손으로 그은 X만 셉니다(바랜 X, 도구가 그은 X는 빼요). 채점한 X(f.xjOk) + 아직 덮인 X
@@ -835,9 +835,9 @@ var KEEPSAKES = [
   { id: 'thickcandle', name: '굵은 초', icon: 'kCandle', desc: '하루 촛불이 10 늘어납니다', candle: 10 },
   { id: 'ironhelm', name: '무쇠 투구', icon: 'kHelm', desc: '체력이 1 늘어납니다', hp: 1 },
   { id: 'boots', name: '가벼운 장화', icon: 'kBoots', desc: '계단을 오갈 때 촛불이 1 덜 듭니다', travel: -1 },
-  { id: 'notebook', name: '옛 광부 수첩', icon: 'kBook', desc: '층마다 늘 맞는 X 표시(바랜 X)가 하나 더 그어져 있고, 보물 표시(바랜 O)도 더 자주 나옵니다', faded: { o: [0, 1, 1], x: [1, 2, 3] } },
+  { id: 'notebook', name: '옛 광부 수첩', icon: 'kBook', desc: '층마다 바랜 X가 하나 더 있고, 바랜 O가 자주 보입니다', faded: { o: [0, 1, 1], x: [1, 2, 3] } },
   { id: 'lamp', name: '큰 등잔', icon: 'kLamp', desc: '층에 도착할 때 주변이 더 넓게 열립니다', lamp: 2 },
-  { id: 'gravelnet', name: '자갈 거름망', icon: 'kNet', desc: '한 번에 5칸만 열려도 자갈이 나옵니다(보통은 8칸부터)', gravelMin: 5 },
+  { id: 'gravelnet', name: '자갈 거름망', icon: 'kNet', desc: '자갈이 8칸이 아니라 5칸만 열려도 나옵니다', gravelMin: 5 },
   { id: 'pursestring', name: '질긴 주머니 끈', icon: 'kPurse', desc: '쓰러져도 오늘 주머니를 3분의 1만 잃습니다', collapseLoss: 1 / 3 },
   { id: 'koocard', name: '구 실장 명함', icon: 'kCard', desc: '도장 선물을 넷 중에서 고릅니다', giftPlus: 1 },
   { id: 'rustykey', name: '녹슨 열쇠', icon: 'kKey', desc: '옛 연장함에서 도구를 셋 중에서 고릅니다', boxPlus: 1 },
@@ -848,12 +848,12 @@ var TEXT = {   // 화면 문구: 02 최신본(R55 해요체, R51 '도장' 표기
   deedTitle: '광산 계약서',
   stampName: ['첫 도장', '두 번째 도장', '마지막 도장'],
   stampName5: ['첫 도장', '두 번째 도장', '세 번째 도장', '네 번째 도장', '마지막 도장'],
-  endless: { ask: '광산은 이제 손님 겁니다. 장마가 늦어지는 동안 더 파시겠다면, 3일마다 관리비로 도장 값을 받겠습니다.', button: '끝없는 갱으로', name: '끝없는 도장', tag: '끝없는 갱',
+  endless: { ask: '광산은 이제 손님 겁니다. 장마가 늦어지는 동안 더 파시겠다면 특약 9번대로 3일마다 관리비를 받겠습니다.', button: '끝없는 갱으로', name: '끝없는 도장', tag: '끝없는 갱',
              ok: ['끝없는 도장 하나 더 찍습니다. 남은 금고 {left}.', '받았습니다. 더 파시겠다면 말리지 않겠습니다.'], fail: ['여기까지입니다. {short} 모자라셨습니다.', '오늘은 받을 수 없겠습니다. 끝없는 갱은 여기서 닫겠습니다.'],
              begin: '끝없는 갱에 들어섰습니다. 3일마다 도장을 찍고, 도장마다 층에 지뢰가 하나씩 늘어납니다', title: '끝없는 갱 {day}일째에서 멈췄습니다', sub: '끝없는 도장 {n}개' },
   firstRun: { deedHand: '아, 이걸 깜빡했습니다. 광산 권리증입니다. 첫 도장은 3일째 밤, 300입니다.', deedTake: '받기', more: '나머지 도장은 권리증과 달력에서 볼 수 있습니다',
               unlocked: '이번 계약에서 열린 것', none: '새로 열린 것이 없습니다', nextUnlock: '다음에 열릴 사람: {name} · {cond}', newChar: '새 사람', newTools: '새 연장', newToolsLine: '심 씨 가게에 {n}종이 들어왔습니다', nextTools: '다음 연장: {name}({day}일째)을 찍으면 {n}종이 더 들어옵니다', toolLocked: '{name}을 한 번이라도 찍으면 심 씨 가게에 들어옵니다',
-              fadedBubble: '곽 씨: "바랜 분필 자국이네. 앞서 다녀간 이가 그은 거라 늘 맞네."', boxBubble: '곽 씨: "촛불이 흔들리는군. 이 층 어딘가에 옛 연장함이 묻혀 있네."',
+              fadedBubble: '곽 씨: "바랜 자국이네. 앞사람이 그은 거라 늘 맞네."', boxBubble: '곽 씨: "불이 흔들리는군. 연장함이 묻혀 있네, 이 층 어딘가."',
               progress: '{name}까지 {amt} 중 {have}' },
   charLock: { surveyor: '첫 계약 안내를 마치면 열립니다', defuser: '처음 완납하면 열립니다', gambler: '한 계약에서 도장 셋을 찍으면 열립니다', blaster: '달못 2호 갱을 완납하면 열립니다',
               jeweler: '금잔을 처음 캐면 열립니다', veiner: '한 층에서 O를 다섯 번 맞히면 열립니다', foreman: '처음 쓰러지면 열립니다',
@@ -866,15 +866,15 @@ var TEXT = {   // 화면 문구: 02 최신본(R55 해요체, R51 '도장' 표기
            propChunk: '버팀목: 큰 덩이 자리라 막을 것이 없습니다' },
   grace: { quote: '첫 도장은 기다려 드리겠습니다. 모자란 {n}, 두 번째 도장 값에 얹어 두겠습니다.', line: '두 번째 도장 값에 {n} 더 얹었습니다. 첫 계약에만 이렇게 기다려 드리고, 이자는 붙지 않습니다' },
   seed: { label: '시드', hint: '비우면 무작위', apply: '이 시드로', copy: '복사', copied: '복사했습니다', other: '다른 판본의 시드라 광산이 다를 수 있습니다', mark: '시드 계약' },
-  collapse: ['또 자네군. 주머니는 반만 받겠네.', '숨은 붙어 있군. 그럼 됐네.', '끌어낸 값으로 {n} 받았네. 나머지는 금고에 넣어 두었네.', '내일 보세. 내일이 도장 찍는 날은 아니겠지.'],
-  collapseEmber: '불 꺼지고 왜 더 쳤나. 대답은 됐네.',
+  collapse: ['또 자네군. 주머니는 반만 받겠네.', '숨은 붙어 있군. 그럼 됐네.', '끌어낸 값으로 {n} 받았네. 나머지는 금고에 넣어 두었네.', '내일 보세. 내일이 도장 날은 아니지…'],
+  collapseEmber: '불 꺼진 데서 더 쳤군. 다음엔 그냥 나오게.',
   dayEnd: { normal: '오늘 금고에 {n} 넣으셨습니다. 다음 도장까지 {short} 남았습니다.', over: '다음 도장 값은 이미 찼습니다. 남는 돈은 손님 몫입니다.',
-            eve: '내일이 도장 찍는 날입니다. {short} 모자랍니다.', chunkLeft: '덩이를 그대로 두고 오셨습니다. 밤사이 무너지면 흙 밑입니다.', emberT: '불이 꺼진 뒤에도 {n}개를 더 캐셨습니다. 분필 값은 하셨습니다.' },
+            eve: '내일이 도장 찍는 날입니다. {short} 모자랍니다.', chunkLeft: '덩이를 그대로 두고 오셨습니다. 밤사이 무너지면 흙 밑입니다.', emberT: '불이 꺼진 뒤에도 {n}개를 더 캐셨습니다. 장부에 따로 적어 두겠습니다.' },
   // 02 6.1 도장 찍는 날 밤(구 실장 대사). {mul}은 내일부터의 시세
   pay: {
     1: { ok: ['{amt} 받았습니다. 첫 도장 찍습니다.', '오늘부터 이 갱은 손님 앞으로 잡아 둡니다. 내일부터 캐 오시는 것은 시세 ×{mul} 값으로 받겠습니다.', '금고에 {left} 남았습니다. 두 번째 도장 날 조건은 아래에 적어 두었습니다.'],
          fail: ['{short} 모자랍니다. 계약은 여기까지입니다.', '3일은 짧습니다. 다들 그렇게 말씀하십니다.', '도장은 다음에 찍겠습니다. 장마가 걷히면 이 갱은 다른 손님에게 다시 나갑니다.'] },
-    2: { ok: ['두 번째 돈, 중도금 {amt} 받았습니다. 도장 둘입니다.', '여기까지 오는 분이 절반입니다. 내일부터 시세는 ×{mul}입니다.', '금고가 가벼워지셨겠습니다. {left} 남았습니다.'],
+    2: { ok: ['두 번째 돈, 중도금 {amt} 받았습니다. 도장 둘입니다.', '여기까지 오는 분이 절반입니다. 내일부터 시세는 ×{mul}입니다.', '{left} 남았습니다. 영수증은 권리증 뒷면으로 갈음합니다.'],
          fail: ['{short} 모자랍니다. 특약 5번에 따라 계약을 해지합니다.', '먼저 내신 도장 값은 돌려드리지 않습니다. 계약서 첫 장에 있습니다.', '시세 ×3은 도장 둘부터입니다. 하나로는 안 됩니다.'] },
     3: { ok: ['마지막 돈, 잔금 {amt} 받았습니다. 도장 셋입니다. 이제 손님 광산입니다.', '권리증 드립니다. 장마가 와도 이제 손님 갱입니다.', '금고에 {left} 남기셨습니다. 장부에 적어 두겠습니다.'],
          fail: ['{short} 모자랍니다. 도장 둘에서 해지하는 건 저도 아깝습니다.', '장마가 옵니다. 갱이 물에 잠기면 저도 못 엽니다.', '낸 돈은 돌려드리지 않습니다. 장마가 걷히면 같은 갱이 같은 값으로 다른 손님에게 나갑니다.'] }
@@ -882,12 +882,12 @@ var TEXT = {   // 화면 문구: 02 최신본(R55 해요체, R51 '도장' 표기
   pay5: {   // 도장 다섯 번(v22). 구 실장 대사
     1: { ok: ['{amt} 받았습니다. 첫 도장 찍습니다.', '오늘부터 이 갱은 손님 앞으로 잡아 둡니다.', '금고에 {left} 남았습니다. 다음 도장도 3일 뒤입니다.'],
          fail: ['{short} 모자랍니다. 계약은 여기까지입니다.', '3일은 짧습니다. 다들 그렇게 말씀하십니다.', '도장은 다음에 찍겠습니다. 장마가 걷히면 이 갱은 다른 손님에게 다시 나갑니다.'] },
-    2: { ok: ['1차 중도금 {amt} 받았습니다. 도장 둘입니다.', '손이 빨라지셨습니다. 3일 뒤에 또 뵙겠습니다.', '금고에 {left} 남았습니다.'],
-         fail: ['{short} 모자랍니다. 도장은 하나에서 멈춥니다.', '먼저 내신 도장 값은 돌려드리지 않습니다. 계약서 첫 장에 있습니다.', '장마가 걷히면 이 갱은 다른 손님에게 다시 나갑니다.'] },
-    3: { ok: ['2차 중도금 {amt} 받았습니다. 도장 셋, 절반을 넘으셨습니다.', '여기서부터 값이 무거워집니다.', '{left} 남았습니다.'],
+    2: { ok: ['1차 중도금 {amt} 받았습니다. 도장 둘입니다.', '손이 빨라지셨습니다. 9일째 밤에 또 뵙겠습니다.', '금고에 {left} 남았습니다.'],
+         fail: ['{short} 모자랍니다. 도장은 하나에서 멈춥니다.', '먼저 내신 도장 값은 돌려드리지 않습니다. 특약 2번입니다.', '장마가 걷히면 이 갱은 다른 손님에게 다시 나갑니다.'] },
+    3: { ok: ['2차 중도금 {amt} 받았습니다. 도장 셋, 절반을 넘으셨습니다.', '다음 3차 중도금은 이번 값의 두 배입니다.', '{left} 남았습니다.'],
          fail: ['{short} 모자랍니다. 특약 5번에 따라 계약을 해지합니다.', '여기까지 오는 분이 절반입니다.', '낸 돈은 돌려드리지 않습니다.'] },
-    4: { ok: ['3차 중도금 {amt} 받았습니다. 도장 넷입니다.', '장마까지 3일입니다. 마지막이 제일 비쌉니다.', '{left} 남았습니다.'],
-         fail: ['{short} 모자랍니다. 도장 셋에서 해지하는 건 저도 아깝습니다.', '마지막 고개가 늘 높습니다.', '장마가 걷히면 같은 갱이 같은 값으로 다른 손님에게 나갑니다.'] },
+    4: { ok: ['3차 중도금 {amt} 받았습니다. 도장 넷입니다.', '장마까지 3일입니다. 잔금은 15일째 밤에 받습니다.', '{left} 남았습니다.'],
+         fail: ['{short} 모자랍니다. 특약 5번에 따라 도장 셋에서 해지합니다.', '이번 철에 네 번째 도장에서 멈추신 분이 손님까지 일곱입니다.', '장마가 걷히면 같은 갱이 같은 값으로 다른 손님에게 나갑니다.'] },
     5: { ok: ['잔금 {amt} 받았습니다. 도장 다섯입니다. 이제 손님 광산입니다.', '권리증 드립니다. 장마가 와도 이제 손님 갱입니다.', '금고에 {left} 남기셨습니다. 장부에 적어 두겠습니다.'],
          fail: ['{short} 모자랍니다. 도장 넷에서 해지하는 건 저도 아깝습니다.', '장마가 옵니다. 갱이 물에 잠기면 저도 못 엽니다.', '낸 돈은 돌려드리지 않습니다. 장마가 걷히면 같은 갱이 같은 값으로 다른 손님에게 나갑니다.'] }
   },
@@ -899,7 +899,7 @@ var TEXT = {   // 화면 문구: 02 최신본(R55 해요체, R51 '도장' 표기
   // 02 6.2
   voidBody: ['{day}일째 밤, {short} 모자랐습니다. 갱구는 잠겼고, 장마가 걷히면 다른 손님에게 다시 나옵니다', '권리증에 도장 {n}개를 찍었습니다. {total}개를 다 찍어야 광산이 넘어옵니다', '도구는 갱 안에 두고 나왔습니다. 다음 계약은 1일째, 첫 도장부터입니다'],
   deedBack: '특약 7번: 장마로 갱이 잠긴 동안 생긴 일은 매수인이 책임집니다.',   // 권리증 뒷면 작은 글씨(문서 속 글, 02 5.3). 예전 반전 문구는 R164로 뺐어요
-  deedNext: '번호가 큰 갱도 있습니다. 값은 같고, 사정은 더 험합니다.',
+  deedNext: '번호가 큰 갱도 장부에 있습니다. 값은 같고, 특약이 한 줄씩 늘어납니다.',
   // 02 6.7
   chunk: { morning4: '오늘 지하 {n}층에 큰 덩이가 묻혀 있습니다. 네 칸이 네모로 붙어 있습니다', morning6: '오늘 지하 {n}층에 큰 덩이가 묻혀 있습니다. 가로 세 칸, 세로 두 칸, 여섯 칸짜리입니다',
            where: '이 층 어딘가에 큰 덩이가 있습니다',
@@ -912,7 +912,7 @@ var TEXT = {   // 화면 문구: 02 최신본(R55 해요체, R51 '도장' 표기
   ember: { start: '촛불이 꺼졌습니다. 불씨가 {n} 번 남았습니다', bar: '숫자는 안 보입니다. 분필 표시는 보입니다', last: '마지막 불씨입니다', mine: '어둠 속에서 지뢰가 터졌습니다. 쓰러졌습니다', out: '불씨가 다했습니다. 벽을 더듬어 갱 밖으로 나왔습니다',
            relit: '불이 다시 붙었습니다. 남은 불씨 {n}개는 그대로입니다', noFire: '불씨로는 발파를 할 수 없습니다' },
   lowLight: '촛불이 15 남았습니다. 멀리 있는 숫자는 흐리게 보입니다',   // 01 4.3
-  shopTalk: ['도장 값 모으는 중이면 구경만 해. 나도 그 맘 알아.', '이 분필은 맞히면 크게 벌고 틀리면 더 아파. 사기 전에 말해 두는 거야.', '진열은 그대로 둘게. 산 자리는 비워 두고.'],
+  shopTalk: ['도장 값 모으는 중이면 구경만 해. 사라고 조르는 집 아니야.', '저 끝 게 제일 좋은 거야. 아니, 제일 비싼 거지.', '진열은 그대로 둘게. 산 자리는 비워 두고.'],
   boardTalk: '주문서 두 장 붙여 놨어. 한 장만 떼 가.',
   // 02 6.9 강조 말풍선 7개(키 이름 없음)
   bubbles: {
@@ -933,13 +933,13 @@ var TEXT = {   // 화면 문구: 02 최신본(R55 해요체, R51 '도장' 표기
   reward: { title: '도장 선물', enter: '도장 기념입니다. 하나 고르십시오.', cashEnter: '도구가 싫으시면 금고에 {cash} 넣어 드리겠습니다.', button: '이걸로 받기', cash: '금고에 {cash} 받기', full: '도구 칸이 가득 찼습니다. 도구를 팔거나 소모품을 버려 칸을 비우면 고를 수 있습니다' },
   // 판 위 옛 연장함(곽 씨 대사는 하게체)
   box: { arrive: '촛불이 크게 흔들립니다. 이 층 어딘가에 옛 연장함이 묻혀 있습니다', dug: '옛 연장함을 캤습니다. 안에 든 도구 가운데 하나를 고릅니다', scorched: '그을린 연장함입니다. 쓸 만한 건 하나뿐입니다',
-         melt: '불이 닿은 옛 연장함이 녹아 버렸습니다', title: '옛 연장함', kwak: ['내 형님들 시절 물건이로군. 하나 골라 가게.', '녹은 털어 냈네. 쓸 만한 걸로 고르게.', '이런 게 아직 묻혀 있었구먼.'],
+         melt: '불이 닿은 옛 연장함이 녹아 버렸습니다', title: '옛 연장함', kwak: ['형님들 쓰던 거로군. 하나 골라 가게.', '녹은 털었네. 고르게.', '이런 게 아직 묻혀 있었구먼.'],
          kwakScorch: '그을려서 하나밖에 못 건졌네.', full: '도구 칸이 가득 찼습니다. 내려놓을 도구를 고르면 곽 씨가 값의 4분의 1에 사 갑니다', pass: '곽 씨에게 넘기기 +{n}', passEmpty: '곽 씨에게 넘기기 +{n} (고물값)',
          passed: '곽 씨가 연장함을 받아 갔습니다. 주머니 +{n}', dropped: '{name} 곽 씨에게 넘겼습니다. 주머니 +{n}', took: '{name} 챙겼습니다' },
   // 도장 날 금고가 모자랄 때(구 실장은 합니다체, 심 씨는 반말)
   short: { quote: '오늘 밤 안에 채우시면 도장 찍습니다.', sell: '도구를 팔아 채우기', loanAsk: '모자란 {short}, 내가 빌려줄게. 다음 도장 날 도장 값이랑 같이 {repay} 갚아.', loan: '심 씨에게 빌리기: 지금 {short} 받고, 다음 도장 날 {repay} 더 내기',
            loanUsed: '심 씨 급전은 한 계약에 한 번입니다', lastNo: '마지막 도장은 빌릴 수 없습니다', giveUp: '계약 해지', payNow: '도장 찍기', loanLine: '심 씨 빚 {n} · 다음 도장 날 도장 값과 함께 냅니다' },
-  keep: { dug: '옛 연장함을 캤습니다. 안에 유물이 하나 들어 있습니다', title: '옛 연장함 · 유물', kwak: '이건 연장이 아니라 사람 물건이로군. 챙기든 두고 가든 자네 뜻이네.', take: '챙기기', leave: '두고 가기',
+  keep: { dug: '옛 연장함을 캤습니다. 안에 유물이 하나 들어 있습니다', title: '옛 연장함 · 유물', kwak: '사람 물건이로군. 챙기든 두고 가든 자네 뜻이네.', take: '챙기기', leave: '두고 가기',
           took: '{name} 챙겼습니다. 이번 계약이 끝날 때까지 남습니다', left: '유물을 두고 왔습니다', note: '유물은 도구 칸을 쓰지 않고, 팔 수 없고, 이번 계약이 끝날 때까지 남습니다', row: '유물' },
   faded: { locked: '오래된 자국이라 지워지지 않습니다', lockedGiven: '확실한 지뢰라 지워지지 않습니다' },
   unknownTool: '이름 모를 연장', unknownKeep: '이름 모를 유물', revealed: '이름이 열렸습니다',
@@ -950,43 +950,43 @@ var TEXT = {   // 화면 문구: 02 최신본(R55 해요체, R51 '도장' 표기
            digO: 'O는 보물이라고 적어 둔 메모일세. 누르면 그냥 캐지. 캐 보게.', digONudge: '빛나는 O 칸을 눌러 캐게.',
            mark: '이번엔 지뢰 같은 칸이네. 오른쪽 클릭 한 번으로 X를 그어 보게. X는 여기 지뢰가 있다는 표시일세.', markNudge: '빛나는 칸에 오른쪽 클릭으로 X를 긋게.',
            blast: 'X 칸을 누르면 발파하네. 촛불 4가 들고, 지뢰면 주변이 한꺼번에 열리지. 지뢰가 아니면 그 칸 보물이 녹으니 조심하게.', blastDone: '발파로 지뢰를 지우고 주변을 열었습니다.', blastNudge: '빛나는 X 칸을 눌러 발파하게.',
-           tour: [['candleBox', '촛불이네. 바위를 캘 때마다 하나씩 타고, 다 타면 그날 일이 끝나네. 오른쪽 하트가 체력일세.'],
-                  ['sign', '이 층의 광맥 표지판이네. 층마다 보물이 묻히는 법칙이 다르니 들어서면 먼저 읽게.'],
-                  ['stairSt', '이 층에 아직 묻힌 보물과 지뢰 수네.'],
+           tour: [['candleBox', '촛불. 바위를 캘 때마다 하나씩 타고, 다 타면 그날은 끝이네. 오른쪽 하트가 체력일세.'],
+                  ['sign', '표지판일세. 층마다 보물 묻히는 법이 다르니, 들어서면 이것부터 읽게.'],
+                  ['stairSt', '아직 묻혀 있는 보물하고 지뢰 수.'],
                   ['streakBox', '보물을 잇달아 캐면 콤보가 올라 값이 커지지. 지뢰를 치면 끊기네.'],
                   ['pocketBox', '오늘 캔 돈은 주머니에 들어가네. 쓰러지면 절반을 잃으니, 넉넉하면 올라가기로 금고에 넣게.'],
                   ['vaultBox', '금고 돈으로 3일마다 도장을 찍네. 다음 도장까지 얼마 남았는지 여기 있지.'],
-                  ['toolsBox', '도구 칸이네. 밤에 상점에서 산 도구가 여기 들어가지.'],
+                  ['toolsBox', '도구 칸. 밤에 심 씨한테 산 게 여기 들어가네.'],
                   ['charBox', '자네가 누군지 적힌 칸이네. X 칸이나 O 칸을 누르면 무엇을 하는지 나와 있지.'],
                   ['descBox', '마우스를 올린 칸이 무엇인지, 누르면 어떻게 되는지는 여기 나오네.'],
-                  ['runBar', '날짜와 달력, 설정이네. 달력에서 도장 날을 볼 수 있지.']], next: '다음', last: '시작하기',
+                  ['runBar', '날짜, 달력, 설정. 도장 날은 달력에 있네.']], next: '다음', last: '시작하기',
            shopBuy: '밤마다 심 씨 상점이 열리네. 금고 돈으로 도구를 사면 내일부터 도구 칸에서 힘을 쓰지. 하나 골라 사기를 눌러 보게.',
            shopLook: '밤마다 심 씨 상점이 열리네. 금고 돈으로 도구를 사면 내일부터 도구 칸에서 힘을 쓰지. 오늘은 돈이 모자라니 구경만 하게.',
            shopReroll: '다른 물건을 누르면 진열이 바뀌네. 누를 때마다 값이 오르고, 다음 밤엔 다시 40부터일세.',
            shopDay: '다 됐으면 다음 날로 가게. 내일은 오늘 산 도구를 들고 내려가지.',
-           pay: '3일마다 도장 날이네. 그날 밤 금고 돈으로 도장 값을 내면 도장이 찍히지. 도장 다섯이면 광산은 자네 것일세. 모자라면 계약이 끝나니 미리 모아 두게.',
+           pay: '3일마다 도장 날이네. 그날 밤 금고 돈으로 값을 내면 도장이 찍히고, 다섯이면 광산은 자네 것일세. 모자라면 계약은 거기서 끝이네.',
            gift: '도장을 찍으면 구 실장이 선물을 주네. 도구 셋 가운데 하나를 고르거나 금고 돈을 받게.',
-           chord: '이 숫자 주변에 그은 표시 수가 숫자와 같아졌네. 서 있는 숫자를 한 번 더 누르면 나머지 칸을 한꺼번에 여네(촛불 1).', chordNudge: '서 있는 숫자를 한 번 더 누르게.',
+           chord: '이 숫자 주변에 그은 표시 수가 숫자와 같아졌네. 서 있는 숫자를 한 번 더 누르면 나머지를 한꺼번에 여네. 촛불은 1일세.', chordNudge: '서 있는 숫자를 한 번 더 누르게.',
            screenNudge: '빛나는 단추를 누르게.',
-           stair: '저기 계단이 보이지? 바위를 다 깰 필요는 없네. 촛불은 보물과 계단 가는 길에 쓰게. 계단 바위를 캐고, 올라서서 한 번 더 누르게.', fork: '여기서 다음 층을 고르네. 내려가면 촛불이 들고 이 층으로는 돌아올 수 없네. 아직 캘 게 남아 보이니 오늘은 더 파기를 누르게.',
+           stair: '저기 계단 보이지? 바위를 다 깰 건 없네. 계단 바위를 캐고, 올라서서 한 번 더 누르게.', fork: '여기서 다음 층을 고르네. 내려가면 촛불이 들고 이 층으로는 돌아올 수 없네. 아직 캘 게 남아 보이니 오늘은 더 파기를 누르게.',
            forkDone: '계단은 언제든 다시 누르면 됩니다. 이제 마음껏 캐십시오.', nudge: '거기 말고 빛나는 데를 누르게.', forkNudge: '아직 내려가지 말고 더 파기를 누르게.', who: '곽 씨', note: '곽 씨의 낙서', ok: '확인', close: '닫기', tipWho: '처음' },
   gradePenText: { candle: '하루 촛불이 {n}입니다', capMinus: '콤보가 끝까지 올라도 {n}개 단계 낮은 데서 멈춥니다', mines: '층마다 지뢰가 {n}개 더 묻힙니다', stair: '계단을 내려갈 때 촛불이 {n} 더 듭니다', shopMinus: '상점 진열이 {n}개 줄어듭니다', collapseAll: '쓰러지면 오늘 주머니를 모두 잃습니다', noGift: '도장 선물이 없습니다', hp: '최대 체력이 {n} 줄어듭니다', none: '불리한 조건이 없습니다', added: '새로' },
   blasterMiss: '지뢰가 아닌 X가 {k}칸 섞여 있었습니다. 촛불 -{n}.',
-  fuse: { talk: '옛 연장이 섞였으니 이 둘은 합칠 수 있겠네. 공짜로 해 주지.', hint: '곽 씨: "이건 연장함에서 나온 옛 연장과 짝이 맞으면 합칠 수 있겠네."', boxHint: '곽 씨: "옛 연장이군. 이건 무언가와 합칠 수 있겠네."', recipe: '합치기: {mate} 합치면 {name} · 둘 가운데 하나는 연장함에서 나온 것이어야 합니다', old: '연장함에서 나온 옛 연장', button: '합치기', done: '곽 씨가 {a} {b} 합쳐 {name} 만들었습니다' },
+  fuse: { talk: '이 둘, 합쳐지겠네. 품삯은 안 받네.', hint: '곽 씨: "이건 연장함에서 나온 옛 연장과 짝이 맞으면 합칠 수 있겠네."', boxHint: '곽 씨: "옛 연장이군. 이건 뭔가하고 합쳐지는데…"', recipe: '합치기: {mate} 합치면 {name} · 둘 가운데 하나는 연장함에서 나온 것이어야 합니다', old: '연장함에서 나온 옛 연장', button: '합치기', done: '곽 씨가 {a} {b} 합쳐 {name} 만들었습니다' },
   chunkShownFloor: '큰 덩이 층 · 금빛 테두리가 덩이 자리입니다. 숫자는 덩이를 칸마다 따로 셉니다',
-  stageChange: { mul: '내일부터 캔 값 ×{mul}', deep: '내일부터 갱이 한 층 깊어집니다(지뢰와 보물이 늘어납니다)', same: '캔 값은 그대로입니다' },
+  stageChange: { mul: '내일부터 캔 값 ×{mul}', deep: '내일부터 갱이 한 층 깊어져 지뢰도 보물도 늘어납니다', same: '캔 값은 그대로입니다' },
   daily: '오늘의 광산',
   deeper: '깊을수록 보물이 많고 비싼 보물이 잘 나옵니다. 지뢰도 늘고, 내려가는 촛불도 늘어납니다',
   // 용어 설명(화면에서 마우스를 올리면 떠요). 07 용어집과 같은 뜻, 해요체 한두 줄
   terms: {
-    '콤보': '지뢰를 치지 않고 보물을 연달아 캐면 콤보가 1개 단계씩 오르고, 단계가 높을수록 보물 값이 커집니다(0단계 ×1 … 8단계 ×3). 지뢰를 치면 0단계로 돌아갑니다',
+    '콤보': '지뢰를 치지 않고 보물을 연달아 캐면 콤보가 1개 단계씩 오르고, 8단계까지 오르면 보물 값이 세 배입니다. 지뢰를 치면 0단계로 돌아갑니다',
     '오늘 주머니': '오늘 캔 돈입니다. 올라가면 금고로 옮깁니다. 쓰러지면 절반을 잃습니다',
     '금고': '모아 둔 돈입니다. 도장 값을 내고 도구를 삽니다. 쓰러져도 줄지 않습니다',
     '도장': '광산 값을 나눠 낼 때마다 권리증에 도장을 찍습니다. 도장 찍는 날 밤에 금고가 모자라면 계약이 끝납니다',
     '촛불': '하루 동안 일할 수 있는 양입니다. 바위를 캐면 1, 발파하면 4, 계단을 내려가면 2 + 도착하는 층 번호만큼 탑니다. 다 타면 그날은 끝납니다',
     '체력': '지뢰를 치면 1 줄어듭니다. 0이 되면 쓰러져서 오늘 주머니의 절반을 잃습니다. 다음 날 다시 찹니다',
     '광맥': '그 층에 보물이 묻힌 규칙입니다. 규칙을 알면 숫자만으로는 모르는 칸이 보물인지 지뢰인지 가릴 수 있습니다',
-    '발파': 'X를 그은 칸에 불을 붙입니다(촛불 4). 지뢰면 다치지 않고 터져서 주변이 열립니다. 보물이면 녹아 없어집니다',
+    '발파': '촛불 4를 써서 X를 그은 칸에 불을 붙입니다. 지뢰면 다치지 않고 터져서 주변이 열립니다. 보물이면 녹아 없어집니다',
     '두드려 보기': '고른 칸 하나가 지뢰인지 아닌지 알려 줍니다. 촛불이 2 듭니다',
     '가진 도구': '갖고만 있어도 효과가 나는 도구입니다. 칸이 가득 차면 하나를 팔거나 바꿔서 자리를 만듭니다',
     '옛 연장함': '지하 2층부터 가끔 보물 자리에 묻혀 있습니다. 숫자에는 보물로 셉니다. 캐면 도구 하나를 고르거나 유물을 챙기고, 불에 닿으면 녹습니다',
@@ -1018,23 +1018,23 @@ var TEXT = {   // 화면 문구: 02 최신본(R55 해요체, R51 '도장' 표기
            ['도장 찍는 날', '3일마다 밤에 금고에서 도장 값을 냅니다. 도장마다 선물을 하나 고르고, 그 뒤로 캔 값이 오르거나 갱이 깊어집니다.'],
            ['계약 끝', '마지막 도장을 찍고 금고에 남은 돈이 점수입니다. 마지막 도장 뒤에는 끝없는 갱에서 더 버틸 수 있습니다.']],
     basic: [['숫자', '숫자는 주변 8칸의 아직 안 깨진 지뢰와 보물을 합친 수입니다.'],
-            ['콤보', '지뢰를 치지 않고 보물을 연달아 캐면 콤보가 1개 단계씩 오르고, 단계가 높을수록 보물 값이 커집니다(0단계 ×1 … 8단계 ×3). 지뢰를 치면 0단계로 돌아갑니다.'],
+            ['콤보', '보물을 연달아 캐면 콤보가 1개 단계씩 오르고, 8단계까지 오르면 보물 값이 세 배입니다. 지뢰를 치면 0단계로 돌아갑니다.'],
             ['체력', '지뢰를 치면 1 줄어듭니다. 0이 되면 쓰러져서 오늘 주머니의 절반을 잃습니다.'],
             ['광맥', '층마다 보물이 묻힌 규칙이 하나 있고, 화면 위 표지판에 적혀 있습니다. 규칙을 알면 숫자만으로는 모르는 칸도 가릴 수 있습니다.'],
             ['분필', '오른쪽 클릭할 때마다 X, O, 지움 순서로 바뀝니다. 지뢰나 보물이라고 생각한 칸에 적어 두는 표시입니다.'],
-            ['발파', 'X를 그은 칸을 누르면 불을 붙입니다(촛불 4). 지뢰면 다치지 않고 터지고, 보물이면 녹아 없어집니다.'],
-            ['주변 한꺼번에 열기', '숫자만큼 주변에 X나 O를 그었으면, 그 숫자를 한 번 더 눌러 나머지 덮인 칸을 한꺼번에 엽니다(촛불 1).']],
+            ['발파', 'X를 그은 칸을 누르면 촛불 4를 써서 불을 붙입니다. 지뢰면 다치지 않고 터지고, 보물이면 녹아 없어집니다.'],
+            ['주변 한꺼번에 열기', '숫자만큼 주변에 X나 O를 그었으면, 그 숫자를 한 번 더 눌러 나머지 덮인 칸을 한꺼번에 엽니다. 촛불은 1만 듭니다.']],
     meet: {
       flow: ['밤과 도장', '하루는 갱에서 캐고 밤에는 상점에 들릅니다. 3일마다 밤에 도장을 찍고, 다섯 번째 도장이면 광산은 손님 것입니다. 흐름은 일시 정지의 안내서에 늘 있습니다.'],
       gift: ['도장 선물', '도장을 찍은 밤마다 도구 셋 가운데 하나를 고르거나 금고 돈을 받습니다. 마지막 도장에는 없습니다.'],
       box: ['옛 연장함', '지하 2층부터 가끔 보물 자리에 묻혀 있습니다. 숫자에는 보물로 셉니다. 캐면 그 자리에서 도구 하나를 고릅니다.'],
       relic: ['유물', '옛 연장함에 가끔 사람 물건이 들어 있습니다. 도구 칸을 쓰지 않고, 팔 수 없고, 이번 계약이 끝날 때까지 남습니다.'],
       fuse: ['도구 합치기', '도장을 찍은 밤, 짝이 맞는 도구 둘을 가지고 있으면 곽 씨가 하나로 합쳐 줍니다. 둘 가운데 하나는 옛 연장함에서 나온 것이어야 합니다.'],
-      reroll: ['다른 물건', '상점 진열을 새 물건으로 바꿉니다. 한 밤에 누를 때마다 값이 40씩 오르고(40, 80, 120 …), 다음 밤에 40으로 돌아갑니다.'],
+      reroll: ['다른 물건', '상점 진열을 새 물건으로 바꿉니다. 한 밤에 누를 때마다 값이 40씩 오르고, 다음 밤에 40으로 돌아갑니다.'],
       chunk: ['큰 덩이', '도장 찍는 날마다 큰 보물이 묻힙니다. 금빛 테두리 안 칸을 다 캐야 값을 받고, 숫자는 덩이를 칸마다 따로 셉니다.'],
       faded: ['바랜 분필 자국', '앞서 다녀간 광부가 그은 X와 O입니다. 늘 맞고, 오른쪽 클릭으로도 바뀌지 않습니다.'],
       loan: ['심 씨 급전', '도장 값이 모자란 밤, 한 계약에 한 번 심 씨에게 모자란 만큼 빌릴 수 있습니다. 다음 도장 날 도장 값에 얹어 더 갚습니다.'],
-      endless: ['끝없는 갱', '장마가 늦어지면 마지막 도장 뒤에도 3일마다 1.5배 도장(관리비)을 찍으며 버틸 수 있습니다. 버틴 날이 기록이 됩니다.'],
+      endless: ['끝없는 갱', '장마가 늦어지면 마지막 도장 뒤에도 3일마다 관리비로 1.5배 도장을 찍으며 버틸 수 있습니다. 버틴 날이 기록이 됩니다.'],
       payoff: ['남은 도장 모두 찍기', '금고가 남은 도장 값을 모두 덮었습니다. 지금 한꺼번에 내고 계약을 끝낼 수 있습니다. 끝낸 뒤 끝없는 갱으로 이어 갈 수도 있습니다. 더 캐서 남길 돈을 늘리려면 그대로 다음 날로 가면 됩니다.']
     }
   },
@@ -1050,7 +1050,7 @@ var TEXT = {   // 화면 문구: 02 최신본(R55 해요체, R51 '도장' 표기
 // 팔 수 없고 버릴 수 있어요(0). id는 도구·유물 id와 겹치지 않게 지어요(v2.1 도구 '성냥 묶음'이 match라서 성냥은 matchstick)
 var CONSUMABLES = [
   { id: 'matchstick', name: '성냥', icon: 'cMatch', target: 'x', desc: '성냥을 누른 뒤 X 칸을 누르면 촛불 없이 발파합니다' },
-  { id: 'bandage', name: '붕대', icon: 'cBandage', desc: '누르면 체력 1을 되찾습니다(최대 체력까지)' },
+  { id: 'bandage', name: '붕대', icon: 'cBandage', desc: '누르면 체력 1을 되찾습니다' },
   { id: 'stub', name: '몽당초', icon: 'cStub', desc: '누르면 촛불이 3 늘어납니다' },
   { id: 'mapscrap', name: '지도 조각', icon: 'cMap', desc: '누르면 이 층에서 아직 숫자로 알 수 없는 지뢰 하나에 바랜 X가 그어집니다' }
 ];
@@ -1100,8 +1100,8 @@ var TUTORIAL = {
   },
   // Day 2 지하 1층(테두리), Day 2 지하 2층(짝 / 외톨이), Day 3 지하 3층(테두리 / 외톨이, 큰 덩이)
   later: {
-    '2-1': { rule: 'border', k: 1, text: '쓰러지면 제가 끌어내고 주머니 절반을 받아 갑니다. 금고는 건드리지 않습니다. (옆 갱 곽)' },
-    '2-2': { options: ['pair', 'lonely'], k: { pair: 0, lonely: 0 }, text: '모르겠으면 두드려 보십시오. 아껴도 남는 게 없습니다.' },
+    '2-1': { rule: 'border', k: 1, text: '쓰러지면 제가 끌어냅니다. 수고비로 주머니 절반, 금고는 안 건드립니다. (옆 갱 곽)' },
+    '2-2': { options: ['pair', 'lonely'], k: { pair: 0, lonely: 0 }, text: '모르겠으면 두드려 보십시오. 하루 두 번이고, 안 쓰면 그날로 없어집니다.' },
     '3-3': { options: ['border', 'lonely'], text: '큰 덩이는 네모로 묻혀 있습니다. 건드리면 촛불이 두 배로 타니 콤보를 살려서 오십시오.' }
   },
   gang: { 2: 'thin', 3: 'moon' },          // 01 11.2 첫 판 고정 갱 상태
@@ -1150,7 +1150,7 @@ PRESETS.v22 = {
     gradeMul: [1, 1, 1, 1, 1, 1, 1, 1, 1]   // R132: 등급 차이는 불리함(gradePenalty)만. 도장 값은 등급과 상관없이 같음(05 8.18)
   },
   text: { opening1: '장마가 오면 갱은 물에 잠깁니다. 그 전 15일 동안 다섯 번에 나눠 받겠습니다.',
-          later22: '숫자만으로는 가릴 수 없는 두 칸입니다. 운에 맡겨 캐 보든지, 다른 쪽부터 풀든지 정하십시오.',
+          later22: '숫자로는 못 가르는 두 칸입니다. 저라면 다른 쪽부터 풉니다.',
           later33: '큰 덩이 둘레의 숫자부터 푸십시오. 콤보를 이어 가며 덩이를 캐면 값이 커집니다.',   // v22에는 지반 흔들림(옛 광산 깨어남)이 없어요
           gravel: '한 번에 많이 열리면 자갈이 나옵니다. 조금이지만 쌓입니다' }
 };
