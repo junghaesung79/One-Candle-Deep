@@ -517,7 +517,7 @@ var TOOLS = [
     iconNow: function (run) { return run.d && run.d.floor && run.phase === 'mine' && !Core.sureCells(run).length ? 'lanternOff' : 'lantern'; } },
   { id: 'scale', axis: '정보', rarity: '희귀', name: '보물 저울', short: '저울', price: 300, kind: 'passive', icon: 'scale', sets: ['22'],
     desc: '층마다 한 번, 숫자 하나를 지뢰 몇 개와 보물 몇 개로 나눠 보여 줍니다(촛불 3)',
-    active: { target: 'number', cost: 3, aim: '나눠 볼 숫자 칸을 클릭하십시오. 촛불이 3 듭니다. 오른쪽 클릭하면 그만둡니다',
+    active: { target: 'number', cost: 3, aim: '나눠 볼 숫자 칸을 누르십시오. 촛불이 3 듭니다. 오른쪽 클릭하면 그만둡니다',
               need: '숫자가 보이는 칸을 고르십시오', spent: '보물 저울은 이 층에서 이미 썼습니다' },
     left: function (run) { var d = run.d, s = run.toolState.scale; return d && d.floor ? (s && s.floor === d.floorIdx ? 0 : 1) : null; },
     badge: function (ctx) { var run = ctx.run; return run.phase === 'mine' ? this.left(run) : ''; },   // 판 위에서만 남은 횟수(0이면 숫자 없이 흐리게)
@@ -527,7 +527,7 @@ var TOOLS = [
     } },
   { id: 'dowse', axis: '정보', rarity: '고급', name: '수맥 추', short: '수맥 추', price: 190, kind: 'passive', icon: 'pendulum', sets: ['22'],
     desc: '하루 한 번, 고른 칸 주변 5×5 안에 보물이 몇 개인지 알려 줍니다',
-    active: { target: 'cell', aim: '추를 드리울 칸을 클릭하십시오. 그 칸 주변 5×5에 묻힌 보물을 셉니다. 오른쪽 클릭하면 그만둡니다', spent: '수맥 추는 오늘 이미 썼습니다' },
+    active: { target: 'cell', aim: '추를 드리울 칸을 누르십시오. 그 칸 주변 5×5에 묻힌 보물을 셉니다. 오른쪽 클릭하면 그만둡니다', spent: '수맥 추는 오늘 이미 썼습니다' },
     left: function (run) { var s = run.toolState.dowse; return run.d && run.d.floor ? (s && s.used ? 0 : 1) : null; },
     badge: function (ctx) { var run = ctx.run; return run.phase === 'mine' ? this.left(run) : ''; },   // 판 위에서만 남은 횟수(0이면 숫자 없이 흐리게)
     use: function (ctx, c) {
