@@ -55,7 +55,7 @@
      "dacf1918",
      "d03b3d3e"
     ],
-    "shop": "plumbline,sieve,chalkcount"
+    "shop": "plumbline,sieve,blastbook"
    },
    {
     "day": 6,
@@ -66,7 +66,7 @@
      "a71d6310",
      "42a0ccaf"
     ],
-    "shop": "crosspick,gravelbox,goblinbag"
+    "shop": "triosack,gravelbox,stubjar"
    },
    {
     "day": 7,
@@ -77,7 +77,7 @@
      "cc104b6e",
      "81a3aaa7"
     ],
-    "shop": "wedge,combobank,lonelamp"
+    "shop": "wedge,sparkfan,lonelamp"
    },
    {
     "day": 8,
@@ -88,7 +88,7 @@
      "518251b9",
      "29152e5e"
     ],
-    "shop": "goldtooth,shortwick,triosack"
+    "shop": "goldtooth,crackedhelm,bandcharm"
    },
    {
     "day": 9,
@@ -110,7 +110,7 @@
      "8f83f11b",
      "383cbfdf"
     ],
-    "shop": "nuggetbag,sparkbook,whetstone"
+    "shop": "nuggetbag,resthand,whetstone"
    },
    {
     "day": 11,
@@ -154,7 +154,7 @@
      "e28c2993",
      "66b6322c"
     ],
-    "shop": "tornsleeve,chunkchisel,fusebundle"
+    "shop": "tornsleeve,plumbline,fusebundle"
    },
    {
     "day": 15,
@@ -200,7 +200,7 @@
      "d259539c",
      "2fc5b7d1"
     ],
-    "shop": "charmthread,wickshears,perfectlog"
+    "shop": "fanshovel,herbbag,hotpick"
    },
    {
     "day": 4,
@@ -233,7 +233,7 @@
      "8dfa055a",
      "3ca32950"
     ],
-    "shop": "lonechest,waistpouch,apron"
+    "shop": "colsledger,waistpouch,apron"
    },
    {
     "day": 7,
@@ -244,7 +244,7 @@
      "fa03882a",
      "645e7a63"
     ],
-    "shop": "sieve,gobletstand,kwakmark"
+    "shop": "sieve,chunkchisel,goldtooth"
    },
    {
     "day": 8,
@@ -255,7 +255,7 @@
      "855897ee",
      "06d429e3"
     ],
-    "shop": "piggy,paireye,countlamp"
+    "shop": "dosign,borderline,countlamp"
    },
    {
     "day": 9,
@@ -310,7 +310,7 @@
      "cc3e6687",
      "cd871c70"
     ],
-    "shop": "triosack,charmthread,minecart"
+    "shop": "triosack,fanshovel,minecart"
    },
    {
     "day": 14,
@@ -321,7 +321,7 @@
      "56222a70",
      "140d2d66"
     ],
-    "shop": "hotpick,paireye,veincollector"
+    "shop": "wage,paireye,jewelglass"
    },
    {
     "day": 15,
@@ -378,7 +378,7 @@
      "afeef5f5",
      "6f076c8d"
     ],
-    "shop": "bandcharm,sootmap,deepmap"
+    "shop": "lonechest,nervemark,deepmap"
    },
    {
     "day": 5,
@@ -389,7 +389,7 @@
      "78073245",
      "dfc91f81"
     ],
-    "shop": "tornsleeve,goldtooth,colsledger"
+    "shop": "tornsleeve,goldtooth,stairchart"
    },
    {
     "day": 6,
@@ -400,7 +400,7 @@
      "4e508888",
      "67d0ba29"
     ],
-    "shop": "resthand,wage,herbbag"
+    "shop": "resthand,wage,mimic"
    },
    {
     "day": 7,
@@ -433,7 +433,7 @@
      "c5df1926",
      "443c9f39"
     ],
-    "shop": "gobletstand,herbbag,resthand"
+    "shop": "chunkchisel,herbbag,resthand"
    },
    {
     "day": 10,
@@ -477,7 +477,7 @@
      "21b2dc7a",
      "48312f45"
     ],
-    "shop": "deeppocket,combobank,emptycharm"
+    "shop": "deeppick,combobank,emptycharm"
    },
    {
     "day": 14,
@@ -512,7 +512,7 @@
      "7588c621",
      "62fb1b0b"
     ],
-    "shop": "herbbag,crackedhelm,bandcharm"
+    "shop": "herbbag,crackedhelm,lonechest"
    },
    {
     "day": 2,
@@ -567,7 +567,7 @@
      "5bc06577",
      "d283e13b"
     ],
-    "shop": "dripdish,colsledger,refiner"
+    "shop": "dripdish,stairchart,refiner"
    },
    {
     "day": 7,
@@ -611,7 +611,7 @@
      "04c7de6d",
      "78bebb2b"
     ],
-    "shop": "hotpick,wedge,kwakbox"
+    "shop": "wage,wedge,kwakbox"
    },
    {
     "day": 11,
@@ -644,7 +644,7 @@
      "45859248",
      "b18ea527"
     ],
-    "shop": "nervemark,veincollector,fadedfuse"
+    "shop": "nervemark,gobletstand,fadedfuse"
    },
    {
     "day": 14,
@@ -690,7 +690,7 @@
      "4cd1fd10",
      "593616f9"
     ],
-    "shop": "goldtooth,bignum,paireye"
+    "shop": "goldtooth,bignum,borderline"
    },
    {
     "day": 3,
@@ -701,7 +701,7 @@
      "5455c5b4",
      "8a51b780"
     ],
-    "shop": "crosspick,regular,colsledger"
+    "shop": "triosack,regular,colsledger"
    },
    {
     "day": 4,
@@ -723,7 +723,7 @@
      "949567f1",
      "18e12ae4"
     ],
-    "shop": "goldtooth,deeppocket,gobletstand"
+    "shop": "interest,deeppocket,chunkchisel"
    },
    {
     "day": 6,
@@ -734,7 +734,7 @@
      "2cfc669f",
      "c06438c4"
     ],
-    "shop": "charmthread,wedge,shelf"
+    "shop": "fanshovel,wedge,shelf"
    },
    {
     "day": 7,
@@ -767,7 +767,7 @@
      "19e9385c",
      "84e4a3c3"
     ],
-    "shop": "perfectlog,colsledger,piggy"
+    "shop": "perfectlog,stairchart,piggy"
    },
    {
     "day": 10,
@@ -778,7 +778,7 @@
      "02b49b33",
      "84028043"
     ],
-    "shop": "sparkbook,fullset,borderline"
+    "shop": "resthand,fullset,borderline"
    },
    {
     "day": 11,
@@ -789,7 +789,7 @@
      "7f45e54d",
      "9eef4647"
     ],
-    "shop": "bandbox,firegloves,matchtin"
+    "shop": "bandbox,fusebundle,matchtin"
    },
    {
     "day": 12,
@@ -811,7 +811,7 @@
      "35de4398",
      "8fdd9ad1"
     ],
-    "shop": "goldtooth,nuggetbag,crackedhelm"
+    "shop": "goldtooth,nuggetbag,regular"
    },
    {
     "day": 14,

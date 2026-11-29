@@ -520,6 +520,106 @@ button.coachOn { border-color: #ffd25a; color: #ffd25a; background: #3a3220; ani
   #coachBox > .coachSkip { float: right; margin-top: 4px; }
   #stage:has(#ov.show :is(.pauseDlg, .setDlg, #oGuideClose, #oCodexClose)) :is(#coachBox, .coachDim, #coachFrame, #coachCellMark), #stage:has(#look.show) :is(#coachBox, .coachDim, #coachFrame, #coachCellMark) { display: none !important; }   /* 일시 정지·설정·안내서·도감·보기 창이 떠 있으면 첫 판 안내를 잠깐 걷어요 */
   .suPenI.nw { grid-column: 1 / -1; }   /* 새로 붙은 조건은 한 줄을 다 써서 꼬리표가 떨어지지 않게 */
+  /* ---------- 뒷방 도 씨(R169): 상점 오른쪽 벽의 작은 문과 보기 창 ---------- */
+  .shopSim { left: 8px; } .shopBub { left: 196px; }   /* 카드를 왼쪽으로 당겨 오른쪽 벽에 문 자리를 둬요 */
+  .scard:hover { z-index: 4; }   /* 진열이 넷이면 겹쳐 세운 카드가 올라와요 */
+  #stage .backDoor { position: absolute; left: 962px; top: 78px; width: 62px; height: 172px; padding: 0; margin: 0; background: none; border: 0; clip-path: none; box-shadow: none; cursor: pointer; z-index: 1; }
+  #stage .backDoor:hover, #stage .backDoor:disabled { background: none; box-shadow: none; border: 0; }
+  .backDoor .bdSign { position: absolute; left: 7px; top: 0; width: 48px; height: 20px; box-sizing: border-box; background: #5a3d28; border: 2px solid #0b0a10; box-shadow: inset 0 2px 0 #8a5f38, 2px 2px 0 rgba(5,4,8,0.5); color: #efe7d6; font-size: 12px; font-weight: 700; line-height: 16px; text-align: center; }
+  .backDoor .bdSign::before, .backDoor .bdSign::after { content: ''; position: absolute; top: -6px; width: 2px; height: 4px; background: #8a8496; }
+  .backDoor .bdSign::before { left: 6px; } .backDoor .bdSign::after { right: 6px; }
+  .backDoor .bdFrame { position: absolute; left: 0; top: 26px; width: 62px; height: 146px; box-sizing: border-box; background: #120d09; border: 2px solid #0b0a10; box-shadow: inset 0 0 0 4px #5a3d28, inset 0 0 0 6px #3a2618; }
+  .backDoor .bdFrame::after { content: ''; position: absolute; right: 6px; top: 8px; bottom: 0; width: 2px; background: #ffb347; opacity: 0.75; }   /* 살짝 열린 틈으로 새는 등잔 빛 */
+  .backDoor .bdLeaf { position: absolute; left: 6px; top: 6px; right: 8px; bottom: 0; background: repeating-linear-gradient(90deg, #4a3020 0 10px, #3a2418 10px 12px); box-shadow: inset 2px 2px 0 rgba(255,220,170,0.08); }
+  .backDoor .bdLeaf::before { content: ''; position: absolute; left: 0; right: 0; top: 26px; height: 6px; background: #5a3d28; box-shadow: 0 72px 0 #5a3d28, 0 2px 0 #0b0a10, 0 74px 0 #0b0a10; }
+  .backDoor .bdKnob { position: absolute; left: 12px; top: 70px; width: 6px; height: 6px; background: #f2c14e; box-shadow: 2px 2px 0 #8a6a14, 0 0 0 2px #0b0a10; }
+  .backDoor .bdLight { position: absolute; left: 6px; right: 8px; top: 170px; height: 2px; background: #ffb347; box-shadow: 0 2px 0 rgba(255,170,70,0.35), -4px 4px 0 rgba(255,170,70,0.15), 4px 4px 0 rgba(255,170,70,0.15); }   /* 문 밑으로 새는 빛(픽셀 계단) */
+  .backDoor:hover:not(:disabled) .bdLeaf { filter: brightness(1.3); }
+  .backDoor:hover:not(:disabled) .bdSign { color: #ffd25a; box-shadow: inset 0 2px 0 #8a5f38, 0 0 0 2px #ffd25a; }
+  .backDoor:hover:not(:disabled) .bdLight { box-shadow: 0 2px 0 rgba(255,170,70,0.6), -4px 4px 0 rgba(255,170,70,0.3), 4px 4px 0 rgba(255,170,70,0.3); }
+  .backDoor.shut { cursor: default; }
+  .backDoor.shut .bdLight, .backDoor.shut .bdFrame::after { display: none; }
+  .backDoor.shut .bdLeaf { filter: brightness(0.65); }
+  .backDoor.shut .bdSign { color: #8a8496; }
+  .backDoor .bdTag { position: absolute; left: 0; top: 64px; width: 62px; box-sizing: border-box; background: #efe7d6; color: #1a120b; border: 2px solid #0b0a10; box-shadow: 3px 3px 0 rgba(5,4,8,0.6); padding: 3px 0; font-size: 11px; line-height: 15px; font-weight: 700; text-align: center; word-break: keep-all; z-index: 2; }
+  .backDlg { width: 980px; height: 566px; display: flex; flex-direction: column; padding: 14px 22px 16px; }
+  .backDlg .brRule { font-size: 14px; line-height: 20px; color: #efe7d6; max-width: 720px; }
+  .brBody { display: flex; gap: 18px; flex: 1; margin-top: 10px; min-height: 0; }
+  .brLeft { position: relative; width: 210px; flex: none; background: radial-gradient(ellipse at 50% 0%, #4a3420 0, #1f1812 62%, #15110d 100%); border: 2px solid #0b0a10; box-shadow: inset 0 0 0 2px #3a2618; overflow: hidden; }
+  .brLamp { position: absolute; left: 92px; top: 0; width: 22px; height: 70px; }   /* 매달린 등잔: 줄, 갓, 불, 받침 */
+  .brLamp i { position: absolute; display: block; } .brLamp i:nth-child(1) { left: 10px; top: 0; width: 2px; height: 34px; background: #3a2618; }
+  .brLamp i:nth-child(2) { left: 2px; top: 34px; width: 18px; height: 6px; background: #5d5868; box-shadow: 0 0 0 2px #0b0a10; }
+  .brLamp i:nth-child(3) { left: 6px; top: 42px; width: 10px; height: 12px; background: #ffd25a; box-shadow: inset -2px -2px 0 #ffb347, 0 0 0 2px #0b0a10; }
+  .brLamp i:nth-child(4) { left: 4px; top: 56px; width: 14px; height: 4px; background: #8a5f38; box-shadow: 0 0 0 2px #0b0a10; }
+  .brLeft::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background: #5a3d28; border-top: 2px solid #0b0a10; box-shadow: inset 0 2px 0 #8a5f38; z-index: 2; }   /* 도 씨 앞 노름판 탁자 */
+  .brBub { position: absolute; left: 10px; right: 10px; bottom: 150px; min-height: 64px; box-sizing: border-box; background: #efe7d6; color: #1a120b; border: 2px solid #0b0a10; box-shadow: 4px 4px 0 rgba(5,4,8,0.6); padding: 8px 10px; font-size: 14px; line-height: 20px; font-weight: 700; z-index: 3; }
+  .brBub b { display: block; font-size: 12px; color: #6b4a2a; }
+  .brBub::after { content: ''; position: absolute; left: 92px; bottom: -14px; border: 6px solid transparent; border-top-color: #0b0a10; }
+  .brDo { position: absolute; left: 45px; bottom: 8px; width: 120px; height: 120px; z-index: 1; }
+  .brRight { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .brStake { display: flex; align-items: center; gap: 8px; height: 40px; flex: none; }
+  .brStake .lbl { font-size: 14px; color: #c9c3d6; width: 40px; }
+  .brStake button { padding: 6px 14px; } .brStake button .px { font-size: 12px; }
+  .brStake button.on { background: #6b4a12; color: #fff4c2; box-shadow: inset 2px 2px 0 #c9a227, inset -2px -2px 0 #3a2608; }
+  .brAmt { font-size: 18px; color: #ffd25a; margin-left: 6px; min-width: 96px; }
+  .brBoard { position: relative; height: 280px; flex: none; margin-top: 8px; overflow: hidden; background: repeating-linear-gradient(0deg, transparent 0 22px, rgba(0,0,0,0.12) 22px 24px), #2b3d2a; border: 2px solid #0b0a10; box-shadow: inset 0 0 0 4px #5a3d28, inset 0 0 0 6px #3a2618, inset 0 0 40px rgba(0,0,0,0.45); }
+  .brResult { height: 24px; margin-top: 10px; font-size: 15px; line-height: 24px; font-weight: 700; color: #efe7d6; flex: none; }
+  .brResult.good { color: #9be37a; } .brResult.bad { color: #ff8a7a; }
+  .brBtns { display: flex; gap: 10px; margin-top: auto; flex: none; }
+  .brBtns button { padding: 8px 18px; font-size: 15px; }
+  .brTable { position: absolute; right: 18px; top: 18px; width: 140px; background: #15110d; border: 2px solid #0b0a10; box-shadow: inset 0 0 0 2px #3a2618; padding: 6px 8px; z-index: 3; }
+  .brTable .tH { font-size: 12px; color: #a59fb3; margin-bottom: 4px; }
+  .brTable .tR { display: flex; justify-content: space-between; align-items: center; font-size: 13px; line-height: 20px; color: #c9c3d6; padding: 1px 6px; }
+  .brTable .tR b { font-size: 11px; }
+  .brTable .tR.on { background: #6b4a12; color: #fff4c2; box-shadow: inset 0 0 0 2px #c9a227; }
+  .brTable .tR.next { color: #ffd25a; }
+  /* 봉투 야바위 */
+  .brEnv { position: absolute; left: 74px; top: 0; bottom: 0; width: 560px; }
+  #stage .env { position: absolute; top: 96px; width: 130px; height: 96px; padding: 0; margin: 0; background: none; border: 0; clip-path: none; box-shadow: none; }
+  #stage button.env { cursor: pointer; } #stage button.env:hover { background: none; box-shadow: none; top: 90px; }
+  .env .envFace, .env .envBack { position: absolute; inset: 0; box-sizing: border-box; border: 2px solid #0b0a10; }
+  .env .envFace { background: #d9ccb2; box-shadow: inset 0 0 0 2px #efe7d6, 4px 4px 0 rgba(5,4,8,0.5); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; padding-bottom: 12px; color: #3a2618; }
+  .env .envFace::before { content: ''; position: absolute; left: 2px; right: 2px; top: 2px; height: 30px; background: linear-gradient(to bottom right, transparent calc(50% - 1px), #8a7a62 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) left / 50% 100% no-repeat, linear-gradient(to bottom left, transparent calc(50% - 1px), #8a7a62 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) right / 50% 100% no-repeat; }
+  .env .envFace b { font-size: 14px; } .env .envFace .px { font-size: 14px; }
+  .env .envFace.m0 .px { color: #8a7a62; } .env .envFace.m1 .px { color: #3a2618; } .env .envFace.m3 .px { color: #c4432b; }
+  .env .envFace.m3::after { content: ''; position: absolute; left: 59px; top: 24px; width: 8px; height: 8px; background: #c4432b; box-shadow: 0 0 0 2px #7a2f28; }   /* 세 배 봉투의 붉은 봉인 */
+  .env .envBack { background: repeating-linear-gradient(45deg, #9a6a3a 0 6px, #8a5f30 6px 12px); box-shadow: inset 0 0 0 2px #b07a48, 4px 4px 0 rgba(5,4,8,0.5); }
+  .env .envBack::before { content: ''; position: absolute; left: 2px; right: 2px; top: 2px; height: 34px; background: linear-gradient(to bottom right, transparent calc(50% - 1px), #3a2618 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) left / 50% 100% no-repeat, linear-gradient(to bottom left, transparent calc(50% - 1px), #3a2618 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) right / 50% 100% no-repeat; }
+  #stage button.env:hover .envBack { filter: brightness(1.2); box-shadow: inset 0 0 0 2px #ffd25a, 4px 4px 0 rgba(5,4,8,0.5); }
+  .env.picked { top: 80px; } .env.picked .envFace { box-shadow: inset 0 0 0 2px #efe7d6, 0 0 0 4px #ffd25a, 6px 6px 0 rgba(5,4,8,0.5); }
+  .env.other { opacity: 0.6; }
+  .env.reveal { animation: envReveal 0.3s steps(3); } @keyframes envReveal { 0% { transform: scaleX(0.1); } 100% { transform: scaleX(1); } }
+  /* 성냥개비 뽑기: 주먹에 쥔 다섯 개, 머리만 보여요 */
+  .brMatch { position: absolute; inset: 0; }
+  .mHand { position: absolute; left: 190px; top: 0; bottom: 0; width: 200px; }
+  #stage .match { position: absolute; bottom: 0; width: 14px; height: 146px; padding: 0; margin: 0; background: none; border: 0; clip-path: none; box-shadow: none; z-index: 1; }
+  #stage button.match { cursor: pointer; } #stage button.match:hover { background: none; box-shadow: none; transform: translateY(-6px); }
+  .match .mStick { position: absolute; left: 4px; bottom: 0; width: 6px; height: 134px; background: #e9cf9a; box-shadow: inset -2px 0 0 #b8955a, 0 0 0 2px #0b0a10; }
+  .match .mHead { position: absolute; left: 0; top: 0; width: 14px; height: 16px; background: #c4432b; box-shadow: inset -2px -2px 0 #7a2f28, inset 2px 2px 0 #e8826a, 0 0 0 2px #0b0a10; }
+  #stage button.match:hover .mHead { box-shadow: inset -2px -2px 0 #7a2f28, inset 2px 2px 0 #e8826a, 0 0 0 2px #0b0a10, 0 0 0 4px #ffd25a; }
+  .match.drawn { transform: translateY(-86px); }
+  .match.fresh { animation: pullUp 0.3s steps(4); } @keyframes pullUp { 0% { transform: translateY(0); } 100% { transform: translateY(-86px); } }
+  .match.shown { transform: translateY(-44px); }
+  .match.burnt .mHead { background: #2a2626; box-shadow: inset -2px -2px 0 #141212, inset 2px 2px 0 #5d5868, 0 0 0 2px #0b0a10; }
+  .match .smoke { position: absolute; left: 2px; top: -6px; width: 10px; height: 10px; }
+  .match .smoke i { position: absolute; width: 4px; height: 4px; background: #8a8496; opacity: 0; animation: smoke 1.6s steps(8) forwards; }
+  .match .smoke i:nth-child(1) { left: 0; animation-delay: 0.1s; } .match .smoke i:nth-child(2) { left: 6px; animation-delay: 0.35s; } .match .smoke i:nth-child(3) { left: 2px; animation-delay: 0.6s; }
+  @keyframes smoke { 0% { opacity: 0.9; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(4px, -34px); } }
+  .mFist { position: absolute; left: 0; bottom: 0; width: 176px; height: 126px; box-sizing: border-box; background: #e0b080; border: 2px solid #0b0a10; box-shadow: inset -4px -4px 0 #b07850, inset 4px 4px 0 #f0c39a; z-index: 2; }
+  .mFist::before { content: ''; position: absolute; left: -16px; top: 26px; width: 30px; height: 46px; background: #e0b080; border: 2px solid #0b0a10; border-right: 0; box-shadow: inset 4px 4px 0 #f0c39a, inset 0 -4px 0 #b07850; }   /* 엄지 */
+  .mFist i { position: absolute; top: 4px; width: 2px; height: 18px; background: #b07850; } .mFist i:nth-child(1) { left: 42px; } .mFist i:nth-child(2) { left: 86px; } .mFist i:nth-child(3) { left: 130px; }
+  .mFist::after { content: ''; position: absolute; left: -2px; right: -2px; bottom: -2px; height: 34px; background: #e9dfc8; border: 2px solid #0b0a10; box-shadow: inset 0 4px 0 #2a2633; }   /* 팔 토시를 한 셔츠 소매 */
+  /* 스물하나: 나무 패 */
+  .brBj { position: absolute; inset: 0; }
+  .bjLeft { position: absolute; left: 28px; top: 40px; width: 500px; }
+  .bjRow { display: flex; gap: 8px; height: 82px; }
+  .bjRow .tile { flex: 0 1 56px; min-width: 18px; height: 78px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: repeating-linear-gradient(0deg, transparent 0 9px, rgba(90,50,20,0.25) 9px 11px), #c9894a; border: 2px solid #0b0a10; box-shadow: inset 2px 2px 0 #e0a868, inset -3px -3px 0 #8a5a2a, 3px 3px 0 rgba(5,4,8,0.5); }
+  .bjRow .tile b { font-size: 20px; color: #2a1608; }
+  .bjRow .tile.empty { background: none; border: 2px dashed #4a5a46; box-shadow: none; }
+  .bjRow .tile.fresh { animation: tileIn 0.25s steps(4); } @keyframes tileIn { 0% { transform: translateY(-40px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  .bjSum { margin-top: 34px; display: flex; align-items: baseline; gap: 14px; }
+  .bjSum span { font-size: 16px; color: #c9c3d6; }
+  .bjSum b { font-size: 44px; color: #ffd25a; text-shadow: 3px 3px 0 #3a2608; } .bjSum b.over { color: #ff8a7a; }
 </style>
 </head>
 <body>

@@ -229,6 +229,18 @@ function iconHtml(name, size, cls) {
     rect(g, 9, 11, 16, 12, 'g'); rect(g, 10, 10, 15, 10, 'g'); put(g, 12, 11, 'G'); put(g, 13, 11, 'G'); put(g, 9, 13, 'g'); put(g, 16, 13, 'g');
     rect(g, 2, 13, 5, 16, 'c'); rect(g, 3, 14, 4, 15, 'C');
   }, { y: '#d07a2a', Y: '#8e4a18', l: '#fff4c2', g: '#d9d3c6', G: '#a8a296', r: '#7a5538', R: '#5a3d28', d: '#5a4a3a', D: '#43372b', c: '#c9a46a', C: '#8a6a3a' });
+  // 뒷방 도 씨(같은 굵은 틀): 비스듬히 얹은 납작모, 실눈, 팔자 콧수염에 이쑤시개, 크림 셔츠에 팔 토시와 자줏빛 조끼, 시곗줄, 왼손에 쥔 나무 패
+  SPR.dossi = chr(function (g) {
+    rect(g, 10, 4, 16, 4, 'c'); rect(g, 9, 5, 17, 5, 'c'); rect(g, 8, 6, 18, 6, 'c'); rect(g, 16, 5, 17, 6, 'C'); put(g, 18, 6, 'C'); put(g, 11, 4, 'h'); put(g, 12, 4, 'h');
+    rect(g, 8, 7, 12, 7, 'C'); rect(g, 13, 7, 21, 7, 'B'); put(g, 20, 6, 'B');
+    put(g, 10, 9, 'e'); put(g, 15, 9, 'e'); put(g, 9, 8, 'm'); put(g, 10, 8, 'm'); put(g, 11, 8, 'F'); put(g, 14, 8, 'F'); put(g, 15, 8, 'F'); put(g, 16, 8, 'm');   // 실눈과 한쪽만 내린 눈썹
+    rect(g, 10, 11, 11, 11, 'm'); rect(g, 14, 11, 15, 11, 'm'); put(g, 9, 10, 'm'); put(g, 16, 10, 'm'); put(g, 12, 11, 'm'); put(g, 13, 11, 'm'); put(g, 12, 10, 'F');   // 끝이 말려 올라간 팔자 콧수염
+    put(g, 15, 12, 't'); put(g, 16, 12, 't'); put(g, 17, 12, 't'); put(g, 18, 11, 't');   // 입꼬리에 문 이쑤시개
+    rect(g, 6, 15, 8, 15, 'k'); rect(g, 17, 15, 19, 15, 'k');
+    rect(g, 9, 13, 11, 17, 'v'); rect(g, 14, 13, 16, 17, 'v'); rect(g, 16, 13, 16, 17, 'V'); rect(g, 12, 13, 13, 17, 'w'); put(g, 12, 13, 'q'); put(g, 13, 13, 'q'); put(g, 12, 14, 'q');
+    put(g, 11, 14, 'y'); put(g, 11, 16, 'y'); rect(g, 14, 15, 15, 15, 'y'); put(g, 16, 16, 'y');
+    rect(g, 2, 13, 4, 17, 'b'); rect(g, 2, 13, 4, 13, 'n'); put(g, 3, 15, 'n'); put(g, 3, 16, 'n'); rect(g, 5, 16, 6, 16, 'f');
+  }, { c: '#6b5a3a', C: '#4a3d28', B: '#2e261a', h: '#8f7a55', m: '#3a2418', t: '#e9cf9a', q: '#c4432b', r: '#e9dfc8', R: '#b8ab92', w: '#efe7d6', v: '#7a2f3a', V: '#52202a', y: '#f2c14e', k: '#2a2633', b: '#c9894a', n: '#6b4a30', d: '#3a3542', D: '#24212b' });
   // 상점 뒷벽(516×150, 화면에 2배): 판자 벽, 선반 둘과 물건, 걸린 등잔에서 아래로 떨어지는 빛, 판매대, 바닥.
   // 오래 쓴 가게라서 판자 이음매가 제각각이고, 못 자국·옹이·금 간 판자·떼어 낸 액자 자국·핀 하나에 매달린 전단·처진 선반·쓰러진 병·먼지·판매대 위 컵 자국과 닳은 자리가 있어요
   (function () {
@@ -529,6 +541,7 @@ function iconHtml(name, size, cls) {
     sheet: ['......oooo....../..ooooGggGoooo../..obboooooobbo../..obwwwwwwwwbo../..obrwrwwwwwbo../..obwrwwBBBwbo../..obrwrwwwwwbo../..obwwwwwwwwbo../..obrwrwwwwwbo../..obwrwwBBBwbo../..obrwrwwwwwbo../..obwwwwwwwwbo../..obbbbbbbbbbo../..oooooooooooo../................/................'],
     regular: ['................/..oooooooooooo../..oReeeeeeeewo../..oRrrrrrrrrwo../..oRrwwwwwrrwo../..oRrwBBBwrrwo../..oRrwwwwwrrwo../..oRrrrrrrrrwo../..oRrrrrrrrooo../..oRrrrrrroyyyo./..oRrrrrroyhyyYo/..oRrrrrroyhyyYo/..oRrrrrroyyyYYo/..ooooooo.oYYYo./...........ooo../................'],
     xbook: ['...g.g.g.g.g..../..ogogogogogo.../..owwwwwwwwwo.../..oWWWWWWWWWo.../..orwrWwwwWwo.../..owrwWwwwWwo.../..orwrWwwwWwo.../..oWWWWWWWWWo.../..owwwWrwrWwo.../..owwwWwrwWwo.../..owwwWrwrWwo.../..oWWWWWWWWWo.../..owwwWwwwWwo.../..ooooooooooo.../................/................'],
+    dosign: ['................/......rrrr....../.....rR..Rr...../...ooooRRoooo.../...obbbDDbbBo.../...obccccccBo.../...obcrccrcBo.../...obccccccBo.../...oBBBBBBBBo.../...obcrccrcBo.../...obccccccBo.../...obcrccrcBo.../...obccccccBo.../...obccccccBo.../...oooooooooo.../................'],   // 도 씨 단골 패: 붉은 끈을 꿴 나무 패(점 여섯)
     interest: ['................/................/...h.......oooo./..hhh......ohyo./...h.......oYYo./...........ohyo./......oooo.oYYo./......ohyo.ohyo./......oYYo.oYYo./......ohyo.ohyo./.oooo.oYYo.oYYo./.ohyo.ohyo.ohyo./.oYYo.oYYo.oYYo./.ohyo.ohyo.ohyo./.oYYo.oYYo.oYYo./.oooo.oooo.oooo.'],
     haggle: ['................/................/................/.....oooooooooo./....owwwwrrwwwo./B..owwwwwrrwwwo./.Bowwwwwwrrwwwo./.owdwwwwwrrwwwo./..owwwwrrrrrrwo./...owwwwrrrrwwo./....owwwwrrwwwo./.....oooooooooo./................/................/................/................', {w: '#f5e3b0', W: '#c9a84a'}],
     stairchart: ['................/.oooooooooooooo./.owwwwwwwwwwwwo./.oBBBwwwwwwwwwo./.owwBwwwwwwwwwo./.owwBBBBwwwwwwo./.owwwwwBwwwwwwo./.owwwwwYYYYwwwo./.owwwwwwwwYwwwo./.owwwwwwwwBBBBo./.owwwwwwwwwwwBo./.owwwwwwwwwwwBo./.oWWWWWWWWWWWWo./.oooooooooooooo./................/................'],

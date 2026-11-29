@@ -72,6 +72,8 @@ export interface Run {
   record?: boolean;
   /** 판 내내 남는 도구 상태(ctx.keep). run.toolState는 날마다 비워져요 */
   toolRun?: Record<string, Record<string, any>>;
+  /** 뒷방 도 씨의 판(밤 상점, 하룻밤 한 판) */
+  backRoom?: BackRoomState | { day: number; game: BackGame; [k: string]: any } | null;
   [k: string]: any;
 }
 
@@ -168,8 +170,51 @@ export interface CoreApi {
   scaleSplit(f: Floor, c: Cell): { m: number; t: number; k: number };
   /** 주변 5×5에 묻힌 보물 수 */
   dowseCount(f: Floor, x: number, y: number): number;
+  /** 뒷방(밤 상점): 열렸는지, 오늘 놀이, 오늘 판 상태(건 판만), 진행 중인지, 오늘 끝났는지, 도 씨 단골 패가 있는지 */
+  backInfo(run: Run): { open: boolean; game: BackGame; state: BackRoomState | null; live: boolean; done: boolean; sign: boolean };
+  /** 판돈 단추를 눌렀을 때의 새 판돈. 보통은 그 값 하나, 단골 패가 있으면 더하고 금고에서 멈춰요 */
+  backStakeAdd(run: Run, cur: number, add: number): number;
+  backStakeOk(run: Run, stake: number): boolean;
+  /** 판돈을 금고에서 빼고 오늘 놀이를 시작해요(스물하나는 두 장을 받아 둠) */
+  backStart(run: Run, stake: number): BackResult;
+  backEnvPick(run: Run, i: number): BackResult;
+  backMatchDraw(run: Run, i: number): BackResult;
+  backMatchTake(run: Run): BackResult;
+  /** 지금 챙기면 받는 배수(아직 안 뽑았으면 0) */
+  backMatchMult(state: BackRoomState | null): number;
+  backBjHit(run: Run): BackResult;
+  backBjStand(run: Run): BackResult;
+  bjSum(state: BackRoomState): number;
+  /** 멈춘 합의 배수(22 이상 0) */
+  bjMult(sum: number): number;
+  /** 도 씨 말 한 줄(상황 이름: open, poor, env, safe, win, lose …) */
+  backLine(run: Run, talk: string): string;
+  /** 끝난 판의 결과 한 줄(합니다체), 끝나지 않았으면 '' */
+  backResultText(run: Run): string;
+  /** 숫자 + 끝소리에 맞는 조사 */
+  numJosa(n: number, withB: string, noB: string): string;
+  /** 디버그: 오늘 놀이를 정해 새로 열기 */
+  debugBackGame(run: Run, game: BackGame): boolean;
   [k: string]: any;
 }
+
+/** 뒷방 놀이: 봉투 야바위, 성냥개비 뽑기, 스물하나 */
+export type BackGame = 'env' | 'match' | 'bj';
+/** 뒷방 한 판(run.backRoom). day가 오늘이 아니면 지난밤 판이에요 */
+export interface BackRoomState {
+  day: number; game: BackGame; stake: number; done: boolean;
+  /** 끝난 판의 배수와 받은 돈(소수는 버림) */
+  mult: number | null; payout: number | null;
+  /** 도 씨가 할 말의 상황 이름, 걸음 수(말 고르기에 씀) */
+  talk: string; step: number;
+  /** 봉투 야바위: 자리마다 배수(0, 1, 3), 고른 자리 */
+  layout?: number[]; pick?: number | null;
+  /** 성냥개비 뽑기: 탄 성냥 자리, 뽑은 자리 차례 */
+  burnt?: number; drawn?: number[];
+  /** 스물하나: 받은 나무 패 */
+  cards?: number[];
+}
+export interface BackResult { ok: boolean; done?: boolean; safe?: boolean; mult?: number; payout?: number; state?: BackRoomState }
 
 export declare const Core: CoreApi;
 export declare const PRESETS: Record<string, { config: Record<string, any>; text: Record<string, string> }>;

@@ -561,6 +561,13 @@ function screenCoachClick(e) {   // 밤 화면 강제 튜토리얼: 허락한 �
   if (!t.matches(sc.allow)) { e.stopPropagation(); e.preventDefault(); var b = $('screenCoach') || OV.querySelector('.tipNote.forced'); if (b && b.querySelector('.ct')) b.querySelector('.ct').textContent = TEXT.coach.screenNudge; if (b) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); } return; }
   if (sc.done && !t.matches('[data-psell],[data-gdrop],[data-buy],[data-gift],[data-buyb]')) run.taught[sc.done] = true;   // 넘어가는 단추를 누르면 끝
 }
+function lookTipClick(e) {   // 보기 창(뒷방)의 '처음' 안내: 확인만 눌려요
+  if (!ui.tipPending || !LOOK.querySelector('#tipOk')) return;
+  var t = e.target.closest('button,[data-env],[data-match],[data-stake]'); if (!t) return;
+  e.stopPropagation(); e.preventDefault();
+  if (t.id === 'tipOk') { if (!ui.tipAck) ui.tipAck = {}; ui.tipAck[ui.tipPending.k] = ui.tipPending.at; ui.tipPending = null; renderOverlay(); return; }
+  var b = LOOK.querySelector('.tipNote.forced'); if (b) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+}
 function coachTourPlace(box, el) {   // 화면 요소 둘러보기: 그 요소만 밝게 남기고 주변 넷을 어둡게, 안내 상자는 옆에
   var sr = stage.getBoundingClientRect(), k = sr.width / 1280, r = el.getBoundingClientRect();
   var L = (r.left - sr.left) / k - 4, Tp = (r.top - sr.top) / k - 4, R = (r.right - sr.left) / k + 4, B = (r.bottom - sr.top) / k + 4;
@@ -1418,7 +1425,7 @@ function lookable() {
   var p = run.phase;
   return p === 'mine' ? (!ui.sub || ui.sub === 'cal' || ui.sub === 'pause') : p === 'shop' || p === 'gift' || p === 'settle' || p === 'payment' || (p === 'room' && run.room && run.room.kind === 'merchant');
 }
-function lookHtml() { return ui.sub === 'cal' ? calHtml() : ui.sub === 'pause' ? pauseHtml() : ui.sub === 'codex' ? codexHtml() : ui.sub === 'guide' ? guideHtml() : ui.sub === 'settings' ? settingsHtml() : ''; }
+function lookHtml() { return ui.sub === 'back' ? backRoomHtml() : ui.sub === 'cal' ? calHtml() : ui.sub === 'pause' ? pauseHtml() : ui.sub === 'codex' ? codexHtml() : ui.sub === 'guide' ? guideHtml() : ui.sub === 'settings' ? settingsHtml() : ''; }
 function pageHtml(p) { return p === 'gift' ? giftHtml() : p === 'room' ? shopHtml(true) : p === 'settle' ? settleHtml() : p === 'payment' ? paymentHtml() : run.deedLater && !run.deedHanded ? deedLateHtml() : shopHtml(false); }
 function renderOverlay() {
   var wasLook = LOOK.className === 'show';
@@ -1428,6 +1435,8 @@ function renderOverlay() {
   if (ui.title) { OV.innerHTML = titleHtml() + (ui.sub === 'codex' ? codexHtml() : ui.sub === 'settings' ? settingsHtml() : ui.sub === 'guide' ? guideHtml() : ''); OV.className = 'show'; bindOverlay(); return; }
   if (run.phase === 'settle') recordDay();
   var p = run.phase, h = '';
+  if (p === 'shop' && !ui.sub && Core.backInfo(run).live) ui.sub = 'back';   // 뒷방 판이 진행 중인 채로 이어하면 그 판으로(R169)
+  if (ui.sub === 'back' && !(p === 'shop' && Core.backInfo(run).open)) ui.sub = null;
   if (p !== 'mine' && lookable()) {   // 판 안의 장면: 날짜 줄은 같은 자리, 보기 창은 따로 얹어요
     var lk = lookHtml(), key = p + ':' + run.day + ':' + run.stamps;
     // 창만 열고 닫을 때는 아래 장면을 다시 그리지 않아요(정산 숫자 세기, 도장 연출이 처음부터 다시 돌지 않게)
@@ -1706,8 +1715,12 @@ function shopHtml(merchant) {   // 상점: 판매대 뒤 심 씨, 판매대 위�
   h += '<div class="shopSim">' + iconHtml('merchant', 192) + '</div>';
   h += '<div class="shopBub"><b>심 씨</b>' + esc(merchant ? '금고 돈으로만 받아. 산 도구는 지금부터 효과가 나.' : TEXT.shopTalk[run.day % TEXT.shopTalk.length]) + '</div>';
   var RN = { '일반': 1, '고급': 2, '희귀': 3, '합침': 4 };
+  var BI = !merchant && Core.backInfo(run);   // 뒷방 문(R169): 오른쪽 벽. 카드는 문 앞에서 멈추고, 넷이면 겹쳐 세워요
+  if (BI && BI.open) h += '<button class="backDoor' + (BI.done ? ' shut' : '') + '" id="oBackDoor"' + (BI.done ? ' disabled' : '') + ' aria-label="' + esc(TEXT.backRoom.door) + '"><span class="bdSign">' + esc(TEXT.backRoom.door) + '</span><span class="bdFrame"><span class="bdLeaf"></span><span class="bdKnob"></span></span><span class="bdLight"></span>' +
+    (BI.done ? '<span class="bdTag">' + esc(TEXT.backRoom.doorClosed) + '</span>' : '') + '</button>';
+  var cardStep = S.stock.length > 3 ? Math.floor((954 - 418 - 176) / (S.stock.length - 1)) : 180;
   S.stock.forEach(function (id, i) {
-    var pos = ' style="left:' + (446 + i * 188) + 'px"';
+    var pos = ' style="left:' + (418 + i * cardStep) + 'px"';
     if (!id) { h += '<div class="tcard scard empty"' + pos + '><div class="emp">빈 자리</div></div>'; return; }
     var t = Core.TOOL_BY_ID[id];
     if (S.sold[i]) { h += '<div class="tcard scard sold"' + pos + rarAttr(id) + '>' + toolCardFace(t, tName(id), false) + '<div class="soldStamp">팔렸습니다</div></div>'; return; }
@@ -1758,6 +1771,111 @@ function shopHtml(merchant) {   // 상점: 판매대 뒤 심 씨, 판매대 위�
   h += '</div></div></div>';
   return h;
 }
+// ---------- 뒷방 도 씨(R169, reviews/29): 상점 위에 뜨는 보기 창. 하룻밤 한 판, 건 판은 끝까지 ----------
+var BACK_SLOT = [36, 214, 392], BACK_ENV_MS = { show: 800, flip: 200, shuffle: 1000 };
+function backEnvAnimLeft() { var A = ui.backAnim; if (!A || A.day !== run.day) return 0; var tot = BACK_ENV_MS.show + BACK_ENV_MS.flip + BACK_ENV_MS.shuffle; return Math.max(0, tot - (performance.now() - A.t0)); }
+function backFresh(step) { var F = ui.backFx; return !!F && F.day === run.day && F.step === step && performance.now() - F.t0 < 600; }   // 방금 생긴 것만 짧게 움직여요(다시 그려도 되풀이하지 않게)
+function backTalkKey(BI) {
+  if (BI.state) return BI.state.talk;
+  var poor = BI.sign ? run.cash <= 0 : run.cash < CONFIG.backRoom.stakes[0];
+  return poor ? 'poor' : run.char !== 'gambler' && BI.sign ? 'openSign' : 'open';
+}
+function envKeyframes(B) {   // 봉투 셋: 앞면 0.8초 → 뒤집기 → 1초 동안 빠르게 자리 바꾸기 → 정해진 자리(B.layout)
+  var faces = CONFIG.backRoom.env, rng = Core.rngFrom(Core.hashSeed(run.seed, run.day, 0x53485546)), K = 7, perms = [[0, 1, 2]];
+  for (var k = 1; k < K; k++) { var p = perms[k - 1].slice(), a = Math.floor(rng() * 3), b = (a + 1 + Math.floor(rng() * 2)) % 3, t = p[a]; p[a] = p[b]; p[b] = t; perms.push(p); }
+  perms.push(faces.map(function (m) { return B.layout.indexOf(m); }));
+  var tot = BACK_ENV_MS.show + BACK_ENV_MS.flip + BACK_ENV_MS.shuffle, pc = function (ms) { return (ms / tot * 100).toFixed(2) + '%'; }, css = '';
+  faces.forEach(function (m, vi) {
+    var x = function (k) { return BACK_SLOT[perms[k][vi]] - BACK_SLOT[vi]; }, f = '';
+    f += '0%{transform:translate(0,0) scaleX(1)}' + pc(BACK_ENV_MS.show) + '{transform:translate(0,0) scaleX(1)}' + pc(BACK_ENV_MS.show + BACK_ENV_MS.flip / 2) + '{transform:translate(0,0) scaleX(0.1)}' + pc(BACK_ENV_MS.show + BACK_ENV_MS.flip) + '{transform:translate(0,0) scaleX(1)}';
+    for (var k = 1; k <= K; k++) {
+      var t0 = BACK_ENV_MS.show + BACK_ENV_MS.flip + BACK_ENV_MS.shuffle * (k - 1) / K, t1 = BACK_ENV_MS.show + BACK_ENV_MS.flip + BACK_ENV_MS.shuffle * k / K;
+      var dy = x(k) > x(k - 1) ? -14 : x(k) < x(k - 1) ? 14 : 0;
+      f += pc((t0 + t1) / 2) + '{transform:translate(' + ((x(k - 1) + x(k)) / 2) + 'px,' + dy + 'px) scaleX(1)}' + pc(t1) + '{transform:translate(' + x(k) + 'px,0) scaleX(1)}';
+    }
+    css += '@keyframes envMv' + vi + '{' + f + '}';
+  });
+  css += '@keyframes envBack{0%{opacity:0}' + pc(BACK_ENV_MS.show + BACK_ENV_MS.flip / 2 - 1) + '{opacity:0}' + pc(BACK_ENV_MS.show + BACK_ENV_MS.flip / 2) + '{opacity:1}100%{opacity:1}}';
+  return { css: css, tot: tot };
+}
+function envBoard(B) {
+  var E = TEXT.backRoom.games.env, faces = CONFIG.backRoom.env, h = '', left = B ? backEnvAnimLeft() : 0, anim = !!B && !B.done && left > 0, KF = null, lag = 0;
+  var face = function (m) { var k = faces.indexOf(m); return '<span class="envFace m' + m + '"><b>' + esc(E.labels[k]) + '</b><span class="px">×' + m + '</span></span>'; };
+  if (anim) { KF = envKeyframes(B); lag = -(KF.tot - left); h += '<style>' + KF.css + '</style>'; }
+  faces.forEach(function (m, vi) {
+    var slot, st = '', cls = 'env';
+    if (!B) slot = vi;                                   // 걸기 전: 무엇이 들었는지 앞면으로
+    else if (anim) { slot = vi; st = 'animation:envMv' + vi + ' ' + KF.tot + 'ms linear ' + lag + 'ms both;'; }
+    else slot = B.layout.indexOf(m);
+    var picked = B && B.done && B.layout[B.pick] === m;
+    if (B && B.done) cls += picked ? ' picked' : ' other';
+    if (B && B.done && backFresh(B.step)) cls += ' reveal';
+    var inner = !B || B.done ? face(m) : face(m) + '<span class="envBack"' + (anim ? ' style="animation:envBack ' + KF.tot + 'ms linear ' + lag + 'ms both"' : '') + '></span>';
+    var tag = B && !B.done && !anim ? 'button' : 'div';
+    h += '<' + tag + ' class="' + cls + '" style="left:' + BACK_SLOT[slot] + 'px;' + st + '"' + (tag === 'button' ? ' data-env="' + slot + '" aria-label="봉투 ' + (slot + 1) + '"' : '') + '>' + inner + '</' + tag + '>';
+  });
+  return { h: '<div class="brEnv">' + h + '</div>', anim: anim, left: left };
+}
+function matchBoard(B) {
+  var M = CONFIG.backRoom.match, n = M.n, h = '<div class="brMatch"><div class="mHand">';
+  for (var i = 0; i < n; i++) {
+    var drawn = !!B && B.drawn.indexOf(i) >= 0, burnt = !!B && B.burnt === i, last = drawn && B.drawn[B.drawn.length - 1] === i;
+    var cls = 'match' + (drawn ? ' drawn' : '') + (drawn && burnt ? ' burnt' : '') + (B && B.done && !drawn ? ' shown' + (burnt ? ' burnt' : '') : '') + (last && backFresh(B.step) ? ' fresh' : '');
+    var live = !!B && !B.done && !drawn;
+    h += '<' + (live ? 'button data-match="' + i + '" aria-label="성냥 ' + (i + 1) + '"' : 'div') + ' class="' + cls + '" style="left:' + (20 + i * 30) + 'px"><span class="mStick"></span><span class="mHead"></span>' + (drawn && burnt ? '<span class="smoke"><i></i><i></i><i></i></span>' : '') + '</' + (live ? 'button' : 'div') + '>';
+  }
+  h += '<span class="mFist"><i></i><i></i><i></i></span></div>';
+  var cur = Core.backMatchMult(B), lad = '<div class="brTable"><div class="tH">' + esc(TEXT.backRoom.games.match.ladderH) + '</div>';
+  M.ladder.forEach(function (m, k) { lad += '<div class="tR' + (cur === m && B && !(B.done && B.mult === 0) ? ' on' : B && !B.done && B.drawn.length === k ? ' next' : '') + '"><span>' + (k + 1) + '개</span><b class="px">×' + m + '</b></div>'; });
+  return h + lad + '</div></div>';
+}
+function bjBoard(B) {
+  var J = CONFIG.backRoom.bj, cards = B ? B.cards : [], sum = B ? Core.bjSum(B) : 0, h = '<div class="brBj"><div class="bjLeft"><div class="bjRow' + (cards.length > 6 ? ' tight' : '') + '">';
+  cards.forEach(function (c, k) { h += '<span class="tile' + (k === cards.length - 1 && k >= J.start && backFresh(B.step) ? ' fresh' : '') + '"><b class="px">' + c + '</b></span>'; });
+  if (!cards.length) for (var k = 0; k < J.start; k++) h += '<span class="tile empty"></span>';
+  h += '</div><div class="bjSum"><span>' + esc(TEXT.backRoom.games.bj.sumH) + '</span><b class="px' + (sum > J.bust ? ' over' : '') + '">' + (B ? sum : '-') + '</b></div></div>';
+  var rows = [21, 20, 19, 18, 17, 'low', 'over'], G = TEXT.backRoom.games.bj, t = '<div class="brTable"><div class="tH">' + esc(G.tableH) + '</div>';
+  rows.forEach(function (k) {
+    var m = k === 'low' ? J.low : k === 'over' ? 0 : J.pay[k], on = !!B && (k === 'low' ? sum < 17 : k === 'over' ? sum > J.bust : sum === k);
+    t += '<div class="tR' + (on ? ' on' : '') + '"><span>' + esc(k === 'low' ? G.low : k === 'over' ? G.over : String(k)) + '</span><b class="px">×' + m + '</b></div>';
+  });
+  return h + t + '</div></div>';
+}
+function backRoomHtml() {
+  var BI = Core.backInfo(run), T = TEXT.backRoom, G = T.games[BI.game], B = BI.state, h = '';
+  var stake = ui.backStake || 0, S = CONFIG.backRoom.stakes;
+  h += '<div class="dim" style="background:rgba(11,10,16,0.72)"></div><div class="dlg backDlg">';
+  h += '<div class="shopHead"><div><h2>' + esc(T.title) + ' <span class="h2sub">· ' + esc(T.who) + ' · ' + esc(G.name) + '</span></h2><div class="brRule">' + esc(G.rule) + '</div></div>' +
+    '<div class="shopVault">' + iconHtml('coins', 32) + '<span>' + esc(T.vault) + '</span><b class="px">' + fmt(run.cash) + '</b></div></div>';
+  h += tipNote('backroom');
+  h += '<div class="brBody"><div class="brLeft"><span class="brLamp"><i></i><i></i><i></i><i></i></span><div class="brBub"><b>' + esc(T.who) + '</b>' + esc(Core.backLine(run, backTalkKey(BI))) + '</div><div class="brDo">' + iconHtml('dossi', 120) + '</div></div><div class="brRight">';
+  // 판돈 줄: 걸기 전에는 단추, 건 뒤에는 건 돈만(줄 높이는 그대로)
+  h += '<div class="brStake"><span class="lbl">' + esc(T.stakeH) + '</span>';
+  if (!B) {
+    S.forEach(function (v) {
+      var can = BI.sign ? run.cash > stake : v <= run.cash, on = !BI.sign && stake === v;
+      h += '<button data-stake="' + v + '"' + (can ? '' : ' disabled') + (on ? ' class="on"' : '') + '>' + (BI.sign ? '+' : '') + '<span class="px">' + v + '</span></button>';
+    });
+    if (BI.sign) h += '<button id="oBackReset"' + (stake ? '' : ' disabled') + '>' + esc(T.reset) + '</button>';
+    h += '<b class="px brAmt">' + (stake ? fmt(stake) : '') + '</b><span style="flex:1"></span><button class="primary" id="oBackBet"' + (Core.backStakeOk(run, stake) ? '' : ' disabled') + '>' + esc(T.bet) + '</button>';
+  } else h += '<b class="px brAmt">' + fmt(B.stake) + '</b>';
+  h += '</div>';
+  var board = BI.game === 'env' ? envBoard(B) : null;
+  h += '<div class="brBoard">' + (board ? board.h : BI.game === 'match' ? matchBoard(B) : bjBoard(B)) + '</div>';
+  var note = !B ? (BI.sign ? (run.cash > 0 ? T.stakeNone : T.poor) : run.cash < S[0] ? T.poor : T.stakeNone)
+    : B.done ? Core.backResultText(run) : BI.game === 'env' ? (board && board.anim ? G.watch : G.pick) : BI.game === 'match' ? G.pick : '';
+  h += '<div class="brResult' + (B && B.done ? (B.payout > B.stake ? ' good' : B.payout < B.stake ? ' bad' : '') : '') + '">' + esc(note) + '</div>';
+  h += '<div class="brBtns">';
+  if (B && !B.done && BI.game === 'match') { var mm = Core.backMatchMult(B); h += '<button class="primary" id="oBackTake"' + (mm ? '' : ' disabled') + '>' + esc(mm ? G.take.replace('{n}', fmt(Math.floor(B.stake * mm + 1e-6))) : G.takeNone) + '</button>'; }
+  if (B && !B.done && BI.game === 'bj') h += '<button id="oBackHit">' + esc(G.hit) + '</button><button class="primary" id="oBackStand">' + esc(G.stand) + ' +' + fmt(Math.floor(B.stake * Core.bjMult(Core.bjSum(B)) + 1e-6)) + '</button>';
+  h += '<span style="flex:1"></span><button id="oBackLeave"' + (BI.live ? ' disabled title="' + esc(T.live) + '"' : B && B.done ? ' class="primary"' : '') + '>' + esc(T.leave) + '</button></div>';
+  h += '</div></div></div>';
+  if (board && board.anim) { clearTimeout(ui.backTimer); ui.backTimer = setTimeout(function () { if (ui.sub === 'back') renderOverlay(); }, board.left + 30); }
+  return h;
+}
+function openBack() { if (!Core.backInfo(run).open) return; ui.backStake = 0; ui.sub = 'back'; renderOverlay(); }
+function closeBack() { if (Core.backInfo(run).live) return; ui.sub = null; OV._key = ''; renderOverlay(); ui.hudDirty = true; }   // 닫으면 상점을 다시 그려 금고·살 수 있는 카드를 맞춰요
+function backAct(r) { if (!r || !r.ok) return; ui.backFx = { day: run.day, step: r.state ? r.state.step : 0, t0: performance.now() }; ui.hudDirty = true; renderOverlay(); }
 // 안내서(R124): 목적과 흐름, 기본, 만난 것. 만나지 않은 것은 ???로
 function guideHtml() {
   var G = TEXT.guide, seen = 0, keys = Object.keys(G.meet);
@@ -2097,7 +2215,16 @@ function bindOverlay() {
   on('oNext', settleNext); on('oPay', payNext);
   on('oReroll', function () { Core.reroll(run); renderOverlay(); ui.hudDirty = true; });
   on('oPayOff', function () { var I = Core.payOffInfo(run); if (!I || !I.ok) return; askConfirm('남은 도장 ' + I.count + '개 값 ' + fmt(I.total) + '을 지금 모두 내고 계약을 끝내시겠습니까? 남은 ' + I.daysLeft + '일은 캐지 않습니다.', function () { if (Core.payOff(run).ok) { ui.shownAt = performance.now(); ui.hudDirty = true; renderOverlay(); } }, { yes: '모두 찍기', no: '더 캐기' }); });
-  on('oDay', goNextDay); on('oLeave', function () { Core.leaveRoom(run); afterAction(); });
+  on('oDay', goNextDay); on('oBackDoor', openBack); on('oBackLeave', closeBack);
+  ovAll('[data-stake]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); ui.backStake = Core.backStakeAdd(run, ui.backStake || 0, +b.getAttribute('data-stake')); renderOverlay(); }; });
+  on('oBackReset', function () { ui.backStake = 0; renderOverlay(); });
+  on('oBackBet', function () { var r = Core.backStart(run, ui.backStake || 0); if (!r.ok) return; ui.backStake = 0; if (r.state.game === 'env') ui.backAnim = { day: run.day, t0: performance.now() }; backAct(r); });
+  ovAll('[data-env]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); if (backEnvAnimLeft() > 0) return; backAct(Core.backEnvPick(run, +b.getAttribute('data-env'))); }; });
+  ovAll('[data-match]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); backAct(Core.backMatchDraw(run, +b.getAttribute('data-match'))); }; });
+  on('oBackTake', function () { backAct(Core.backMatchTake(run)); });
+  on('oBackHit', function () { backAct(Core.backBjHit(run)); }); on('oBackStand', function () { backAct(Core.backBjStand(run)); });
+  if (!LOOK._tipBound) { LOOK._tipBound = true; LOOK.addEventListener('click', lookTipClick, true); }
+  on('oLeave', function () { Core.leaveRoom(run); afterAction(); });
   on('oService', function () { Core.merchantService(run); drainFx(); renderOverlay(); });
   on('oAgain', function () { startNewRun(false, { grade: run.grade, daily: !!run.daily }); });
   on('oNextGrade', function () { startNewRun(false, { grade: (run.grade || 1) + 1 }); });
@@ -2536,6 +2663,7 @@ document.addEventListener('keydown', function (e) {
   if (DEBUG_KEYS && code === 'F8') { Core.debugEndDay(run); afterAction(); return; }
   if (DEBUG_KEYS && code === 'F9') { Core.debugSkipDay(run); ui.sub = null; ui.opening = null; ui.shownAt = 0; run.fx = []; hideBubble(); renderOverlay(); ui.hudDirty = true; return; }
   var p = run.phase;
+  if (ui.sub === 'back') { if (code === 'Escape' && !Core.backInfo(run).live && !LOOK.querySelector('#tipOk')) closeBack(); return; }   // 뒷방: 건 판은 끝까지(Esc로 닫지 않음)
   if (code === 'Escape') {   // 설정은 Esc로 연다
     if (ui.mode) { ui.mode = null; ui.hudDirty = true; return; }
     if (ui.sub === 'settings') { closeSettings(); return; }
