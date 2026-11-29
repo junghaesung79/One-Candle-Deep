@@ -301,6 +301,11 @@
   .paper .pinI { position: absolute; left: 50%; top: -8px; transform: translateX(-50%); }
   .deedCard { background: #e9dfc8; color: #3a3542; border: 3px solid #3a3542; padding: 14px 18px; position: relative; }
   .deedCard .ttl { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  /* 건네받은 권리증은 오래 접어 다닌 종이: 가운데 접힌 자국, 오른쪽 위 접힌 귀퉁이, 찻잔 자국 하나(글자는 가리지 않는 자리) */
+  .deedCard.worn { clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%);
+                   background-image: linear-gradient(to bottom, transparent calc(50% - 2px), rgba(58,53,66,0.09) calc(50% - 2px), rgba(58,53,66,0.09) 50%, rgba(255,250,235,0.35) 50%, rgba(255,250,235,0.35) calc(50% + 2px), transparent calc(50% + 2px)); }
+  .deedCard .dEar { position: absolute; right: -3px; top: -3px; width: 24px; height: 24px; background-size: 24px 24px; image-rendering: pixelated; pointer-events: none; }
+  .deedCard .dStain { position: absolute; right: 18px; bottom: 10px; width: 48px; height: 48px; background-size: 48px 48px; image-rendering: pixelated; pointer-events: none; }
   .stampRow { display: flex; align-items: center; gap: 12px; font-size: 16px; margin: 6px 0; }
   .stampSlot { width: 46px; height: 46px; border: 2px dashed #a59fb3; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; position: relative; }
   .payDeed .stampRow { margin: 2px 0; }   /* 도장 날 창: 권리증을 낮게 해서 주 단추가 스크롤 없이 보이게 */
