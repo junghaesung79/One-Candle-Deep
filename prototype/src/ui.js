@@ -1,5 +1,5 @@
 import { Core, CONFIG, TEXT, RULES, MUTATIONS, TUTORIAL, TREASURE_NAMES, CHARACTERS, TOOLS } from './core.js';
-import { SPR, iconHtml, sprUrl } from './sprites.js';
+import { SPR, iconHtml, sprUrl, mkSprite } from './sprites.js';
 
 // ================= 화면, 입력, 연출 (배치·시간: 03_art_ui.md v0.3 3.6, 6장) =================
 var run = null;
@@ -853,7 +853,7 @@ function drawBoard(now) {
   });
   if (now < anim.flashUntil && now > anim.flashUntil - 33) { g.fillStyle = 'rgba(241,236,226,0.85)'; g.fillRect(-10, -10, 740, 548); }
   drawCoach(g, f, now);
-  // 광산 깨어남: 판 테두리 맥동(명도만, 1,200 ms 주기)
+  // 지반 흔들림(v2.1, 옛 이름 광산 깨어남): 판 테두리 맥동(명도만, 1,200 ms 주기)
   var bw = $('boardWrap');
   var col = f.awake && !(f.chunk && f.chunk.done) ? (Math.sin(now / 1200 * Math.PI * 2) > 0 ? '#c4432b' : '#3a0f14') : embers ? '#3a3542' : '#2a2633';
   if (bw._c !== col) { bw.style.borderColor = col; bw._c = col; }
@@ -1122,7 +1122,7 @@ function updateHUD() {
       var emLeft = d.embersGiven ? (d.embers > 0 ? '<span class="acc">남은 불씨 ' + d.embers + '</span>' : '<span class="warnTxt">불씨가 없습니다</span>') : '';
       $('candleCost').innerHTML = emLeft;   // 캐기·계단·발파 값은 칸에 마우스를 올리면 막대와 아래 줄에 나와요
     }
-    $('awakeBadge').innerHTML = f && f.awake && !(f.chunk && f.chunk.done) ? '<span class="badge" style="margin-left:8px">광산 깨어남</span>' : '';
+    $('awakeBadge').innerHTML = f && f.awake && !(f.chunk && f.chunk.done) ? '<span class="badge" style="margin-left:8px">지반 흔들림</span>' : '';
   }
   // 콤보
   if (d) {
@@ -1861,8 +1861,9 @@ function titleNew() {
   if (sv) askConfirm('이어하던 계약(' + sv.run.day + '일째)을 버리고 새로 하시겠습니까? 버린 계약은 진 계약으로 셉니다.', go, { yes: '새로 하기', no: '그만두기' });
   else go();
 }
-// 그림: 밤의 갱구와 촛불 하나. 판을 하며 열린 사람들이 갱구 앞에 하나씩 늘어요
+// 그림: 장마 앞 밤의 갱구와 촛불 하나. 판을 하며 열린 사람들이 갱구 앞에 하나씩 늘어요
 var TITLE_STARS = (function () { var a = [], q = 7; for (var i = 0; i < 46; i++) { q = (q * 1103515245 + 12345) >>> 0; var x = (q >>> 8) % 320; q = (q * 1103515245 + 12345) >>> 0; a.push([x, (q >>> 8) % 92, i]); } return a; })();
+var TITLE_CLOUDS = [[10, 8, 26, 6], [52, 6, 24, 5], [92, 9, 26, 6], [140, 5, 22, 4], [186, 8, 24, 5], [226, 4, 18, 4], [268, 7, 26, 5], [312, 5, 22, 5], [30, 16, 20, 4], [118, 15, 18, 3], [210, 13, 16, 3], [292, 15, 20, 4]];
 function pxCircle(g, cx, cy, r) { for (var dy = -r; dy <= r; dy++) { var w = Math.floor(Math.sqrt(r * r - dy * dy)); g.fillRect(cx - w, cy + dy, w * 2 + 1, 1); } }
 function drawTitle(now) {
   var cv = $('titleCv'); if (!cv) return;
@@ -1871,6 +1872,7 @@ function drawTitle(now) {
   for (i = 0; i < 4; i++) rc(g, SKY[i], 0, i * 30, 320, 30);
   for (i = 1; i < 4; i++) for (x = i % 2; x < 320; x += 2) rc(g, SKY[i], x, i * 30 - 1, 1, 1);
   TITLE_STARS.forEach(function (st) { var tw = Math.sin(t * 0.7 + st[2] * 1.7) > 0.75; rc(g, tw ? '#a59fb3' : st[2] % 3 ? '#3a3542' : '#5d5868', st[0], st[1], 1, 1); });
+  g.fillStyle = '#19161f'; TITLE_CLOUDS.forEach(function (c) { pxEllipse(g, c[0], c[1] + 1, c[2], c[3]); }); g.fillStyle = '#121019'; g.fillRect(0, 0, 320, 6); TITLE_CLOUDS.forEach(function (c) { pxEllipse(g, c[0], c[1], c[2], c[3]); });   // 장마 앞: 위쪽 하늘을 덮어 오는 낮은 구름(움직이지 않음)
   for (x = 0; x < 320; x++) { y = 102 + Math.round(6 * Math.sin(x / 23) + 3 * Math.sin(x / 9 + 1)); rc(g, '#141119', x, y, 1, 132 - y); }   // 먼 산
   for (x = 150; x < 320; x++) { y = x < 236 ? Math.round(132 - (x - 150) * 0.72) : Math.round(70 + (x - 236) * 0.1); rc(g, '#1f1b26', x, y, 1, 132 - y); }   // 갱구가 난 언덕
   [[176, 118], [196, 104], [268, 92], [292, 110], [304, 84], [262, 120], [184, 126]].forEach(function (q) { rc(g, '#29243a', q[0], q[1], 3, 1); rc(g, '#17141e', q[0], q[1] + 1, 3, 1); });
@@ -1912,12 +1914,17 @@ function opPerson(g, x, y, coat, hat) {   // 작은 사람(머리 4, 몸 6×9)
   rc(g, '#e8c9a0', x + 1, y, 4, 4); if (hat) rc(g, hat, x, y - 1, 6, 2);
   rc(g, coat, x, y + 4, 6, 9); rc(g, '#1d1a24', x + 1, y + 13, 2, 4); rc(g, '#1d1a24', x + 4, y + 13, 2, 4);
 }
-// 오프닝 3컷(156×117, 화면에 2배): 캐릭터와 같은 점 크기. 1 비 오는 골목 게시판의 헐값 전단, 2 달못 중개소의 권리증, 3 보름달 아래 갱구
+// 오프닝 3컷(156×117, 화면에 2배): 캐릭터와 같은 점 크기. 1 비 오는 폐광 마을 골목의 헐값 전단, 2 비 오는 밤 달못 중개소의 권리증, 3 장마 구름 아래 갱구(02 3장, reviews/27 4장)
 function opGlow(g, cx, cy, r, col) { [1, 0.75, 0.5].forEach(function (k, i) { g.fillStyle = col.replace('A', (0.05 + i * 0.03).toFixed(2)); pxCircle(g, cx, cy, Math.round(r * k)); }); }
-function opMoon(g, cx, cy, r) { opGlow(g, cx, cy, r * 2.2, 'rgba(241,236,226,A)'); g.fillStyle = '#f1ece2'; pxCircle(g, cx, cy, r); g.fillStyle = '#d9d3c6'; pxCircle(g, cx + 3, cy - 2, 3); pxCircle(g, cx - 4, cy + 4, 2); pxCircle(g, cx + 5, cy + 5, 1); }
+function pxEllipse(g, cx, cy, rx, ry) { for (var dy = -ry; dy <= ry; dy++) { var w = Math.floor(rx * Math.sqrt(1 - (dy * dy) / (ry * ry))); g.fillRect(cx - w, cy + dy, w * 2 + 1, 1); } }
+function opCloud(g, puffs, col, edge) {   // 납작한 덩이를 겹친 낮은 구름 [x, y, 가로 반지름, 세로 반지름]. edge가 있으면 아랫단에 한 줄 밝게(먼 번개가 비침)
+  if (edge) { g.fillStyle = edge; puffs.forEach(function (p) { pxEllipse(g, p[0], p[1] + 1, p[2], p[3]); }); }
+  g.fillStyle = col; puffs.forEach(function (p) { pxEllipse(g, p[0], p[1], p[2], p[3]); });
+}
+function opRain(g, x0, y0, w, h, n, col, len) { var q = 11; g.fillStyle = col; for (var i = 0; i < n; i++) { q = (q * 1103515245 + 12345) >>> 0; g.fillRect(x0 + (q >>> 8) % w, y0 + (q >>> 18) % h, 1, len || 4); } }   // 빗줄기(곧게 내리는 1점 줄, 자리는 늘 같음)
 function opSpr(g, sp, x, y, flip) { if (!sp) return; if (flip) { g.save(); g.translate(x + sp.width, y); g.scale(-1, 1); g.drawImage(sp, 0, 0); g.restore(); } else g.drawImage(sp, x, y); }
 var OPENING_ART = [
-  function (g) {   // 1: 비 오는 밤 골목. 게시판 전단 사이 한 장만 '헐값'. 주인공이 그 앞에 섰다
+  function (g) {   // 1: 비 오는 밤 폐광 마을 골목. 게시판 전단 사이 한 장만 곡괭이 그림과 한 자리 값. 주인공이 그 앞에 섰다
     rc(g, '#100e15', 0, 0, 156, 117);
     for (var y = 0; y < 92; y += 8) for (var x = (y / 8) % 2 ? -8 : 0; x < 156; x += 16) { rc(g, '#1a1720', x + 1, y + 1, 14, 6); rc(g, '#211d29', x + 1, y + 1, 14, 1); }   // 벽돌
     rc(g, '#1d1a24', 0, 92, 156, 25); rc(g, '#2a2633', 0, 92, 156, 2);   // 젖은 길
@@ -1925,18 +1932,28 @@ var OPENING_ART = [
     rc(g, '#3a3542', 136, 18, 2, 74); rc(g, '#5d5868', 130, 16, 12, 3); opGlow(g, 136, 22, 22, 'rgba(255,200,120,A)'); rc(g, '#ffd25a', 133, 19, 6, 3);   // 가로등
     rc(g, '#0b0a10', 14, 14, 82, 58); rc(g, '#5a3d28', 16, 16, 78, 54); rc(g, '#3d2a1c', 19, 19, 72, 48);   // 게시판
     [[22, 22, '#8a8496'], [38, 21, '#a59fb3'], [55, 23, '#7c7889'], [71, 21, '#a59fb3'], [22, 44, '#a59fb3'], [70, 45, '#8a8496']].forEach(function (q) { rc(g, q[2], q[0], q[1], 14, 18); for (var k = 0; k < 4; k++) rc(g, '#5d5868', q[0] + 2, q[1] + 4 + k * 3, 9 - (k % 2) * 3, 1); rc(g, '#c4432b', q[0] + 6, q[1] - 1, 2, 2); });
-    opGlow(g, 47, 54, 16, 'rgba(255,210,90,A)');
-    rc(g, '#efe7d6', 39, 41, 17, 23); rc(g, '#c9c0ad', 54, 41, 2, 23); rc(g, '#c4432b', 41, 43, 13, 3);   // 헐값 전단
-    g.fillStyle = '#f2c14e'; pxCircle(g, 47, 51, 3); rc(g, '#efe7d6', 48, 49, 2, 2);   // 달 그림
+    rc(g, '#efe7d6', 39, 41, 17, 23); rc(g, '#c9c0ad', 54, 41, 2, 23); rc(g, '#c4432b', 41, 43, 13, 3);   // 헐값 전단(혼자 흰 종이)
+    rc(g, '#8a8496', 43, 49, 1, 1); rc(g, '#5d5868', 44, 48, 1, 1); rc(g, '#5d5868', 45, 47, 5, 1); rc(g, '#5d5868', 50, 48, 1, 1); rc(g, '#8a8496', 51, 49, 1, 1);   // 곡괭이 날
+    rc(g, '#3a3542', 46, 48, 3, 1); rc(g, '#80583a', 47, 49, 1, 6);   // 곡괭이 자루
     rc(g, '#5d5868', 41, 56, 13, 1); rc(g, '#c4432b', 44, 59, 6, 3); rc(g, '#efe7d6', 46, 59, 1, 3);   // 값 한 자리
     rc(g, '#ffd25a', 46, 40, 2, 2);   // 압정
     opSpr(g, SPR.minerBy.miner, 96, 70);   // 주인공(뒤에서 비를 맞으며)
     g.fillStyle = 'rgba(165,159,179,0.45)'; for (i = 0; i < 70; i++) g.fillRect((i * 37 + 11) % 156, (i * 53) % 100, 1, 4);   // 비
   },
-  function (g) {   // 2: 달못 중개소. 창밖 보름달, 책상 위 권리증(빈 도장 칸), 구 실장이 손바닥으로 권한다
+  function (g) {   // 2: 달못 중개소. 창밖 먹구름과 비, 책상 위 권리증(빈 도장 칸), 구 실장이 손바닥으로 권한다
     rc(g, '#211812', 0, 0, 156, 117);
     for (var y = 0; y < 66; y += 10) rc(g, '#1b130e', 0, y + 9, 156, 1);
-    rc(g, '#0b0a10', 100, 8, 44, 36); rc(g, '#121018', 102, 10, 40, 32); opMoon(g, 124, 24, 8); rc(g, '#5a3d28', 121, 10, 2, 32); rc(g, '#5a3d28', 102, 25, 40, 2);   // 창
+    rc(g, '#0b0a10', 100, 8, 44, 36); rc(g, '#121018', 102, 10, 40, 32);   // 창
+    g.save(); g.beginPath(); g.rect(102, 10, 40, 32); g.clip();
+    rc(g, '#17141e', 102, 30, 40, 12);   // 먼 하늘(구름 밑이 조금 밝음)
+    rc(g, '#24202d', 102, 10, 40, 4); opCloud(g, [[104, 14, 9, 3], [120, 15, 10, 4], [138, 14, 9, 3]], '#24202d');
+    opCloud(g, [[100, 21, 9, 3], [115, 22, 8, 4], [130, 20, 9, 3], [143, 23, 7, 3]], '#34303f', '#4a4558');   // 먹구름(아랫단에 마을 불빛이 조금 비침)
+    rc(g, '#0e0c14', 102, 36, 40, 6); for (var x = 102; x < 142; x += 5) rc(g, '#0e0c14', x, 34 + (x * 7) % 3, 3, 2);   // 건너편 지붕들
+    opRain(g, 102, 24, 40, 18, 22, 'rgba(165,159,179,0.5)', 3);   // 비
+    g.restore();
+    rc(g, '#5a3d28', 121, 10, 2, 32); rc(g, '#5a3d28', 102, 25, 40, 2);   // 창살
+    rc(g, 'rgba(165,159,179,0.55)', 108, 14, 1, 2); rc(g, 'rgba(165,159,179,0.55)', 130, 31, 1, 3); rc(g, 'rgba(165,159,179,0.55)', 137, 16, 1, 2);   // 유리에 맺힌 빗방울
+    rc(g, '#6b4426', 98, 44, 48, 2);   // 창턱
     rc(g, '#3a3542', 10, 14, 30, 36); rc(g, '#efe7d6', 13, 17, 24, 2); rc(g, '#efe7d6', 13, 22, 20, 1); rc(g, '#efe7d6', 13, 26, 22, 1);   // 벽 액자: 시세표
     rc(g, '#c4432b', 13, 30, 4, 14); rc(g, '#c4432b', 19, 36, 4, 8); rc(g, '#f2c14e', 25, 33, 4, 11); rc(g, '#c4432b', 31, 40, 4, 4);
     opSpr(g, SPR.broker, 62, 30);   // 구 실장
@@ -1947,12 +1964,17 @@ var OPENING_ART = [
     rc(g, '#f0c39a', 84, 66, 8, 4); rc(g, '#c9936a', 84, 69, 8, 1);   // 권하는 손
     rc(g, '#1a1420', 120, 86, 2, 18); rc(g, '#c4432b', 119, 82, 4, 5);   // 도장
   },
-  function (g) {   // 3: 보름달 아래 갱구. 촛불 하나를 든 주인공이 들어가고, 옆에서 곽 씨가 손을 든다
-    var SKY = ['#0b0a10', '#0e0c14', '#121018', '#17141e'];
-    for (var i = 0; i < 4; i++) rc(g, SKY[i], 0, i * 18, 156, 18);
-    [[12, 8], [30, 20], [52, 6], [74, 15], [140, 40], [96, 4], [8, 40]].forEach(function (q) { rc(g, '#8a8496', q[0], q[1], 1, 1); });
-    opMoon(g, 118, 22, 12);
-    for (var x = 0; x < 156; x++) { var y = 60 + Math.round(5 * Math.sin(x / 17) + 3 * Math.sin(x / 7 + 2)); rc(g, '#1a1720', x, y, 1, 117 - y); }   // 산
+  function (g) {   // 3: 장마 구름 아래 갱구. 멀리 빗줄기와 번개 한 줄기. 촛불 하나를 든 주인공이 들어가고, 옆에서 곽 씨가 손을 든다
+    var SKY = ['#0e0c14', '#121018', '#17141e', '#1d1a26'];
+    for (var i = 0; i < 4; i++) rc(g, SKY[i], 0, i * 16, 156, 16);
+    opRain(g, 2, 30, 44, 34, 24, 'rgba(110,104,128,0.35)', 5);   // 먼 산 위로 벌써 내리는 비
+    opGlow(g, 128, 40, 14, 'rgba(201,195,214,A)');
+    [[124, 30], [126, 33], [125, 36], [127, 38], [129, 41], [128, 44], [130, 47], [131, 50], [130, 53]].forEach(function (q, k) { rc(g, '#e9e4f5', q[0], q[1], 1, 3); if (k === 4) rc(g, '#a59fb3', q[0] + 1, q[1] + 1, 2, 1); });   // 먼 번개 한 줄기
+    rc(g, '#15121c', 0, 0, 156, 8); opCloud(g, [[8, 9, 16, 5], [40, 10, 18, 5], [74, 8, 16, 5], [108, 10, 18, 5], [142, 9, 18, 5]], '#15121c');   // 낮게 깔린 장마 구름 세 겹
+    opCloud(g, [[-2, 20, 14, 5], [26, 22, 16, 5], [56, 19, 15, 5], [86, 22, 16, 6], [116, 20, 15, 5], [148, 22, 16, 5]], '#1d1a25', '#262230');
+    opCloud(g, [[10, 30, 13, 4], [36, 32, 12, 4], [64, 29, 11, 3], [96, 31, 12, 4]], '#25212e', '#2f2b3a');
+    opCloud(g, [[118, 30, 11, 4], [142, 32, 14, 4]], '#25212e', '#4a4558');   // 번개 쪽 아랫단은 밝게
+    for (var x = 0; x < 156; x++) { var y = 60 + Math.round(5 * Math.sin(x / 17) + 3 * Math.sin(x / 7 + 2)); rc(g, '#15121b', x, y, 1, 117 - y); }   // 산(구름 밑 하늘보다 어둡게)
     rc(g, '#211d29', 0, 92, 156, 25); rc(g, '#2a2633', 0, 92, 156, 1);
     for (y = 96; y < 117; y += 5) { var l0 = Math.round(62 - (y - 92) * 0.4), r0 = Math.round(80 + (y - 92) * 0.4); rc(g, '#2a2018', l0 - 2, y, r0 - l0 + 5, 2); }   // 침목
     for (y = 92; y < 117; y++) { rc(g, '#3a3542', Math.round(62 - (y - 92) * 0.4), y, 1, 1); rc(g, '#3a3542', Math.round(80 + (y - 92) * 0.4), y, 1, 1); }   // 레일
@@ -1975,15 +1997,21 @@ function openingEnd() { var first = !settings.openingSeen; ui.opening = null; if
   if (first && run.tutorial && run.phase === 'deed' && run.day === 1) { run.deedLater = true; beginDay(); return; }   // 첫 판은 만화 뒤 곧장 지하 1층. 권리증은 첫 밤에(reviews/16)
   renderOverlay(); ui.hudDirty = true; }
 // 달력: 한 줄이 도장 하나까지의 날들이에요. 지난날은 번 돈, 오늘은 금빛, 도장 날은 동그라미(찍으면 붉은 도장)
+var RAIN_CV = null;   // 달력의 장마 날 표시: 작은 비구름(7×6, 2배)
+function rainMark() {
+  if (!RAIN_CV) RAIN_CV = mkSprite(['..cc...', '.cCCcc.', 'cCcccc.', '.ccccc.', '.d.d.d.', 'd.d.d..'], { c: '#8a8496', C: '#a59fb3', d: '#6f8fb0' });
+  return '<img class="pix rain" width="14" height="12" src="' + sprUrl('ui.rainMark', RAIN_CV) + '" alt="장마">';
+}
 function calHtml() {
   var P = Core.payments(run), S = CONFIG.stages, names = Core.stampNames(run), G = Core.goalInfo(run), start = 1, rows = '';
+  var rainDay = CONFIG.payments[CONFIG.payments.length - 1].day;   // 마지막 도장 날 = 장마가 오는 날(끝없는 갱의 도장은 그 뒤)
   var incOf = {}; run.history.forEach(function (x) { incOf[x.day] = x; });
   P.forEach(function (p, i) {
     var cells = '';
     for (var day = start; day <= p.day; day++) {
       var past = day < run.day, today = day === run.day, sd = day === p.day, done = sd && i < run.stamps, hx = incOf[day];
       var cls = 'cday' + (past ? ' past' : '') + (today ? ' today' : '') + (sd ? ' stampDay' : '') + (done ? ' stamped' : '');
-      var inner = '<span class="n px">' + day + '</span>';
+      var inner = '<span class="n px">' + day + '</span>' + (day === rainDay ? rainMark() : '');   // 칸 구석에 겹쳐 그려 칸 크기는 그대로
       if (hx) inner += hx.collapsed ? '<span class="inc bad">쓰러짐</span>' : '<span class="inc">+' + fmt(hx.income) + '</span>';
       else if (today) inner += '<span class="inc" style="color:#ffd25a">오늘</span>';
       cells += '<div class="' + cls + '">' + inner + '</div>';
@@ -2054,7 +2082,7 @@ function bindOverlay() {
   on('oShake', function () { settings.shake = !settings.shake; saveSettings(); renderOverlay(); });
   on('oFlash', function () { settings.flash = !settings.flash; saveSettings(); renderOverlay(); });
   on('oRestartTut', function () { askConfirm(run && inProgress(run) ? '지금 계약을 버리고 첫 계약 안내로 새로 시작하시겠습니까? 버린 계약은 진 계약으로 셉니다.' : '첫 계약 안내(정해진 층)로 시작하시겠습니까?', function () { if (ui.title && ui.save) run = ui.save.run; startNewRun(true); }); });
-  on('oGiveUp', function () { askConfirm('계약을 포기하시겠습니까? 계약이 해지됩니다.', function () { ui.sub = null; run.payment = { short: Math.max(0, (Core.nextPayment(run) || { amount: 0 }).amount - run.cash) }; run.final = { success: false, score: 0, stamps: run.stamps, day: run.day, short: run.payment.short, body: ['계약을 포기했습니다. 갱구는 잠겼고 다음 보름에 다시 열립니다.'] }; run.phase = 'final'; renderOverlay(); }); });
+  on('oGiveUp', function () { askConfirm('계약을 포기하시겠습니까? 계약이 해지됩니다.', function () { ui.sub = null; run.payment = { short: Math.max(0, (Core.nextPayment(run) || { amount: 0 }).amount - run.cash) }; run.final = { success: false, score: 0, stamps: run.stamps, day: run.day, short: run.payment.short, body: ['계약을 포기했습니다. 갱구는 잠겼고, 장마가 걷히면 다른 손님에게 다시 나옵니다.'] }; run.phase = 'final'; renderOverlay(); }); });
   on('oClose', function () { ui.sub = null; renderOverlay(); });
   on('oTitle', showTitle);
   on('tCont', function () { var sv = loadSave(); if (sv) resumeRun(sv); else { ui.save = null; renderOverlay(); } });
