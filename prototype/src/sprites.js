@@ -82,106 +82,105 @@ function iconHtml(name, size, cls) {
   for (var i = 0; i < N; i++) { top[0][i] = top[1][i] = 'y'; top[2][i] = 'z'; if (i % 2 === 0) top[3][i] = 'z'; left[i][0] = left[i][1] = 'y'; left[i][2] = 'z'; if (i % 2 === 1) left[i][3] = 'z'; }
   SPR.shTop = mkSprite(rows(top), GROUND_PAL); SPR.shLeft = mkSprite(rows(left), GROUND_PAL);
 
-  // ---------- 캐릭터(24×24). 몸은 같은 틀에, 모자·연장·옷 색으로 누군지 알아봐요 ----------
-  var BODY_PAL = { o: '#1a1420', f: '#f0c39a', F: '#c9936a', e: '#1a1420', m: '#a86a4a', h: '#4a3020', n: '#3a2a20', N: '#c9a227', b: '#4a3426', B: '#2a1c14' };
-  function body() {
-    var g = blank(), y;
-    hl(g, 4, 9, 14, 'h'); hl(g, 5, 8, 15, 'h');
-    hl(g, 6, 8, 15, 'f'); put(g, 8, 6, 'h'); put(g, 15, 6, 'h');
-    hl(g, 7, 8, 15, 'f'); hl(g, 8, 8, 15, 'f'); put(g, 10, 8, 'e'); put(g, 13, 8, 'e');
-    hl(g, 9, 8, 15, 'f'); put(g, 15, 9, 'F'); hl(g, 10, 8, 15, 'f'); put(g, 11, 10, 'm'); put(g, 12, 10, 'm'); put(g, 15, 10, 'F');
-    hl(g, 11, 9, 14, 'F');
-    hl(g, 12, 7, 16, 'r'); put(g, 11, 12, 'F'); put(g, 12, 12, 'F'); put(g, 16, 12, 'R');
-    hl(g, 13, 5, 18, 'r'); put(g, 18, 13, 'R'); put(g, 15, 13, 'R');
-    for (y = 14; y <= 17; y++) { put(g, 5, y, 'r'); put(g, 6, y, 'R'); put(g, 7, y, 'o'); hl(g, y, 8, 15, 'r'); put(g, 15, y, 'R'); put(g, 16, y, 'o'); put(g, 17, y, 'r'); put(g, 18, y, 'R'); }
-    put(g, 5, 17, 'f'); put(g, 6, 17, 'F'); put(g, 17, 17, 'f'); put(g, 18, 17, 'F');
-    hl(g, 18, 7, 16, 'n'); put(g, 11, 18, 'N'); put(g, 12, 18, 'N');
-    hl(g, 19, 8, 15, 'd'); put(g, 15, 19, 'D');
-    hl(g, 20, 8, 10, 'd'); hl(g, 20, 13, 15, 'd'); put(g, 10, 20, 'D'); put(g, 15, 20, 'D');
-    hl(g, 21, 7, 10, 'b'); hl(g, 21, 13, 16, 'b'); hl(g, 22, 7, 10, 'B'); hl(g, 22, 13, 16, 'B');
+  // ---------- 캐릭터(24×24, 바위와 같은 2배 점). 한 칸 안에 들어가는 굵은 몸 하나에 모자·연장·옷 색만 바꿔요 ----------
+  // 틀: 모자 3~7, 얼굴 8~11(눈은 한 점), 턱 12, 어깨 13, 팔 14~15, 손 16, 멜빵바지 14~17, 다리 18~20. 테두리까지 칸 안, 발밑에 옅은 그늘
+  var BODY_PAL = { o: '#1a1420', f: '#f0c39a', F: '#c9936a', e: '#1a1420', z: 'rgba(20,12,8,0.45)' };
+  function rect(g, x0, y0, x1, y1, ch) { for (var y = y0; y <= y1; y++) hl(g, y, x0, x1, ch); }
+  function body(o) {
+    var g = blank();
+    rect(g, 8, 8, 17, 11, 'f'); rect(g, 17, 8, 17, 11, 'F'); put(g, 10, 9, 'e'); put(g, 15, 9, 'e');
+    rect(g, 9, 12, 16, 12, 'F');
+    rect(g, 7, 13, 18, 13, 'r'); rect(g, 6, 14, 8, 15, o.bare ? 'f' : 'r'); rect(g, 17, 14, 19, 15, o.bare ? 'f' : 'r'); put(g, 19, 14, o.bare ? 'F' : 'R'); put(g, 19, 15, o.bare ? 'F' : 'R');
+    rect(g, 6, 16, 7, 16, 'f'); rect(g, 18, 16, 19, 16, 'f');
+    rect(g, 9, 14, 16, 17, 'd'); rect(g, 16, 14, 16, 17, 'D');
+    rect(g, 9, 18, 11, 20, 'd'); rect(g, 14, 18, 16, 20, 'd'); rect(g, 11, 18, 11, 20, 'D'); rect(g, 16, 18, 16, 20, 'D');
     return g;
   }
-  function chr(fn, pal) { var g = body(); fn(g); outline(g); return mkSprite(rows(g), Object.assign({}, BODY_PAL, pal)); }
+  function helmet(g) { rect(g, 10, 3, 15, 3, 'y'); rect(g, 8, 4, 17, 6, 'y'); rect(g, 17, 5, 17, 6, 'Y'); rect(g, 6, 7, 19, 7, 'Y'); }
+  function grounded(g) {   // 테두리를 두르고 발밑에 그늘
+    outline(g);
+    for (var x = 6; x <= 20; x++) if (g[21][x] === '.') g[21][x] = 'z';
+    for (x = 8; x <= 18; x++) if (g[22][x] === '.') g[22][x] = 'z';
+    return g;
+  }
+  function chr(fn, pal, o) { var g = body(o || {}); fn(g); return mkSprite(rows(grounded(g)), Object.assign({}, BODY_PAL, pal)); }
   var CHAR_DRAW = {
-    // 광부: 노란 안전모와 전등, 곡괭이
+    // 광부: 노란 안전모와 전등, 왼손에 세운 곡괭이
     miner: [function (g) {
-      ov(g, 6, 1, ['    yyyy    ', '  ylyyyyyY  ', ' ylygLLgyyY ', ' yyygLLgyyY ', 'YYYYYYYYYYYY']);
-      ov(g, 0, 6, [' lppp ', 'pPPPPp', 'P    P']);
-      for (var y = 8; y <= 20; y++) put(g, 2 + (y > 14 ? 1 : 0), y, y % 3 ? 'w' : 'W');
-      put(g, 4, 17, 'f');
-    }, { y: '#f2c14e', Y: '#b8862a', l: '#fff4c2', L: '#fffbe6', g: '#8a6a20', r: '#c4432b', R: '#8e2f20', d: '#3e5f8a', D: '#2c4466', p: '#a7adbc', P: '#6c7182', w: '#9a6a42', W: '#7a5232' }],
-    // 해체공: 짙은 초록 모자, 보안경, 반사띠 조끼, 집게
+      helmet(g); rect(g, 12, 5, 13, 6, 'l');
+      rect(g, 2, 6, 6, 6, 'p'); put(g, 2, 7, 'P'); put(g, 6, 7, 'P');
+      for (var y = 7; y <= 17; y++) { put(g, 4, y, 'w'); put(g, 5, y, 'W'); }
+    }, { y: '#f2c14e', Y: '#b8862a', l: '#fff4c2', r: '#c4432b', R: '#8e2f20', d: '#3e5f8a', D: '#2c4466', p: '#a7adbc', P: '#6c7182', w: '#9a6a42', W: '#6b4426' }],
+    // 해체공: 짙은 초록 모자에 올려 쓴 보안경, 반사띠 조끼, 오른손 집게
     defuser: [function (g) {
-      ov(g, 6, 1, ['    cccc    ', '  cCCccccv  ', ' cCcccccccv ', ' ccccccccvv ', 'vvvvvvvvvvvv']);
-      ov(g, 7, 7, ['kgGGkkgGGk', 'kGGGkkGGGk']);
-      hl(g, 15, 8, 15, 'y'); put(g, 15, 15, 'Y');
-      ov(g, 1, 10, ['k k', 'k k', ' K ', ' K ', 'q q', 'q q', 'q q']); put(g, 4, 16, 'f'); put(g, 4, 17, 'f');
-    }, { c: '#3a6a40', C: '#5f9a5a', v: '#22422a', d: '#5a4030', k: '#8a8fa0', K: '#5d6270', g: '#e8fbff', G: '#7fc8d8', r: '#4f8a4a', R: '#356438', y: '#e8d24a', Y: '#b8a030', q: '#c4432b', D: '#43302a', h: '#3a2a1a' }],
-    // 노름꾼: 보라 헌팅캡에 꽂은 패, 조끼와 나비넥타이, 손에 쥔 패
+      rect(g, 10, 3, 15, 3, 'c'); rect(g, 8, 4, 17, 6, 'c'); rect(g, 17, 4, 17, 6, 'C'); rect(g, 7, 7, 18, 7, 'C');
+      rect(g, 8, 5, 17, 5, 'k'); rect(g, 9, 4, 11, 6, 'k'); rect(g, 14, 4, 16, 6, 'k'); put(g, 10, 5, 'G'); put(g, 15, 5, 'G');
+      rect(g, 9, 16, 16, 16, 'v'); rect(g, 9, 14, 9, 17, 'v'); rect(g, 15, 14, 15, 17, 'v');
+      rect(g, 20, 11, 20, 15, 'k'); rect(g, 21, 11, 21, 13, 'k'); put(g, 21, 10, 'K'); put(g, 20, 10, 'K');
+    }, { c: '#3a6a40', C: '#22422a', k: '#8a8fa0', K: '#5d6270', G: '#bff0f8', r: '#4f8a4a', R: '#356438', d: '#43302a', D: '#2e211c', v: '#e8d24a' }],
+    // 노름꾼: 보라 헌팅캡에 꽂은 패, 흰 셔츠에 보라 조끼와 빨간 나비넥타이, 찡긋한 눈, 손에 쥔 패
     gambler: [function (g) {
-      ov(g, 7, 1, ['  ww      ', '  wp      ', ' cwpcccc  ', 'cccccccccC', 'CCCCCCCCCCCC']);
-      ov(g, 8, 12, ['   ww   ']); for (var y = 13; y <= 17; y++) { put(g, 11, y, 'w'); put(g, 12, y, 'w'); }
-      put(g, 11, 13, 'p'); put(g, 12, 13, 'p'); put(g, 10, 13, 'p'); put(g, 13, 13, 'p');
-      ov(g, 18, 13, [' wW', 'wwpW', 'wpwW', 'wwwW']); put(g, 17, 17, 'f');
-      put(g, 13, 8, 'F');   // 한쪽 눈을 찡긋
-    }, { c: '#6a3a7a', C: '#4a2458', w: '#efe7d6', W: '#b8b0a0', p: '#c4432b', r: '#8e4fa8', R: '#6a3580', d: '#2a2633', D: '#1d1a24', h: '#2a1a14' }],
-    // 측량사: 챙 넓은 모자, 빨강·하양 측량 막대, 둘둘 만 도면
+      rect(g, 9, 4, 16, 4, 'c'); rect(g, 8, 5, 17, 6, 'c'); rect(g, 7, 7, 19, 7, 'C'); rect(g, 17, 5, 17, 6, 'C');
+      rect(g, 15, 1, 16, 4, 'w'); put(g, 16, 2, 'p');
+      put(g, 15, 9, 'f'); rect(g, 14, 9, 16, 9, 'e'); put(g, 15, 9, 'e'); put(g, 14, 10, 'f');
+      rect(g, 12, 13, 13, 13, 'p'); put(g, 11, 13, 'p'); put(g, 14, 13, 'p');
+      rect(g, 12, 14, 13, 17, 'w');
+      rect(g, 19, 12, 20, 15, 'w'); rect(g, 21, 13, 21, 15, 'W'); put(g, 20, 13, 'p'); put(g, 19, 14, 'p');
+    }, { c: '#6a3a7a', C: '#4a2458', w: '#efe7d6', W: '#b8b0a0', p: '#c4432b', r: '#efe7d6', R: '#b8b0a0', d: '#8e4fa8', D: '#6a3580' }],
+    // 측량사: 챙 넓은 청록 모자, 검은 안경, 오른쪽에 세운 빨강·하양 측량 막대
     surveyor: [function (g) {
-      ov(g, 4, 2, ['     cccc     ', '    cccccc    ', '    BBBBBB    ', 'CCCCCCCCCCCCCCC']);
-      for (var y = 0; y <= 22; y++) put(g, 21, y, Math.floor(y / 3) % 2 ? 'w' : 's');
-      put(g, 19, 13, 'f'); put(g, 20, 13, 'f');   // 막대를 쥔 손
-      ov(g, 1, 14, ['www', 'wWw', 'www', 'WWW']); put(g, 4, 16, 'f');
-      ov(g, 9, 7, ['GG  GG']);
-    }, { c: '#2f6a6a', C: '#214c4c', B: '#c9a46a', s: '#c4432b', w: '#efe7d6', W: '#b8b0a0', r: '#3e8a8a', R: '#2a6464', d: '#5a4a3a', D: '#43372b', G: '#2a2633', h: '#5a3a20' }],
-    // 폭파공: 빨간 머리띠와 휘날리는 끝, 그을린 얼굴, 맨팔에 민소매, 다발 화약
+      rect(g, 10, 3, 15, 6, 'c'); rect(g, 15, 3, 15, 6, 'C'); rect(g, 10, 6, 15, 6, 'B'); rect(g, 4, 7, 19, 7, 'C');
+      rect(g, 9, 9, 16, 9, 'k');
+      for (var y = 3; y <= 20; y++) { var ch = Math.floor(y / 3) % 2 ? 'w' : 's'; put(g, 20, y, ch); put(g, 21, y, ch === 'w' ? 'W' : 'S'); }
+      rect(g, 2, 13, 4, 17, 'w'); rect(g, 2, 13, 4, 13, 'W'); rect(g, 2, 17, 4, 17, 'W'); put(g, 5, 16, 'f');
+    }, { c: '#2f6a6a', C: '#214c4c', B: '#c9a46a', k: '#2a2633', s: '#c4432b', S: '#8e2f20', w: '#efe7d6', W: '#b8b0a0', r: '#3e8a8a', R: '#2a6464', d: '#5a4a3a', D: '#43372b' }],
+    // 폭파공: 검은 머리에 빨간 머리띠와 휘날리는 끝, 그을린 뺨, 맨팔 민소매, 왼손 다발 화약
     blaster: [function (g) {
-      ov(g, 6, 2, ['   h hh h ', '  hhhhhhhh ', ' QQQQQQQQQQ', '  hhhhhhhh   ']);
-      ov(g, 17, 3, [' QQ', 'QQ ', ' Q ']);
-      put(g, 9, 9, 'k'); put(g, 14, 10, 'k'); put(g, 12, 7, 'k');
-      for (var y = 13; y <= 16; y++) { put(g, 5, y, 'f'); put(g, 6, y, 'F'); put(g, 17, y, 'f'); put(g, 18, y, 'F'); }
-      ov(g, 0, 9, ['  y ', '  Y ', ' xT ', 'TTTT', 'TtTt', 'TtTt', 'TtTt', 'aaaa', 'TtTt']); put(g, 4, 17, 'f');
-    }, { h: '#2a1a14', Q: '#d0342c', k: '#8a6a5a', r: '#e0782b', R: '#a8521c', T: '#c4432b', t: '#8e2f20', a: '#e8d24a', x: '#4a3a2a', y: '#fff4c2', Y: '#ffb347', d: '#4a3a2a', D: '#3a2c1e' }],
-    // 세공사: 회색 머리, 한쪽 눈에 확대경, 금빛 조끼, 손바닥 위 보석
+      rect(g, 10, 3, 15, 3, 'h'); rect(g, 8, 4, 17, 7, 'h'); put(g, 8, 8, 'h'); put(g, 17, 8, 'h');
+      rect(g, 8, 6, 17, 6, 'Q'); rect(g, 18, 5, 19, 5, 'Q'); rect(g, 19, 6, 20, 6, 'Q'); put(g, 20, 7, 'q');
+      put(g, 9, 11, 'k'); put(g, 16, 10, 'k');
+      rect(g, 2, 12, 5, 17, 'T'); put(g, 3, 12, 't'); put(g, 5, 12, 't'); rect(g, 2, 14, 5, 14, 'a'); rect(g, 3, 13, 3, 17, 't'); rect(g, 5, 13, 5, 17, 't'); rect(g, 2, 14, 5, 14, 'a');
+      put(g, 4, 11, 'x'); put(g, 4, 10, 'x'); put(g, 5, 9, 'Y'); put(g, 5, 8, 'y');
+    }, { h: '#2a1a14', Q: '#d0342c', q: '#8e2f20', k: '#a07a62', r: '#e0782b', R: '#a8521c', d: '#4a3a2a', D: '#3a2c1e', T: '#c4432b', t: '#8e2f20', a: '#e8d24a', x: '#4a3a2a', y: '#fff4c2', Y: '#ffb347' }, { bare: true }],
+    // 세공사: 잿빛 머리, 오른눈의 확대경, 금빛 조끼, 손바닥 위 보석
     jeweler: [function (g) {
-      ov(g, 8, 3, ['  gggg  ', ' gggggg ', 'gGGGGGGg', 'g      g']);
-      ov(g, 12, 6, [' kkk', 'kLLlk', 'kLlLk', ' kkk']);
-      for (var y = 13; y <= 17; y++) { put(g, 11, y, 'w'); put(g, 12, y, 'w'); }
-      put(g, 9, 14, 'N'); put(g, 9, 16, 'N');
-      ov(g, 18, 13, [' tT', 'tttT', ' tT']); put(g, 17, 16, 'f'); put(g, 18, 16, 'f');
-    }, { g: '#a59fb3', G: '#d0cadb', k: '#6a6070', L: '#9fd8e0', l: '#ffffff', w: '#efe7d6', r: '#c9a227', R: '#8a6a14', d: '#5a4a3a', D: '#43372b', t: '#5fe0e8', T: '#2a8f99' }],
-    // 광맥꾼: 자주색 안전모, 가방끈을 비스듬히 메고 허리에 망태
+      rect(g, 10, 3, 15, 3, 'g'); rect(g, 8, 4, 17, 7, 'g'); rect(g, 9, 4, 16, 4, 'G'); put(g, 8, 8, 'g'); put(g, 17, 8, 'g'); put(g, 8, 9, 'g'); put(g, 17, 9, 'g');
+      rect(g, 13, 8, 17, 11, 'k'); rect(g, 14, 9, 16, 10, 'L'); put(g, 15, 9, 'l');
+      rect(g, 12, 14, 13, 17, 'w');
+      rect(g, 19, 13, 21, 14, 't'); put(g, 20, 12, 't'); put(g, 21, 14, 'T'); put(g, 20, 15, 'T');
+    }, { g: '#a59fb3', G: '#d0cadb', k: '#6a6070', L: '#9fd8e0', l: '#ffffff', w: '#efe7d6', r: '#efe7d6', R: '#b8b0a0', d: '#c9a227', D: '#8a6a14', t: '#5fe0e8', T: '#2a8f99' }],
+    // 광맥꾼: 자주 안전모, 비스듬히 멘 가방끈, 오른 허리의 망태
     veiner: [function (g) {
-      ov(g, 6, 1, ['    cccc    ', '  cCcccccC  ', ' cCcgLgccC  ', ' ccccccccCC ', 'CCCCCCCCCCCC']);
-      for (var i = 0; i < 6; i++) put(g, 8 + i, 12 + i, 'w');
-      ov(g, 14, 16, ['  wwww', ' wWWWW', ' WWWWW', '  WWW ']);
-    }, { c: '#b84f7a', C: '#7a2f52', g: '#8a6a20', L: '#fff4c2', r: '#9a4466', R: '#6e2e48', w: '#c9a46a', W: '#8a6a3a', d: '#3e5f8a', D: '#2c4466', h: '#3a2014' }],
-    // 갱 반장: 흰 안전모에 빨간 줄, 콧수염, 호루라기, 작업 일지
+      rect(g, 10, 3, 15, 3, 'c'); rect(g, 8, 4, 17, 6, 'c'); rect(g, 17, 5, 17, 6, 'C'); rect(g, 6, 7, 19, 7, 'C'); rect(g, 12, 5, 13, 6, 'g');
+      for (var i = 0; i < 6; i++) { put(g, 9 + i, 13 + i, 'w'); put(g, 10 + i, 13 + i, 'w'); }
+      rect(g, 17, 15, 21, 19, 'W'); rect(g, 17, 15, 21, 15, 'w'); put(g, 18, 17, 'n'); put(g, 20, 17, 'n'); put(g, 19, 16, 'n'); put(g, 19, 18, 'n');
+    }, { c: '#b84f7a', C: '#7a2f52', g: '#f6d6e4', r: '#9a4466', R: '#6e2e48', w: '#c9a46a', W: '#8a6a3a', n: '#5a4426', d: '#3e5f8a', D: '#2c4466' }],
+    // 갱 반장: 흰 안전모에 빨간 줄, 콧수염, 호루라기, 왼손 작업 일지
     foreman: [function (g) {
-      ov(g, 6, 1, ['    wqqw    ', '  wwwqqwwW  ', ' wwwwqqwwwW ', ' wwwwqqwwwW ', 'WWWWWWWWWWWW']);
-      ov(g, 9, 9, [' hhhh ', 'h hh h']); put(g, 11, 10, 'h'); put(g, 12, 10, 'h');
-      put(g, 13, 13, 'y'); put(g, 13, 14, 'y'); put(g, 14, 14, 'y');
-      ov(g, 0, 12, [' bbbb', 'bpppb', 'bplpb', 'bpppb', 'bplpb', 'bbbbb']); put(g, 5, 17, 'f');
-    }, { w: '#efe7d6', W: '#b8b0a0', q: '#c4432b', h: '#4a3020', r: '#3d6fb8', R: '#2a4f8a', d: '#2a2633', D: '#1d1a24', y: '#ffd25a', b: '#7a5232', p: '#e9dfc8', l: '#8a8496' }],
-    // 목수: 갈색 두건과 귀에 꽂은 연필, 어깨에 멘 버팀목, 앞치마, 망치
+      helmet(g); rect(g, 12, 3, 13, 6, 'q');
+      rect(g, 10, 11, 15, 11, 'h'); put(g, 9, 12, 'h'); put(g, 16, 12, 'h');
+      put(g, 14, 14, 'y'); put(g, 14, 15, 'y'); put(g, 13, 14, 'k');
+      rect(g, 2, 12, 5, 17, 'b'); rect(g, 3, 13, 5, 16, 'p'); put(g, 4, 14, 'k'); put(g, 4, 15, 'k');
+    }, { y: '#efe7d6', Y: '#b8b0a0', q: '#c4432b', h: '#4a3020', r: '#3d6fb8', R: '#2a4f8a', d: '#2a2633', D: '#1d1a24', b: '#7a5232', p: '#e9dfc8', k: '#8a8496' }],
+    // 목수: 갈색 두건과 귀에 꽂은 연필, 어깨에 멘 버팀목, 앞치마, 왼손 망치
     carpenter: [function (g) {
-      ov(g, 7, 2, ['  hhhhhh  ', ' hhhhhhhH ', 'HHHHHHHHHHH']); put(g, 16, 5, 'H'); put(g, 17, 6, 'H');
-      put(g, 16, 6, 'y'); put(g, 16, 7, 'y');
-      for (var y = 1; y <= 20; y++) { put(g, 19, y, 'b'); put(g, 20, y, y % 4 ? 'B' : 'k'); }
-      put(g, 18, 13, 'f');
-      for (y = 14; y <= 18; y++) hl(g, y, 9, 14, y === 14 ? 'A' : 'a');
-      ov(g, 0, 12, ['KKKK', 'KKKK', '  w ', '  w ', '  w ', '  w ']); put(g, 4, 17, 'f');
-    }, { h: '#8a5a3a', H: '#6b4426', y: '#e8d24a', b: '#c9894a', B: '#9a6532', k: '#6b4426', a: '#c9a46a', A: '#a8864a', r: '#7a6a4a', R: '#5a4a32', d: '#4a3a2a', D: '#3a2c1e', K: '#8a8fa0', w: '#9a6a42' }],
-    // 화약 장수: 챙 넓은 잿빛 모자, 빨간 목도리, 긴 외투, 허리춤의 화약통
+      rect(g, 10, 3, 15, 3, 'h'); rect(g, 8, 4, 17, 7, 'h'); rect(g, 8, 7, 17, 7, 'H'); rect(g, 17, 4, 17, 6, 'H'); put(g, 18, 7, 'H'); put(g, 19, 8, 'H');
+      put(g, 18, 9, 'y'); put(g, 18, 10, 'y');
+      for (var y = 3; y <= 20; y++) { put(g, 20, y, 'b'); put(g, 21, y, y % 4 ? 'B' : 'k'); }
+      rect(g, 1, 12, 5, 13, 'K'); rect(g, 3, 14, 3, 17, 'w'); put(g, 5, 13, 'k');
+    }, { h: '#8a5a3a', H: '#6b4426', y: '#e8d24a', b: '#c9894a', B: '#9a6532', k: '#6b4426', K: '#8a8fa0', w: '#9a6a42', r: '#7a6a4a', R: '#5a4a32', d: '#c9a46a', D: '#a8864a' }],
+    // 화약 장수: 챙 넓은 잿빛 모자, 빨간 목도리, 긴 외투, 오른 허리의 화약통
     powderman: [function (g) {
-      ov(g, 5, 2, ['    hhhhhh    ', '    hhhhhh    ', '   kkkkkkkk   ', 'HHHHHHHHHHHHHH']);
-      hl(g, 12, 7, 16, 'S'); put(g, 9, 13, 'S'); put(g, 9, 14, 'S'); put(g, 8, 14, 's');
-      hl(g, 19, 7, 16, 'r'); put(g, 16, 19, 'R'); hl(g, 20, 7, 10, 'r'); hl(g, 20, 13, 16, 'r'); put(g, 16, 20, 'R');
-      ov(g, 18, 14, ['  y ', ' Y  ', 'KKKKK', 'KkKkK', 'xxxxx', 'KkKkK', 'KKKKK']); put(g, 17, 17, 'f');
-    }, { h: '#5d6270', H: '#3a3d48', k: '#2a2633', S: '#c4432b', s: '#8e2f20', r: '#6a7080', R: '#4a4f5c', d: '#3a3542', D: '#2a2633', K: '#9a6532', x: '#3a2a20', y: '#fff4c2', Y: '#ffb347' }]
+      rect(g, 9, 3, 16, 6, 'h'); rect(g, 16, 3, 16, 6, 'k'); rect(g, 9, 6, 16, 6, 'k'); rect(g, 4, 7, 21, 7, 'H');
+      rect(g, 8, 12, 17, 12, 'S'); rect(g, 9, 13, 10, 15, 'S'); put(g, 10, 15, 's');
+      rect(g, 9, 18, 16, 18, 'd'); rect(g, 16, 18, 16, 18, 'D');
+      rect(g, 18, 14, 21, 19, 'K'); rect(g, 18, 15, 21, 15, 'x'); rect(g, 18, 18, 21, 18, 'x'); put(g, 21, 16, 'k'); put(g, 21, 17, 'k');
+      put(g, 20, 13, 'x'); put(g, 20, 12, 'Y'); put(g, 21, 11, 'y');
+    }, { h: '#5d6270', H: '#3a3d48', k: '#2a2633', S: '#c4432b', s: '#8e2f20', r: '#6a7080', R: '#4a4f5c', d: '#6a7080', D: '#4a4f5c', K: '#9a6532', x: '#3a2a20', y: '#fff4c2', Y: '#ffb347' }]
   };
   var MINER_KEEP = CHAR_DRAW.miner;
   SPR.miner = chr(MINER_KEEP[0], MINER_KEEP[1]);
-  SPR.minerBy = {}; CHARACTERS.forEach(function (c) { var d = CHAR_DRAW[c.id]; SPR.minerBy[c.id] = d ? chr(d[0], d[1]) : chr(MINER_KEEP[0], Object.assign({}, MINER_KEEP[1], { r: c.color })); });
+  SPR.minerBy = {}; CHARACTERS.forEach(function (c) { var d = CHAR_DRAW[c.id]; SPR.minerBy[c.id] = d ? chr(d[0], d[1], d[2]) : chr(MINER_KEEP[0], Object.assign({}, MINER_KEEP[1], { r: c.color })); });
   // 목수가 세운 기둥(R141): 위아래 가로대와 굵은 기둥, 나뭇결과 못
   var PIL = blank();
   for (var y0 = 2; y0 <= 5; y0++) hl(PIL, y0, 2, 21, y0 === 2 ? 'B' : y0 === 5 ? 'd' : 'b');
