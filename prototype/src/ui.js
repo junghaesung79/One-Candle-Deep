@@ -685,7 +685,7 @@ function drawBoard(now) {
       if (c.chunk && c.removed && f.chunk && !f.chunk.done) g.drawImage(SPR.chunk, X, Y, T, T);
       if (v.fade < 1) { g.globalAlpha = 1 - v.fade; g.drawImage(SPR.rock[vi], X, Y, T, T); g.globalAlpha = 1; }
     } else {
-      // R40·R49: 열린 땅에 닿은 계단 바위는 틈새 빛 + 지그재그 계단 단면. 잠든 계단 날과 막힌 계단은 그리지 않는다(검수 4번)
+      // R40·R49: 열린 땅에 닿은 계단 바위는 틈새 빛 + 지그재그 계단 단면. 묻힌 계단 날과 막힌 계단은 그리지 않는다(검수 4번)
       // 재미 보고서 1주차: 계단은 층에 도착할 때부터 보여요(stairShown)
       var stairLit = c.stair && !(f.stair && f.stair.blocked) && (CONFIG.stairShown || (!Core.mut(run, 'sleepy') && Core.neighbors(f, x, y).some(function (n) { return n.cover === 'open' && !anim.pend[n.y * BW + n.x]; })));
       if (c.sealed) { g.drawImage(SPR.ground[vi], X, Y, T, T); g.drawImage(SPR.pillar, X, Y, T, T); }   // 목수의 기둥: 땅처럼 지나가요
@@ -697,7 +697,7 @@ function drawBoard(now) {
       }
     }
   }
-  // 1b) 계단 빛 번짐(R56·R60): 중심은 계단에서 0~1칸 어긋난 칸, 주변 2칸. 층 도착 때부터, 잠든 계단 날·막힌 계단은 없음. 숫자보다 먼저 그려 숫자를 가리지 않는다
+  // 1b) 계단 빛 번짐(R56·R60): 중심은 계단에서 0~1칸 어긋난 칸, 주변 2칸. 층 도착 때부터, 묻힌 계단 날·막힌 계단은 없음. 숫자보다 먼저 그려 숫자를 가리지 않는다
   if (f.light && f.stair && !f.stair.blocked && !Core.mut(run, 'sleepy')) {
     var LX = f.light.x, LY = f.light.y, fl = 0.92 + 0.08 * Math.sin(now / 700);
     for (y = Math.max(0, LY - 2); y <= Math.min(BH - 1, LY + 2); y++) for (x = Math.max(0, LX - 2); x <= Math.min(BW - 1, LX + 2); x++) {
