@@ -1852,7 +1852,7 @@ function mStick(kind, x, top, o) {   // 성냥 한 개. kind: whole(머리까지
 function mPalmHtml(cls) { return '<span class="mPalm' + (cls ? ' ' + cls : '') + '"><i class="mThumb"></i><i class="mFing"></i><i class="mCuff"></i></span>'; }
 function mFistHtml(cls) { return '<span class="mFist' + (cls ? ' ' + cls : '') + '"><i></i><i></i><i></i></span>'; }
 function matchShakeCss(B) {   // 섞기: 꼬리들이 자리를 몇 번 바꿔요. 부러뜨린 자리(brokeAt)에서 시작해 주먹 안 자리(burnt)로 끝나요
-  var n = CONFIG.backRoom.match.n, rng = Core.rngFrom(Core.hashSeed(run.seed, run.day, 0x4d415443)), K = 5, pre = [], k, i;
+  var n = CONFIG.backRoom.match.n, rng = Core.rngFrom(Core.hashSeed(run.seed, run.day, 0x4d415443)), K = 14, pre = [], k, i;   // 열네 번 바꿔 눈으로는 못 따라가요(순수한 운)
   for (i = 0; i < n; i++) pre.push(i);
   var at = B.brokeAt != null ? B.brokeAt : B.burnt, j = pre.indexOf(at), t = pre[B.burnt]; pre[B.burnt] = at; pre[j] = t;
   var perms = [pre];
@@ -1890,7 +1890,7 @@ function matchBoard(B) {
     var so = e - MATCH_MS.show - MATCH_MS.snap - MATCH_MS.close;
     if (phase === 'shake') h += '<style>' + matchShakeCss(B) + '</style>';
     hand += '<span class="mGrip' + (phase === 'close' ? ' closing' : ' shaking') + '"' + (phase === 'shake' ? ' style="animation-delay:' + -so + 'ms"' : ' style="animation-delay:' + -(e - MATCH_MS.show - MATCH_MS.snap) + 'ms"') + '>';
-    for (i = 0; i < n; i++) hand += mStick('whole', mSlotX(i), M_TAIL, phase === 'shake' ? { st: 'animation:mSw' + i + ' ' + MATCH_MS.shake + 'ms steps(12) ' + -so + 'ms both;' } : null);
+    for (i = 0; i < n; i++) hand += mStick('whole', mSlotX(i), M_TAIL, phase === 'shake' ? { st: 'animation:mSw' + i + ' ' + MATCH_MS.shake + 'ms steps(28) ' + -so + 'ms both;' } : null);
     hand += mFistHtml() + '</span>';
   } else if (phase === 'fist') {   // 꼬리를 눌러 뽑아요. 뽑은 것은 위로 올라와 길이가 드러나요
     var last = drawn[drawn.length - 1], fresh = ui.backFx && ui.backFx.day === run.day && ui.backFx.step === B.step && now - ui.backFx.t0 < 400;
