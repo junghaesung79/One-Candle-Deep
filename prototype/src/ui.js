@@ -409,6 +409,7 @@ function tipSeen(k) { return !!((settings.tips || {})[k] || (settings.bubblesOnc
 function markTip(k) { if (!settings.tips) settings.tips = {}; if (settings.tips[k]) return; settings.tips[k] = true; saveSettings(); }
 // 장면 안 '처음' 한 줄: 처음 만난 장면에서만 보이고, 그 장면에 머무는 동안은 그대로 남아요
 function tipNote(k) {   // R148: 처음 만나는 장면 안내는 강제(확인을 눌러야 그 장면의 다른 단추가 눌려요)
+  if (run && run.skipTips) { markTip(k); return ''; }   // 첫 판 안내를 건너뛴 판: 안내서에만 남겨요
   var at = run.phase + ':' + run.day + ':' + run.stamps;
   if (tipSeen(k) && ui.tipAt[k] !== at) return '';
   if (!ui.tipAck) ui.tipAck = {};
@@ -481,6 +482,7 @@ function coachAdvance(step, doneText) {
 function coachState() {
   if (!run || run.phase !== 'mine' || !run.d) return null;
   var t = coachTutState(); if (t) return t;
+  if (run.skipTips) { ui.evQ = []; ui.evCur = null; }
   if (!ui.evCur && ui.evQ && ui.evQ.length) ui.evCur = ui.evQ.shift();
   if (ui.evCur) return { step: 'event', ev: ui.evCur };
   return coachChord();
@@ -609,8 +611,8 @@ function coachSync() {
     var el = $(TEXT.coach.tour[s.i][0]), N = TEXT.coach.tour.length;
     if ('tour' + s.i !== ui.coachKey) {
       ui.coachKey = 'tour' + s.i;
-      box.innerHTML = '<b>' + esc(TEXT.coach.who) + '</b>' + esc(TEXT.coach.tour[s.i][1]) + '<div class="coachNext"><span class="note">' + (s.i + 1) + ' / ' + N + '</span><button id="coachNextB" class="primary">' + esc(s.i + 1 < N ? TEXT.coach.next : TEXT.coach.last) + '</button></div>';
-      $('coachNextB').onclick = coachTourNext;
+      box.innerHTML = '<b>' + esc(TEXT.coach.who) + '</b>' + esc(TEXT.coach.tour[s.i][1]) + '<div class="coachNext"><span class="note">' + (s.i + 1) + ' / ' + N + ' <button class="link coachSkip" id="coachSkipB">' + esc(TEXT.coach.skip) + '</button></span><button id="coachNextB" class="primary">' + esc(s.i + 1 < N ? TEXT.coach.next : TEXT.coach.last) + '</button></div>';
+      $('coachNextB').onclick = coachTourNext; $('coachSkipB').onclick = coachSkip;
     }
     box.style.display = 'block'; box.classList.remove('done', 'note'); box.classList.add('tour');
     ['coachDimR', 'coachDimB', 'coachDimT', 'coachDimL'].forEach(function (id) { $(id).style.display = 'block'; });
@@ -630,7 +632,7 @@ function coachSync() {
     ui.coachKey = key;
     if (key === 'done') box.innerHTML = esc(TEXT.coach.forkDone);
     else if (noteOn && key) box.innerHTML = '<b>' + esc(TEXT.coach.note) + '</b>' + esc(ui.note.text);
-    else if (on) box.innerHTML = (ui.coachPrev && s.step !== 'chord' ? '<div class="prev">' + esc(ui.coachPrev) + '</div>' : '') + '<b>' + esc(TEXT.coach.who) + '</b>' + esc(TEXT.coach[s.step]);
+    else if (on) { box.innerHTML = (ui.coachPrev && s.step !== 'chord' ? '<div class="prev">' + esc(ui.coachPrev) + '</div>' : '') + '<b>' + esc(TEXT.coach.who) + '</b>' + esc(TEXT.coach[s.step]) + (run.tutorial && s.step !== 'chord' ? '<button class="link coachSkip" id="coachSkipB">' + esc(TEXT.coach.skip) + '</button>' : ''); if ($('coachSkipB')) $('coachSkipB').onclick = coachSkip; }
   }
   box.style.display = key ? 'block' : 'none'; box.classList.toggle('done', key === 'done'); box.classList.toggle('note', !!noteOn);
   ['coachDimR', 'coachDimB', 'coachDimT', 'coachDimL'].forEach(function (id) { $(id).style.display = on ? 'block' : 'none'; });
@@ -1819,8 +1821,20 @@ function settingsHtml() {
 }
 function closeSettings() { ui.sub = run && !ui.title && (run.phase === 'mine' || lookable()) ? 'pause' : null; renderOverlay(); }
 // ---------- 타이틀(reviews/17): 켤 때 한 번 지나가요. 메뉴는 쓸 일이 생기면 하나씩 늘어요 ----------
+function coachHide() {   // 판 밖(타이틀 등)으로 나가면 안내 상자·어둠·테를 걷어요. 판으로 돌아오면 coachSync가 다시 그려요
+  ['coachBox', 'coachDimR', 'coachDimB', 'coachDimT', 'coachDimL', 'coachFrame', 'coachCellMark'].forEach(function (id) { var e = $(id); if (e) e.style.display = 'none'; });
+  ui.coachKey = null; ui.coachWas = false;
+}
+function coachSkip() {   // 첫 판 안내 건너뛰기: 첫 층 따라 하기와 이번 판의 '처음' 안내를 끝내요. 내용은 안내서에 있어요
+  askConfirm(TEXT.coach.skipAsk, function () {
+    run.coachStep = 'done'; run.skipTips = true; ui.evCur = null; ui.evQ = []; ui.coachKey = null; ui.coachDoneAt = 0; ui.coachPrev = null;
+    if (run.taught) run.taught.chord = true;
+    ui.hudDirty = true; renderOverlay();
+  }, { yes: TEXT.coach.skipYes, no: TEXT.coach.skipNo });
+}
 function showTitle() {
   if (run) saveRun();
+  coachHide();
   run = null; ui.title = true; ui.save = loadSave(); ui.sub = null; ui.opening = null;
   resetView(); clearBubbles();
   renderOverlay();

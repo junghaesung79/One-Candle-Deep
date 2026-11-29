@@ -510,6 +510,9 @@ button.coachOn { border-color: #ffd25a; color: #ffd25a; background: #3a3220; ani
   .suChip.sel { transform: translateY(-3px); box-shadow: inset 0 0 0 2px #ffd25a; }
   .suChip.sel .nm { color: #ffd25a; }
   .suGo button { font-size: 22px; padding: 14px 48px; }
+  #coachBox .coachSkip { margin-left: 12px; font-size: 12px; color: #a59fb3; }   /* 첫 판 안내 건너뛰기: 조용한 글 단추 */
+  #coachBox > .coachSkip { float: right; margin-top: 4px; }
+  #stage:has(#ov.show :is(.pauseDlg, .setDlg, #oGuideClose, #oCodexClose)) :is(#coachBox, .coachDim, #coachFrame, #coachCellMark), #stage:has(#look.show) :is(#coachBox, .coachDim, #coachFrame, #coachCellMark) { display: none !important; }   /* 일시 정지·설정·안내서·도감·보기 창이 떠 있으면 첫 판 안내를 잠깐 걷어요 */
 </style>
 </head>
 <body>
