@@ -332,7 +332,7 @@ function drainFx() {
         break;
       case 'fee': {   // 갱 반장 일꾼 일당: 주머니에서 빠져요
         var fq = stageXY(e.x, e.y);
-        addFly({ x: Math.max(80, Math.min(730, fq.x)), y: fq.y - 6, showAt: 150, flyAt: null, fadeAt: 1300, size: 14, rise: 10, color: '#ff9a4d', steps: [{ t: 150, h: '치료비 −' + fmt(e.total) }] });
+        addFly({ x: Math.max(80, Math.min(730, fq.x)), y: fq.y - 6, showAt: 150, flyAt: null, fadeAt: 1300, size: 14, rise: 10, color: '#ff9a4d', steps: [{ t: 150, h: '일당 −' + fmt(e.total) }] });
         break;
       }
       case 'blame': anim.blame = { cells: e.cells, t0: now + 200 }; break;
@@ -800,7 +800,7 @@ function drawBoard(now) {
     } else {
       if (ui.aim) {
         var ac = Core.cellAt(f, ui.aim.x, ui.aim.y);
-        if (ac && ac.cover !== 'open') { drawBrackets(g, ui.aim.x * T, ui.aim.y * T, ac.mark === 1 ? '#ff8a3d' : '#f1ece2'); if (run.tutorial && run.day === 1 && !ui.firstBreakDone) keyLabels.push([ui.aim.x, ui.aim.y, '한 번 더 클릭']); }
+        if (ac && ac.cover !== 'open') { drawBrackets(g, ui.aim.x * T, ui.aim.y * T, ac.mark === 1 ? '#ff8a3d' : '#f1ece2'); if (run.tutorial && run.day === 1 && !ui.firstBreakDone) keyLabels.push([ui.aim.x, ui.aim.y, '한 번 더 누르기']); }
       }
       if (ui.hover && !(ui.aim && ui.aim.x === ui.hover.x && ui.aim.y === ui.hover.y)) {
         var hc = Core.cellAt(f, ui.hover.x, ui.hover.y);
@@ -1070,7 +1070,7 @@ function goalLine(run) {   // 02 6.1: "다음 도장까지 120 · 3일째"
   var G = Core.goalInfo(run); if (!G) return '';
   if (G.daysLeft === 0) return G.left > 0 ? '<span class="warnTxt">오늘 도장 찍는 날</span> · <b class="acc">' + fmt(G.left) + '</b> 모자랍니다' : '<span class="acc">오늘 도장 찍는 날</span> · 도장 값이 찼습니다';
   if (G.left <= 0) return '<span class="acc">도장 값이 찼습니다</span> · ' + G.day + '일째';
-  return '<span' + (run.loan && run.loan.day === G.day ? ' title="심 씨 빚 ' + fmt(run.loan.amount) + ' 포함"' : '') + '>다음 도장까지 <b class="acc">' + fmt(G.left) + '</b> · ' + G.day + '일째</span>';
+  return '<span' + (run.loan && run.loan.day === G.day ? ' title="심 씨에게 갚을 돈(' + fmt(run.loan.amount) + ')을 더한 값입니다"' : '') + '>다음 도장까지 <b class="acc">' + fmt(G.left) + '</b> · ' + G.day + '일째</span>';
 }
 function updateHUD() {
   var d = run.d, f = d && d.floor;
@@ -1080,11 +1080,11 @@ function updateHUD() {
     $('floorName').innerHTML = '지하 <span class="px">' + f.depth + '</span>층';
     var R = RULES[f.rule];
     $('signIc').innerHTML = iconHtml('rules.' + f.rule, 32);
-    $('signName').innerHTML = esc(R.name) + (f.chunk && !f.chunk.done ? ' <span class="badge gold">' + (CONFIG.features.chunkShown ? '큰 덩이' : '이 층 어딘가에 큰 덩이') + '</span>' : '') + (f.chunk && f.chunk.done ? ' <span class="badge gold">덩이 캠</span>' : '');
+    $('signName').innerHTML = esc(R.name) + (f.chunk && !f.chunk.done ? ' <span class="badge gold">' + (CONFIG.features.chunkShown ? '큰 덩이' : '이 층 어딘가에 큰 덩이가 있습니다') + '</span>' : '') + (f.chunk && f.chunk.done ? ' <span class="badge gold">큰 덩이를 캤습니다</span>' : '');
     $('signText').textContent = R.sign;
     var rem = CONFIG.countsShown ? Core.remaining(f) : null;   // 재미 보고서 1주차: 이 층에 남은 보물·지뢰 수
     var boxH = f.box && f.box.state === 'buried' ? '<span data-term="옛 연장함" class="boxGlyph" style="display:inline-flex;align-items:center;gap:4px;margin-right:10px;font-size:12px;color:#ffd25a">' + iconHtml('icons.box', 16) + '연장함</span>' : '';   // 이 층에 옛 연장함이 묻혀 있어요(어느 칸인지는 안 보여요)
-    $('stairSt').innerHTML = (rem ? '<span data-term="남은 보물·지뢰" style="display:inline-flex;align-items:center;gap:2px;margin-right:10px;font-size:14px">' + (SPR.ui && SPR.ui.treasure ? iconHtml('ui.treasure', 16) : iconHtml('gem', 24)) + '<b class="px">' + rem.t + '</b><span style="width:8px"></span>' + iconHtml('mine', 24) + '<b class="px">' + rem.m + '</b></span>' : '') + boxH + (CONFIG.stairShown ? '' : f.stair && f.stair.found ? iconHtml('icons.stairs', 32) + '<span style="font-size:12px;color:#c9b49c"> 계단 찾음</span>' : iconHtml('icons.stairsDim', 32) + '<span style="font-size:12px;color:#a59fb3"> 계단 못 찾음</span>');   // 계단이 처음부터 보이면(v22) 계단 표시는 모두 뺐어요(R143, R149). 막힌 까닭은 도착할 때 낙서 안내와 계단을 누를 때 말해요   // 그림만으로는 뜻을 알 수 없어 늘 글자를 붙여요
+    $('stairSt').innerHTML = (rem ? '<span data-term="남은 보물·지뢰" style="display:inline-flex;align-items:center;gap:2px;margin-right:10px;font-size:14px">' + (SPR.ui && SPR.ui.treasure ? iconHtml('ui.treasure', 16) : iconHtml('gem', 24)) + '<b class="px">' + rem.t + '</b><span style="width:8px"></span>' + iconHtml('mine', 24) + '<b class="px">' + rem.m + '</b></span>' : '') + boxH + (CONFIG.stairShown ? '' : f.stair && f.stair.found ? iconHtml('icons.stairs', 32) + '<span style="font-size:12px;color:#c9b49c"> 계단을 찾았습니다</span>' : iconHtml('icons.stairsDim', 32) + '<span style="font-size:12px;color:#a59fb3"> 계단을 아직 못 찾았습니다</span>');   // 계단이 처음부터 보이면(v22) 계단 표시는 모두 뺐어요(R143, R149). 막힌 까닭은 도착할 때 낙서 안내와 계단을 누를 때 말해요   // 그림만으로는 뜻을 알 수 없어 늘 글자를 붙여요
   } else { $('floorName').textContent = '지상'; $('signIc').innerHTML = ''; $('signName').textContent = ''; $('signText').textContent = ''; $('stairSt').innerHTML = ''; }
   $('mutIcons').innerHTML = (d && d.mutations || []).map(function (m) { return '<span title="' + esc(MUTATIONS[m].name + ': ' + MUTATIONS[m].today) + '">' + iconHtml('muts.' + m, 32) + '</span>'; }).join('');
   // 판: 날짜(달력·설정 단추는 같은 줄)
@@ -1119,7 +1119,7 @@ function updateHUD() {
       $('candleCost').textContent = '캐기와 이동만 할 수 있습니다';
     } else {
       cb.style.display = 'block'; er.style.display = 'none';
-      var emLeft = d.embersGiven ? (d.embers > 0 ? '<span class="acc">남은 불씨 ' + d.embers + '</span>' : '<span class="warnTxt">불씨 없음</span>') : '';
+      var emLeft = d.embersGiven ? (d.embers > 0 ? '<span class="acc">남은 불씨 ' + d.embers + '</span>' : '<span class="warnTxt">불씨가 없습니다</span>') : '';
       $('candleCost').innerHTML = emLeft;   // 캐기·계단·발파 값은 칸에 마우스를 올리면 막대와 아래 줄에 나와요
     }
     $('awakeBadge').innerHTML = f && f.awake && !(f.chunk && f.chunk.done) ? '<span class="badge" style="margin-left:8px">광산 깨어남</span>' : '';
@@ -1205,10 +1205,10 @@ function updateHUD() {
   var lg = $('legend');
   if (ui.mode) lg.innerHTML = '<span class="acc" style="font-weight:700">' + esc(ui.mode.kind === 'probe' ? TEXT.ops.probe : ui.mode.kind === 'cuse' ? TEXT.cons.armed : ui.mode.kind === 'tuse' ? Core.TOOL_BY_ID[ui.mode.id].active.aim : TEXT.ops.powder) + '</span>';   // 고르기 상태 안내(화면 아래 한 줄)
   else if (ui.judge && d && run.phase === 'mine') lg.innerHTML = iconHtml('mine', 24) + ' <b class="' + (ui.judge.kind === 'known' ? 'warnTxt' : 'acc') + '">' + esc(ui.judge.text) + '</b>';
-  else if (d && d.embersOn) lg.innerHTML = '<span class="warnTxt" style="font-weight:700">불씨 다섯 번입니다. 지뢰를 터뜨리면 쓰러집니다</span><span class="sep">|</span><span class="muted">' + TEXT.ember.bar + '</span>';
+  else if (d && d.embersOn) lg.innerHTML = '<span class="warnTxt" style="font-weight:700">촛불이 꺼지고 불씨만 남았습니다. 지뢰를 터뜨리면 바로쓰러집니다</span><span class="sep">|</span><span class="muted">' + TEXT.ember.bar + '</span>';
   else lg.innerHTML = '';   // R148: 숫자 뜻과 분필 조작은 강제 튜토리얼이 가르쳐서 이 줄은 뺐어요   // 첫 판에서 배웠으면 줄만 남겨요
   var o = run.order, ol = '';
-  if (o) { var def = Core.ORDER_BY_ID[o.id]; ol = '주문: ' + esc(def.text) + ' (' + Math.min(o.prog, def.goal) + '/' + def.goal + ')' + (o.done ? ' <span class="acc">달성</span>' : o.failed ? ' <span class="muted">못 이룸</span>' : ''); }
+  if (o) { var def = Core.ORDER_BY_ID[o.id]; ol = '주문: ' + esc(def.text) + ' (' + Math.min(o.prog, def.goal) + '/' + def.goal + ')' + (o.done ? ' <span class="acc">이뤘습니다</span>' : o.failed ? ' <span class="muted">못 이뤘습니다</span>' : ''); }
   $('orderLine').innerHTML = ol;
   $('orderLine').style.display = ol ? 'block' : 'none';
   var tall = !ol; if ($('log')._tall !== tall) { $('log')._tall = tall; $('log').classList.toggle('tall', tall); $('log')._k = null; }
@@ -1332,7 +1332,7 @@ function gradePenList(g) {   // 권리증의 불리한 조건 목록(R151): 등�
 function gradePenLine(g) {   // 등급이 오를수록 붙는 불리함(R132)
   var P = (CONFIG.preset === 'v22' && CONFIG.gradePenalty && CONFIG.gradePenalty[g]) || {}, out = [];
   if (P.candle) out.push('하루 촛불 ' + (CONFIG.candleMax + P.candle));
-  if (P.capMinus) out.push('콤보가 ' + P.capMinus + '개 단계 덜 오름');
+  if (P.capMinus) out.push('콤보가 ' + P.capMinus + '개 단계 덜 오릅니다');
   return out.join(' · ');
 }
 function setupGradeShown() { return run.daily ? 1 : ui.peekGrade || run.grade || 1; }
@@ -1348,7 +1348,7 @@ function setupHtml() {
   var names = Core.stampNames(run), best = (settings.bestBy || {})[daily ? bestKey() : 'grade:' + g] || 0, nOpen = openChars().length;
   var h = '<div class="dim" style="background:#14121a"></div><div class="setup"><div class="suTop"><button id="suBack">타이틀로</button></div>';
   // 왼쪽: 사람
-  h += '<div class="suLeft"><div class="suH"><span>누구로 캘까요?</span><span class="note">열린 사람 ' + nOpen + ' / ' + CHARACTERS.length + '</span></div><div class="suHero">';
+  h += '<div class="suLeft"><div class="suH"><span>누구로 캐시겠습니까?</span><span class="note">열린 사람 ' + nOpen + ' / ' + CHARACTERS.length + '</span></div><div class="suHero">';
   if (peek) h += '<div class="suPort locked">' + iconHtml('minerBy.' + peek, 168) + '</div><div class="suInfo"><div class="suName">???</div><div class="suLine">' + esc(TEXT.charLock[peek] || '') + '</div></div>';
   else h += '<div class="suPort">' + iconHtml('minerBy.' + cur.id, 168) + '</div><div class="suInfo"><div class="suName">' + esc(cur.name) + '</div><div class="suLine">' + esc(cur.line) + '</div>' +
     (clearedOf(cur.id) ? '<div class="note" style="margin-bottom:6px">완납한 가장 높은 광산 ' + gradeName(clearedOf(cur.id)) + '</div>' : '') +
@@ -1358,7 +1358,7 @@ function setupHtml() {
   CHARACTERS.forEach(function (c) { var lk = !charOpen(c.id), sel = peek ? c.id === peek : c.id === cur.id; var cl = lk ? 0 : clearedOf(c.id); h += '<div class="suChip' + (lk ? ' locked' : '') + (sel ? ' sel' : '') + '" data-char="' + c.id + '"' + (cl ? ' title="' + gradeName(cl) + ' 완납"' : '') + '>' + (cl ? '<span class="gr">' + cl + '호</span>' : '') + '<div class="sp">' + iconHtml('minerBy.' + c.id, 72) + '</div><div class="nm">' + (lk ? '???' : esc(c.name)) + '</div></div>'; });
   h += '</div></div>';
   // 오른쪽: 광산(권리증)
-  h += '<div class="suRight"><div class="suH">어느 광산을 살까요?</div><div class="deedCard suDeed' + (gLock ? ' locked' : '') + '"><div class="suGrade">' +
+  h += '<div class="suRight"><div class="suH">어느 광산을 사시겠습니까?</div><div class="deedCard suDeed' + (gLock ? ' locked' : '') + '"><div class="suGrade">' +
     (daily ? '' : '<button class="suArrow" id="suPrev"' + (g <= 1 ? ' disabled' : '') + '>◀</button>') + '<div class="ttl">' + (daily ? esc(TEXT.daily) + ' · ' + run.daily : gradeName(g) + ' 권리증') + '</div>' +
     (daily ? '' : '<button class="suArrow" id="suNext"' + (g >= CONFIG.gradeNames.length ? ' disabled' : '') + '>▶</button>') + '</div>';
   h += (gLock ? '<div class="suLock">' + esc(withRo(cur.name)) + ' ' + gradeName(g - 1) + '을 완납하면 열립니다</div>' : '') + (CONFIG.preset === 'v22' ? gradePenList(g) : gLock ? '' : '<div class="suMeta">광맥 ' + esc(gradeRulesLine(g)) + (gradeMulOf(g) !== 1 ? ' · 도장 값 ×' + gradeMulOf(g) : '') + '</div>');   // v2.2는 광맥이 등급과 상관없이 모두라 불리한 조건만 보여요(R151)
@@ -1376,7 +1376,7 @@ function setupHtml() {
 }
 function deedHtml(stampsShown, anim, focusFirst) {   // focusFirst: 첫 판은 첫 도장만 또렷하게
   var P = Core.payments(run);
-  var h = '<div class="deedCard"><div class="ttl">' + gradeName(run.grade) + ' 권리증 (가)' + (run.daily ? ' · ' + TEXT.daily + ' ' + run.daily : '') + '</div><div style="font-size:14px;margin-bottom:6px">광산 값은 ' + NUM_KO[P.length] + ' 번에 나눠 냅니다. 낼 때마다 도장 하나입니다.</div>';
+  var h = '<div class="deedCard"><div class="ttl">' + gradeName(run.grade) + ' 권리증 (가)' + (run.daily ? ' · ' + TEXT.daily + ' ' + run.daily : '') + '</div><div style="font-size:14px;margin-bottom:6px">광산 값은 ' + NUM_KO[P.length] + ' 번에 나눠 냅니다. 낼 때마다 도장을 하나 찍습니다.</div>';
   P.forEach(function (p, i) {
     var stamped = i < stampsShown, fall = anim && i === stampsShown - 1;
     h += '<div class="stampRow"' + (focusFirst && i > 0 ? ' style="opacity:0.3"' : '') + '><div class="stampSlot">' + (stamped ? '<div class="stamp' + (fall ? ' fall' : '') + '" style="' + (fall ? 'opacity:0;animation-delay:1400ms' : '') + '">도장</div>' : '') + '</div><b style="width:110px">' + Core.stampNames(run)[i] + '</b>' + iconHtml('coins', 16) + '<span class="px" style="font-size:15px;width:80px;text-align:right">' + fmt(p.amount) + '</span><span style="margin-left:14px">· ' + p.day + '일째</span>' + iconHtml('', 0) + '</div>';
@@ -1400,10 +1400,10 @@ function recordDay() {
   playlogSave(list);
 }
 function playlogSummary() {
-  var L = playlogLoad(); if (!L.length) return '아직 기록된 하루가 없습니다';
+  var L = playlogLoad(); if (!L.length) return '아직 기록한 날이 없습니다';
   var ms = L.map(function (x) { return x.ms; }).sort(function (a, b) { return a - b; }), med = ms[ms.length >> 1];
   var mins = L.reduce(function (a, x) { return a + x.ms; }, 0) / 60000, unc = L.reduce(function (a, x) { return a + (x.uncertain || 0); }, 0);
-  return '기록된 하루 ' + L.length + '개 · 하루 중앙값 ' + Math.floor(med / 60000) + '분 ' + Math.round(med / 1000) % 60 + '초 · 1분에 결과를 모르고 고른 수 ' + (mins ? (unc / mins).toFixed(1) : '0') + '번';
+  return '기록한 날 ' + L.length + '일 · 하루에 보통 ' + Math.floor(med / 60000) + '분 ' + Math.round(med / 1000) % 60 + '초 · 운에 맡긴 수 1분에 ' + (mins ? (unc / mins).toFixed(1) : '0') + '번';
 }
 function playlogDownload() {
   try {
@@ -1465,7 +1465,7 @@ function boardHtml() {
   var sparse = !run.gang && !run.orders.length && !(run.mutationPlan[run.day] || []).length;   // 갱 상태·주문·변덕이 없으면 쪽지 하나뿐이라 좁게
   var h = '<div class="dim" style="background:#14121a"></div><div class="dlg" style="width:' + (sparse ? 480 : 1040) + 'px;background:#2a2018;border:3px solid #5a3d28;padding:16px 20px">';
   var colW = sparse ? '' : 'width:360px;';
-  h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">' + run.day + '일째 아침 · 갱 입구 게시판</h2><span class="muted">' + (CONFIG.days - run.day + 1) + '일 남음</span></div>';
+  h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">' + run.day + '일째 아침 · 갱 입구 게시판</h2><span class="muted">' + (CONFIG.days - run.day + 1) + '일 남았습니다</span></div>';
   h += '<div style="display:flex;gap:16px' + (sparse ? ';flex-direction:column' : '') + '">';   // 쪽지가 하나뿐이면 권리증 아래로 한 줄로 쌓아요
   // 왼쪽: 권리증 칸
   h += '<div class="panel" style="' + colW + 'padding:12px 14px;' + (pay ? 'border-color:#c4432b' : '') + '">';
@@ -1498,11 +1498,11 @@ function boardHtml() {
   h += '<div style="display:flex;gap:14px">';
   run.orders.forEach(function (o, k) {
     var R = o.reward, rt = R.pocket ? '주머니 +' + fmt(Core.orderPocket(run, R.pocket)) : R.candle ? '촛불 +' + R.candle : Core.TOOL_BY_ID[R.cons].name + ' ' + R.n + '개';
-    var room = R.cons ? consRoom(R.cons) : 99, lack = R.cons && room < R.n ? ' <span class="badge">받을 칸이 ' + (R.n - room) + '개 모자람</span>' : '';
+    var room = R.cons ? consRoom(R.cons) : 99, lack = R.cons && room < R.n ? ' <span class="badge">받을 칸이 ' + (R.n - room) + '개 모자랍니다</span>' : '';
     h += '<div class="paper' + (ui.sel === k ? ' sel' : '') + '" data-order="' + k + '" style="flex:1"><span class="pinI">' + iconHtml('pin', 16) + '</span><div style="font-size:12px;color:#5a3d28;font-weight:700"> 주문서</div><div style="font-size:16px;font-weight:700;margin:4px 0">' + esc(o.text) + '</div><div style="font-size:15px">→ <b>' + rt + '</b>' + lack + '</div></div>';
   });
   h += '</div></div></div>';
-  h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span class="note">' + (run.orders.length ? '주문서를 클릭해서 고릅니다' : '') + '</span><button class="primary" id="oGoBoard">' + (run.orders.length ? '이 주문으로 내려가기' : '내려가기') + '</button></div></div>';
+  h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span class="note">' + (run.orders.length ? '주문서를 눌러 고릅니다' : '') + '</span><button class="primary" id="oGoBoard">' + (run.orders.length ? '이 주문으로 내려가기' : '내려가기') + '</button></div></div>';
   return h;
 }
 function rateLine(run) {   // 02 6.1 게시판 시세 표기: "도장 1개: 캔 값 ×1.5 · 금 알갱이 30 …"
@@ -1523,7 +1523,7 @@ function forkHtml() {   // 고를 때 다른 것만 보여요. 지금 콤보·�
     if (o.kind === 'floor') {
       var R = RULES[o.rule], fresh = !(settings.rulesSeen || {})[o.rule];   // 이 브라우저에서 처음 보는 광맥에만 풀이 한 줄(표시는 따로 달지 않아요)
       h += iconHtml('rules.' + o.rule, 48) + '<div class="nm">' + R.name + '</div><div class="tx">' + esc(R.sign) + '</div>' + veinDiagram(o.rule) + '<div class="hp2">' + (fresh ? esc(R.help) : '') + '</div>';   // 처음 보는 광맥만 풀이를 붙여요(자리는 늘 같아요)
-      if (o.est) h += '<div class="tx forkNum">' + (CONFIG.countsShown ? '보물 ' + o.est.t + ' · 지뢰 ' + o.est.m : '보물 ' + o.est.t + '쯤 · 지뢰 ' + o.est.m + '쯤') + (o.est.tierUp ? ' · 보물 한 등급 위' : '') + (o.est.v ? ' · 다 캐면 약 <b class="acc">' + o.est.v + '</b>' : '') + '</div>';
+      if (o.est) h += '<div class="tx forkNum">' + (CONFIG.countsShown ? '보물 ' + o.est.t + ' · 지뢰 ' + o.est.m : '보물 ' + o.est.t + '쯤 · 지뢰 ' + o.est.m + '쯤') + (o.est.tierUp ? ' · 보물 등급 +1' : '') + (o.est.v ? ' · 다 캐면 약 <b class="acc">' + o.est.v + '</b>' : '') + '</div>';
       h += '<div class="forkExtra">' + (o.bonus ? '<div class="acc" style="font-weight:700">' + esc(bonusText(o.bonus)) + '</div>' : '') + (o.chunk ? '<span class="badge gold">큰 덩이 ' + d.chunkSpec.w + '×' + d.chunkSpec.h + '</span>' : '') + '</div>';
     } else if (o.kind === 'spring') {
       h += iconHtml('icons.spring', 48) + '<div class="nm">샘</div><div class="tx">체력 +1이나 촛불 +' + CONFIG.spring.candle + ' 중 하나를 고릅니다</div><div class="hp2">그다음 지하 ' + o.depth + '층(맨땅)</div>';
@@ -1540,7 +1540,7 @@ function forkHtml() {   // 고를 때 다른 것만 보여요. 지금 콤보·�
 }
 function bonusText(b) {
   var B = CONFIG.forkBonus;
-  return { value: '덤: 이 층 보물 값 ×' + B.valueMul, candle: '덤: 도착하면 촛불 +' + B.candle, streak: '덤: 콤보 한 단계 올리고 시작',
+  return { value: '덤: 이 층 보물 값 ×' + B.valueMul, candle: '덤: 도착하면 촛불 +' + B.candle, streak: '덤: 콤보가 한 단계 오른 채로 시작합니다',
            more: '덤: 더 묻힌 층 · 지뢰 +' + B.moreMines + ', 보물 +' + B.moreTreasures, merchant: '덤: 가는 길에 상인 방', spring: '덤: 가는 길에 샘' }[b] || '';
 }
 function springHtml() {
@@ -1561,7 +1561,7 @@ function settleHtml() {
     h += '<div class="row fadein" style="animation-delay:' + delay + 'ms"><span>지하 ' + fl.depth + '층 (' + RULES[fl.rule].name + ')'+'</span><span>' + fmt(fl.value) + '</span></div>'; delay += 120;
   });
   if (S.lines.gravel) { h += '<div class="row fadein muted" style="animation-delay:' + delay + 'ms;font-size:14px"><span>그중 자갈' + (CONFIG.features.gravel === 'chain' ? '(큰 와르르)' : '') + '</span><span>' + fmt(S.lines.gravel) + '</span></div>'; delay += 120; }
-  if (S.lines.sold) { h += '<div class="row fadein muted" style="animation-delay:' + delay + 'ms;font-size:14px"><span>그중 곽 씨에게 넘긴 도구</span><span>' + fmt(S.lines.sold) + '</span></div>'; delay += 120; }
+  if (S.lines.sold) { h += '<div class="row fadein muted" style="animation-delay:' + delay + 'ms;font-size:14px"><span>그중 곽 씨에게 판 도구</span><span>' + fmt(S.lines.sold) + '</span></div>'; delay += 120; }
   if (S.lines.fee) { h += '<div class="row fadein muted" style="animation-delay:' + delay + 'ms;font-size:14px"><span>그중 일꾼 일당</span><span>−' + fmt(S.lines.fee) + '</span></div>'; delay += 120; }
   if (S.lines.kwak) { h += '<div class="row fadein muted" style="animation-delay:' + delay + 'ms;font-size:14px"><span>' + esc(TEXT.vaultTools.kwakLine) + '</span><span>' + fmt(S.lines.kwak) + '</span></div>'; delay += 120; }
   if (S.lines.tooth) { h += '<div class="row fadein muted" style="animation-delay:' + delay + 'ms;font-size:14px"><span>' + esc(TEXT.vaultTools.toothLine) + '</span><span>−' + fmt(S.lines.tooth) + '</span></div>'; delay += 120; }
@@ -1574,7 +1574,7 @@ function settleHtml() {
        '<span style="color:#a59fb3">────▶</span>' + iconHtml('coins', 32) + '<span>금고 ' + fmt(S.before) + ' → <b class="px acc" id="sVault" style="font-size:24px">' + fmt(S.before) + '</b></span></div>';
   if (S.line) h += '<div class="quote fadein" style="animation-delay:' + (delay + 800) + 'ms">중개인 구 실장: "' + esc(S.line) + '"</div>';
   var o = run.order;
-  if (o) { var def = Core.ORDER_BY_ID[o.id]; h += '<div class="fadein note" style="animation-delay:' + (delay + 900) + 'ms;font-size:14px">주문 ' + esc(def.text) + ': ' + (o.done ? '<span class="acc">달성</span>' : Math.min(o.prog, def.goal) + '/' + def.goal + ' · 못 이룸') + '</div>'; }
+  if (o) { var def = Core.ORDER_BY_ID[o.id]; h += '<div class="fadein note" style="animation-delay:' + (delay + 900) + 'ms;font-size:14px">주문 ' + esc(def.text) + ': ' + (o.done ? '<span class="acc">이뤘습니다</span>' : Math.min(o.prog, def.goal) + '/' + def.goal + ' · 못 이뤘습니다') + '</div>'; }
   var np = Core.nextPayment(run);
   if (np && np.day <= run.day && !(S.line && /도장/.test(S.line))) h += '<div class="fadein" style="animation-delay:' + (delay + 900) + 'ms;margin-top:8px;font-size:15px">' + goalLine(run) + '</div>';
   if (np && np.day > run.day) h += stampProgress(np, delay + 950);   // 구 실장 말에 이미 있으면 되풀이하지 않아요
@@ -1651,8 +1651,8 @@ function finalHtml() {
   var hist = run.history, mx = Math.max.apply(null, hist.map(function (x) { return x.income; }).concat([1]));
   var chart = '<div class="chart">';
   for (var i = 0; i < Math.max(CONFIG.days, hist.length); i++) { var hi = hist[i], pay = !!Core.paymentFor(i + 1); chart += hi ? '<i class="' + (hi.collapsed ? 'col ' : '') + (pay ? 'pay' : '') + '" title="' + hi.day + '일째: ' + hi.income + '" style="height:' + Math.max(4, hi.income / mx * 86) + 'px"></i>' : '<i style="background:transparent' + (pay ? ';outline:1px dashed #5d5868' : '') + '"></i>'; }
-  chart += '</div><div class="note">날마다 수입 (테두리 = 도장 찍는 날, 빗금 = 쓰러진 날)</div>';
-  var st = '가장 깊이 간 층 지하 ' + run.stats.deepest + ' · 보물 ' + run.stats.treasures + ' · 발파 ' + run.stats.blasts + ' · 쓰러진 날 ' + run.stats.collapses;
+  chart += '</div><div class="note">날마다 번 돈 · 테두리는 도장 찍는 날, 빗금은 쓰러진 날</div>';
+  var st = '가장 깊이 내려간 층 지하 ' + run.stats.deepest + '층 · 캔 보물 ' + run.stats.treasures + ' · 발파 ' + run.stats.blasts + '번 · 쓰러진 날 ' + run.stats.collapses + '일';
   if (F.success) {
     if (!settings.bestBy) settings.bestBy = {};
     var bk = F.endless ? 'endless:' + (run.grade || 1) : bestKey(), fv = F.endless ? F.endless.day : F.score;   // 끝없는 갱은 버틴 날로 따로 겨뤄요
@@ -1670,7 +1670,7 @@ function finalHtml() {
     h = '<div class="dim" style="background:#14121a"></div><div class="dlg" style="width:800px"><h2>' + (EN ? esc(TEXT.endless.title.replace('{day}', EN.day)) : F.early ? '<span class="h2sub">' + F.early.day + '일째 · </span>남은 도장을 미리 모두 찍었습니다. ' + gradeName(run.grade) + '은 이제 내 것입니다' : '<span class="h2sub">' + CONFIG.days + '일째 · </span>마지막 도장을 찍었습니다. ' + gradeName(run.grade) + '은 이제 내 것입니다') + '</h2>' + (EN ? '<div class="sub">' + esc(TEXT.endless.sub.replace('{n}', EN.stamps)) + '</div>' : F.early ? '<div class="sub">' + F.early.daysLeft + '일 앞당겨 다 갚았습니다</div>' : '') +
       (EN ? '<div style="font-size:20px;margin:14px 0">버틴 날 <b class="px acc" style="font-size:32px">' + EN.day + '</b>일째 <span class="sub" style="font-size:14px">남긴 돈 ' + fmt(F.score) + '</span></div>' : '<div style="font-size:20px;margin:14px 0">남긴 돈 (이번 판 점수) <b class="px acc" style="font-size:32px">' + fmt(F.score) + '</b></div>') +
       '<div class="sub">' + (run.daily ? TEXT.daily + ' ' + run.daily + ' · ' : '') + (best ? (EN ? '이 광산 끝없는 갱 최고 ' + best + '일째' : '이 광산 최고 점수 ' + fmt(best)) + (isNew ? ' → <span class="acc">새 기록</span>' : '') : '이 광산 첫 기록') + '</div>' +
-      (unlocked ? '<div class="panel" style="padding:6px 12px;margin-top:8px;border-color:#a8781c">' + esc(Core.charOf(run).name) + '의 <b class="acc">' + gradeName((run.grade || 1) + 1) + '</b>이 열렸습니다. 불리한 조건이 하나 더 붙습니다. 판 준비에서 고릅니다</div>' : '') +
+      (unlocked ? '<div class="panel" style="padding:6px 12px;margin-top:8px;border-color:#a8781c">' + esc(Core.charOf(run).name) + '의 <b class="acc">' + gradeName((run.grade || 1) + 1) + '</b>이 열렸습니다. 불리한 조건이 하나 더 붙습니다</div>' : '') +
       unlockBlock() + recordFold(chart, st, '<div class="note" style="margin-top:8px">권리증 뒷면, 작은 글씨</div><div>' + esc(TEXT.deedBack) + '</div><div class="sub" style="margin-top:4px">중개인 구 실장: "' + esc(TEXT.deedNext) + '"</div>') +
       (!EN && !run.tutorial ? '<div class="quote" style="margin-top:10px">중개인 구 실장: "' + esc(TEXT.endless.ask) + '"</div>' : '') +
       (!EN && !run.tutorial ? tipNote('endless') : '') + '<div style="margin-top:14px;display:flex;justify-content:flex-end;gap:10px">' + (!EN && !run.tutorial ? '<button id="oEndless">' + esc(TEXT.endless.button) + '</button>' : '') + (unlocked ? '<button id="oAgain">같은 광산 다시</button><button class="primary" id="oNextGrade">' + esc(withRo(gradeName((run.grade || 1) + 1))) + '</button>' : '<button class="primary" id="oAgain">같은 광산 다시</button>') + '</div></div>';   // 갱이 막 열렸으면 그 갱 판 준비로 바로
@@ -1697,7 +1697,7 @@ function shopHtml(merchant) {   // 상점: 판매대 뒤 심 씨, 판매대 위�
   var S = merchant ? run.room : run.shop, np = Core.nextPayment(run), G = Core.goalInfo(run);
   var eve = !merchant && np && np.day === run.day + 1;
   var h = '<div class="dim" style="' + (merchant ? '' : 'background:#14121a') + '"></div><div class="dlg shopDlg"' + (eve ? ' style="border-color:#c4432b"' : '') + '>';
-  h += '<div class="shopHead"><div><h2>' + (merchant ? '상인 방 <span class="h2sub">· 광산 안 (산 도구는 바로 효과)</span>' : '<span class="h2sub">지상 · 밤 · </span>상인 심 씨') + (eve ? ' <span class="badge">내일 도장 찍는 날</span>' : '') + '</h2><div class="shopGoal">' + goalLine(run) + '</div></div>' +
+  h += '<div class="shopHead"><div><h2>' + (merchant ? '상인 방 <span class="h2sub">· 광산 안</span>' : '<span class="h2sub">지상 · 밤 · </span>상인 심 씨') + (eve ? ' <span class="badge">내일 도장 찍는 날</span>' : '') + '</h2><div class="shopGoal">' + goalLine(run) + '</div></div>' +
     '<div class="shopVault">' + iconHtml('coins', 32) + '<span>금고</span><b class="px">' + fmt(run.cash) + '</b></div></div>';
   var PO = !merchant && Core.payOffInfo(run);
   if (!merchant) h += (PO && PO.ok ? tipNote('payoff') : '') || tipNote('flow') || (S.fuse && S.fuse.length ? tipNote('fuse') : '') || (S.rerolls ? tipNote('reroll') : '');
@@ -1718,7 +1718,7 @@ function shopHtml(merchant) {   // 상점: 판매대 뒤 심 씨, 판매대 위�
     h += '<div class="tcard scard' + (can ? '' : ' poor') + '" data-buy="' + i + '" data-tool="' + id + '"' + rarAttr(id) + pos + '>' +
       toolCardFace(t, t.kind === 'passive' ? tName(id) : t.name, unk) +
       (can && warn && short > 0 ? '<div class="wn">사면 ' + (merchant ? '오늘' : '내일') + ' 도장 값이 ' + fmt(short) + ' 모자랍니다</div>' : '') +
-      '<button class="tag" ' + (can ? '' : 'disabled ') + 'data-buyb="' + i + '" aria-label="사기 ' + fmt(pr) + '">' + iconHtml('coins', 16) + '<span class="px">' + fmt(pr) + '</span></button></div>';
+      '<button class="tag" ' + (can ? '' : 'disabled ') + 'data-buyb="' + i + '" aria-label="' + fmt(pr) + '에 사기">' + iconHtml('coins', 16) + '<span class="px">' + fmt(pr) + '</span></button></div>';
   });
   h += '</div>';
   // 판매대 아래: 가진 것(왼쪽) | 설명·합치기·단추(오른쪽)
@@ -1728,7 +1728,7 @@ function shopHtml(merchant) {   // 상점: 판매대 뒤 심 씨, 판매대 위�
   run.owned.forEach(function (id) {
     var t = Core.TOOL_BY_ID[id], rm = Core.canRemove(run, id, false);
     h += '<div class="card panel" style="padding:2px 8px;cursor:grab;min-height:0;align-items:center" data-tool="' + id + '" data-oi="' + run.owned.indexOf(id) + '" draggable="true"' + rarAttr(id) + '><div class="ic" style="width:32px;height:32px;position:relative">' + iconHtml('icons.' + t.icon, 32) + '</div><div class="t"><div class="n" style="font-size:12px">' + t.name + '</div></div>' +   // 효과는 마우스를 올리면 오른쪽 설명 칸에
-      (!canSell ? '' : '<button data-sell="' + id + '"' + (rm ? '' : ' disabled title="이걸 빼면 칸이 모자랍니다"') + '>' + (CONFIG.features.toolSell ? '팔기' : '되팔기') + ' +' + Core.sellPrice(run, id) + '</button>') + '</div>';
+      (!canSell ? '' : '<button data-sell="' + id + '"' + (rm ? '' : ' disabled title="이 도구를 빼면 칸이 모자랍니다"') + '>' + (CONFIG.features.toolSell ? '팔기' : '되팔기') + ' +' + Core.sellPrice(run, id) + '</button>') + '</div>';
   });
   (run.consumables || []).forEach(function (e) {   // 소모품: 팔 수 없고 버릴 수만 있어요(돈 0)
     var k = Core.CONS_BY_ID[e.id];
@@ -1795,7 +1795,7 @@ function setVol(k) { return '<input type="range" min="0" max="100" step="10" dat
 function settingsHtml() {
   var tab = ui.setTab || 'game', b = '';
   if (tab === 'game') {
-    b += run && run.tutorial && !settings.tutorialDone ? setRow('첫 판 안내 건너뛰기', '정해진 층 대신 보통 판으로 시작합니다', '<button id="oSkipTut">건너뛰기</button>')
+    b += run && run.tutorial && !settings.tutorialDone ? setRow('첫 판 안내 건너뛰기', '정해진 층 대신 보통 판으로 새로 시작합니다', '<button id="oSkipTut">건너뛰기</button>')
       : setRow('첫 판 안내 다시 하기', '정해진 층으로 처음부터 배웁니다', '<button id="oRestartTut">다시 하기</button>');
     if (run) b += '<h3>이번 판</h3>' + setRow(esc(Core.charOf(run).name) + ' · ' + seedLine(), '규칙 ' + (CONFIG.preset === 'v21' ? '2차 기획 v2.1' : 'v2.2 시험') + (run.daily ? ' · ' + TEXT.daily + ' ' + run.daily : ''), '<button id="oSeedCopy">' + esc(TEXT.seed.copy) + '</button>');
   } else if (tab === 'view') {
@@ -1808,8 +1808,8 @@ function settingsHtml() {
       setRow('창이 뒤에 있으면 소리 끄기', '', setTg('oBgMute', settings.bgMute !== false)) +
       '</div><div class="soonVeil"><div>소리는 아직 없습니다</div><div class="note">음악과 효과음은 나중에 들어갑니다</div></div></div>';
   } else if (tab === 'ctrl') {
-    b += setRow('조준', '켜면 한 번 눌러 고르고, 한 번 더 눌러 캐거나 터뜨립니다. 끄면 한 번에 걸어가서 합니다', setTg('oAim', settings.aim)) +
-      '<h3>키보드</h3><div class="keyGrid"><span>Esc</span><span>일시 정지, 창 닫기</span>' + (CONFIG.preset === 'v21' ? '<span>Tab</span><span>가방</span>' : '') + '<span>R</span><span>올라가기</span><span>Enter · Space</span><span>다음 화면</span><span>숫자</span><span>카드 고르기</span></div>';
+    b += setRow('조준', '켜면 한 번 눌러 고르고, 한 번 더 눌러 캐거나 터뜨립니다. 끄면 한 번만 눌러도 걸어가서 캐거나 터뜨립니다', setTg('oAim', settings.aim)) +
+      '<h3>키보드</h3><div class="keyGrid"><span>Esc</span><span>일시 정지, 창 닫기</span>' + (CONFIG.preset === 'v21' ? '<span>Tab</span><span>가방</span>' : '') + '<span>R</span><span>올라가기</span><span>Enter · Space</span><span>다음 화면</span><span>숫자 키</span><span>카드 고르기</span></div>';
   } else {
     b += '<div class="note" style="line-height:20px;margin-bottom:8px">' + esc(statsLine()) + (bestLine() ? '<br>' + esc(bestLine()) : '') + '<br>' + esc(playlogSummary()) + '</div>' +
       setRow('플레이 기록', '하루가 끝날 때마다 이 브라우저에 쌓입니다', '<button id="oLogGet">내려받기</button><button id="oLogClear">지우기</button>') +
@@ -1852,7 +1852,7 @@ function titleHtml() {
   h += '<button id="tNew"' + (sv ? '' : ' class="primary tBig"') + '>' + (fresh ? '시작하기' : '새로 하기') + '</button>';
   if (st.plays || Object.keys(codex.seen).length) h += '<button id="tCodex">도감</button>';
   h += '<button id="tGuide">안내서</button><button id="tSettings">설정</button>';
-  h += '</div></div></div>' + (st.plays ? '<div class="tStats">판 ' + st.plays + ' · 가장 멀리 찍은 도장 ' + (st.maxStamps || 0) + '개</div>' : '') + '</div>';
+  h += '</div></div></div>' + (st.plays ? '<div class="tStats">판 ' + st.plays + ' · 한 판에 가장 많이 찍은 도장 ' + (st.maxStamps || 0) + '개</div>' : '') + '</div>';
   return h;
 }
 function titleNew() {
@@ -1969,7 +1969,7 @@ function calHtml() {
       cells += '<div class="' + cls + '">' + inner + '</div>';
     }
     var a = S[Math.min(i, S.length - 1)], b = S[Math.min(i + 1, S.length - 1)], fx = [], isNext = i === run.stamps;   // 풀이는 다음 도장 줄에만(줄마다 같은 말을 되풀이하지 않아요)
-    if (i === P.length - 1) fx.push('남은 금고가 이번 판 점수입니다');
+    if (i === P.length - 1) fx.push('금고에 남은 돈이 이번 판 점수입니다');
     else {
       if (b.valueMul !== a.valueMul) fx.push('다음 날부터 캔 값이 ×' + b.valueMul + '로 오릅니다');
       if (b.rowShift > a.rowShift) fx.push('다음 날부터 갱이 한 층 깊어집니다');
@@ -1994,7 +1994,7 @@ function bagHtml() {
   if (run.gang) h += '<h3>오늘 갱 상태</h3><div>' + esc(run.gang.name) + ' · ' + esc(run.gang.desc) + '</div>';
   if (d && d.mutations.length) h += '<h3>오늘 광산 변덕</h3>' + d.mutations.map(function (m) { return '<div>' + MUTATIONS[m].name + ' · ' + MUTATIONS[m].today + '</div>'; }).join('');
   if (run.order) h += '<h3>주문</h3><div>' + esc(Core.ORDER_BY_ID[run.order.id].text) + ' (' + Math.min(run.order.prog, Core.ORDER_BY_ID[run.order.id].goal) + '/' + Core.ORDER_BY_ID[run.order.id].goal + ')</div>';
-  h += '<h3>가진 도구</h3>' + (run.owned.length ? run.owned.map(function (id) { var t = Core.TOOL_BY_ID[id]; return '<div style="font-size:14px;margin:3px 0"><b>' + t.name + '</b> <span class="note">' + esc(t.desc) + '</span></div>'; }).join('') : '<div class="note">없음</div>');
+  h += '<h3>가진 도구</h3>' + (run.owned.length ? run.owned.map(function (id) { var t = Core.TOOL_BY_ID[id]; return '<div style="font-size:14px;margin:3px 0"><b>' + t.name + '</b> <span class="note">' + esc(t.desc) + '</span></div>'; }).join('') : '<div class="note">없습니다</div>');
   return h + '<div style="text-align:right;margin-top:12px"><button class="primary" id="oClose">닫기</button></div></div>';
 }
 function ovAll(sel) { return document.querySelectorAll('#ov ' + sel + ', #look ' + sel); }   // 장면 층과 보기 창 층을 함께
@@ -2008,7 +2008,7 @@ function bindOverlay() {
   on('oHp', function () { Core.springChoose(run, 'hp'); afterAction(); }); on('oCd', function () { Core.springChoose(run, 'candle'); afterAction(); });
   on('oNext', settleNext); on('oPay', payNext);
   on('oReroll', function () { Core.reroll(run); renderOverlay(); ui.hudDirty = true; });
-  on('oPayOff', function () { var I = Core.payOffInfo(run); if (!I || !I.ok) return; askConfirm('남은 도장 ' + I.count + '번 값 ' + fmt(I.total) + '을 지금 모두 내고 판을 끝내시겠습니까? 남은 ' + I.daysLeft + '일은 캐지 않습니다', function () { if (Core.payOff(run).ok) { ui.shownAt = performance.now(); ui.hudDirty = true; renderOverlay(); } }, { yes: '모두 찍기', no: '더 캐기' }); });
+  on('oPayOff', function () { var I = Core.payOffInfo(run); if (!I || !I.ok) return; askConfirm('남은 도장 ' + I.count + '개 값 ' + fmt(I.total) + '을 지금 모두 내고 판을 끝내시겠습니까? 남은 ' + I.daysLeft + '일은 캐지 않습니다.', function () { if (Core.payOff(run).ok) { ui.shownAt = performance.now(); ui.hudDirty = true; renderOverlay(); } }, { yes: '모두 찍기', no: '더 캐기' }); });
   on('oDay', goNextDay); on('oLeave', function () { Core.leaveRoom(run); afterAction(); });
   on('oService', function () { Core.merchantService(run); drainFx(); renderOverlay(); });
   on('oAgain', function () { startNewRun(false, { grade: run.grade, daily: !!run.daily }); });
@@ -2028,13 +2028,13 @@ function bindOverlay() {
   on('oAim', function () { settings.aim = !settings.aim; ui.aim = null; saveSettings(); renderOverlay(); });
   on('oOpening', function () { ui.sub = null; ui.opening = 0; renderOverlay(); });
   on('oLogGet', playlogDownload);
-  on('oLogClear', function () { askConfirm('기록된 하루 ' + playlogLoad().length + '개를 지우시겠습니까? 되돌릴 수 없습니다', function () { playlogSave([]); renderOverlay(); }, { yes: '지우기', no: '그대로 두기' }); });
+  on('oLogClear', function () { askConfirm('기록한 날 ' + playlogLoad().length + '일을 지우시겠습니까? 되돌릴 수 없습니다.', function () { playlogSave([]); renderOverlay(); }, { yes: '지우기', no: '그대로 두기' }); });
   on('oDeedTake', deedTake);
   on('oOpSkip', function () { openingEnd(); }); on('oOpNext', function () { openingNext(); });
   on('oShake', function () { settings.shake = !settings.shake; saveSettings(); renderOverlay(); });
   on('oFlash', function () { settings.flash = !settings.flash; saveSettings(); renderOverlay(); });
   on('oRestartTut', function () { askConfirm(run && inProgress(run) ? '지금 판을 버리고 첫 판 안내로 새로 시작하시겠습니까? 버린 판은 진 판으로 셉니다.' : '첫 판 안내(정해진 층)로 시작하시겠습니까?', function () { if (ui.title && ui.save) run = ui.save.run; startNewRun(true); }); });
-  on('oGiveUp', function () { askConfirm('판을 포기하시겠습니까? 계약 해지가 됩니다.', function () { ui.sub = null; run.payment = { short: Math.max(0, (Core.nextPayment(run) || { amount: 0 }).amount - run.cash) }; run.final = { success: false, score: 0, stamps: run.stamps, day: run.day, short: run.payment.short, body: ['판을 포기했습니다. 갱구는 잠겼고 다음 보름에 다시 열립니다.'] }; run.phase = 'final'; renderOverlay(); }); });
+  on('oGiveUp', function () { askConfirm('판을 포기하시겠습니까? 계약이 해지되고 판이 끝납니다.', function () { ui.sub = null; run.payment = { short: Math.max(0, (Core.nextPayment(run) || { amount: 0 }).amount - run.cash) }; run.final = { success: false, score: 0, stamps: run.stamps, day: run.day, short: run.payment.short, body: ['판을 포기했습니다. 갱구는 잠겼고 다음 보름에 다시 열립니다.'] }; run.phase = 'final'; renderOverlay(); }); });
   on('oClose', function () { ui.sub = null; renderOverlay(); });
   on('oTitle', showTitle);
   on('tCont', function () { var sv = loadSave(); if (sv) resumeRun(sv); else { ui.save = null; renderOverlay(); } });
@@ -2079,7 +2079,7 @@ function bindOverlay() {
   on('oGuide', function () { ui.sub = 'guide'; renderOverlay(); }); on('tGuide', function () { ui.sub = 'guide'; renderOverlay(); }); on('oGuideClose', function () { ui.sub = null; renderOverlay(); });
   on('oCodex', function () { ui.sub = 'codex'; renderOverlay(); }); on('oCodexClose', function () { ui.sub = null; renderOverlay(); });
   q = ovAll('[data-gdrop]');   // 도장 선물: 칸이 가득이면 소모품을 버려 비워요(R152)
-  for (i = 0; i < q.length; i++) q[i].onclick = function (ev) { ev.stopPropagation(); var cid = this.dataset.gdrop; askConfirm(Core.josa(Core.CONS_BY_ID[cid].name, '을', '를') + ' 버리시겠습니까? 돈은 없습니다', function () { Core.discardConsumable(run, cid); ui.hudDirty = true; renderOverlay(); }, { yes: '버리기', no: '두기' }); };
+  for (i = 0; i < q.length; i++) q[i].onclick = function (ev) { ev.stopPropagation(); var cid = this.dataset.gdrop; askConfirm(Core.josa(Core.CONS_BY_ID[cid].name, '을', '를') + ' 버리시겠습니까? 받는 돈은 없습니다.', function () { Core.discardConsumable(run, cid); ui.hudDirty = true; renderOverlay(); }, { yes: '버리기', no: '그대로 두기' }); };
   q = ovAll('[data-psell]');   // 도장 날 모자랄 때, 도장 선물 칸이 가득일 때 도구를 팔아 채우기
   for (i = 0; i < q.length; i++) q[i].onclick = function (ev) { ev.stopPropagation(); var sid = this.dataset.psell; askConfirm(Core.josa(Core.TOOL_BY_ID[sid].name, '을', '를') + ' 파시겠습니까? 금고 +' + Core.sellPrice(run, sid), function () { Core.sellBack(run, sid); ui.hudDirty = true; renderOverlay(); }); };
   on('oLoan', function () { if (Core.takeLoan(run).ok) { ui.payT0 = performance.now(); renderOverlay(); ui.hudDirty = true; } });
@@ -2135,7 +2135,7 @@ function boxHtml() {
     h += '<div class="note warnTxt" style="margin-top:12px">' + esc(TEXT.box.full) + '</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">';
     run.owned.forEach(function (id) {
       var t = Core.TOOL_BY_ID[id], ok = Core.canRemove(run, id, true);
-      h += '<button data-boxdrop="' + id + '" data-tool="' + id + '"' + (ok ? '' : ' disabled title="이걸 빼면 칸이 모자랍니다"') + ' class="' + (ui.boxDrop === id ? 'primary' : '') + '" style="display:flex;align-items:center;gap:4px;padding:4px 8px">' + iconHtml('icons.' + t.icon, 16) + esc(t.short) + ' <span class="note">+' + fmt(Core.toolValue(run, id, 'site')) + '</span></button>';
+      h += '<button data-boxdrop="' + id + '" data-tool="' + id + '"' + (ok ? '' : ' disabled title="이 도구를 빼면 칸이 모자랍니다"') + ' class="' + (ui.boxDrop === id ? 'primary' : '') + '" style="display:flex;align-items:center;gap:4px;padding:4px 8px">' + iconHtml('icons.' + t.icon, 16) + esc(t.short) + ' <span class="note">+' + fmt(Core.toolValue(run, id, 'site')) + '</span></button>';
     });
     (run.consumables || []).forEach(function (e) {   // 소모품을 내려놓으면 돈은 없어요
       var k = Core.CONS_BY_ID[e.id];
@@ -2312,8 +2312,8 @@ function noPath(p) { say(TEXT.ops.noPath, p); }
 function openFork() {
   if (run.phase !== 'mine' || ui.sweep) return;
   var fs = run.d.floor.stair;
-  if (fs && fs.blocked && fs.found) { say('계단이 막혀 있습니다. 오늘은 여기까지입니다. 촛불을 다 쓰거나 올라가기를 누르십시오.'); return; }
-  if (!Core.onStair(run)) { say('계단 위에 올라서서 계단을 한 번 더 클릭하십시오.'); return; }
+  if (fs && fs.blocked && fs.found) { say('계단이 막혀 있어 오늘은 더 내려갈 수 없습니다.'); return; }
+  if (!Core.onStair(run)) { say('계단 위에 올라서서 계단을 한 번 더 누르십시오.'); return; }
   if (run.d.embersOn) { say('불씨로는 계단을 내려갈 수 없습니다.'); return; }
   ui.mode = null; ui.sub = 'fork'; ui.sel = 0; coachState(); renderOverlay();   // 첫 판이면 갈림길 안내 단계로 먼저 넘겨요(안 그러면 첫 화면에 안내가 빠져요)
 }
@@ -2347,7 +2347,7 @@ function toolClick(id) {
   if (ui.mode && ui.mode.kind === 'tuse' && ui.mode.id === id) { ui.mode = null; ui.hudDirty = true; return; }
   if (!Core.canAct(run)) return;
   if (t.left && t.left(run) <= 0) { say(t.active.spent); return; }
-  if (t.active.cost && run.d.candle < t.active.cost) { say('촛불이 모자랍니다. ' + Core.josa(t.name, '은', '는') + ' 촛불 ' + t.active.cost); return; }
+  if (t.active.cost && run.d.candle < t.active.cost) { say(Core.josa(t.name, '을', '를') + ' 쓰려면 촛불이 ' + t.active.cost + ' 있어야 합니다.'); return; }
   ui.mode = { kind: 'tuse', id: id }; ui.aim = null; ui.hudDirty = true;
 }
 // 고르기 상태(R53): 두드려 보기·소모품
@@ -2364,7 +2364,7 @@ function toggleMode(kind, slot) {
     var a = run.cons[slot]; if (!a) return;
     if (a.id === 'match') { Core.useCons(run, slot); afterAction(); return; }   // 성냥은 칸 없이 바로
     if (d.embersOn) { say(TEXT.ember.noFire); return; }
-  } else if (!modeOk(kind)) { say(d.embersOn ? '불씨로는 두드려 볼 수 없습니다.' : d.probes <= 0 ? '오늘은 더 두드려 볼 수 없습니다.' : '촛불이 모자랍니다. 두드려 보기는 촛불 2.'); return; }
+  } else if (!modeOk(kind)) { say(d.embersOn ? '불씨로는 두드려 볼 수 없습니다.' : d.probes <= 0 ? '오늘은 더 두드려 볼 수 없습니다.' : '두드려 보려면 촛불이 2 있어야 합니다.'); return; }
   if (kind === 'cons' && !d.floor.cells.some(function (c) { return c.cover !== 'open' && c.mark === 1; })) { say(TEXT.ops.noX); return; }
   ui.mode = { kind: kind, slot: slot }; ui.aim = null; ui.hudDirty = true;
 }
@@ -2384,7 +2384,7 @@ function modeClick(p) {
     if (!rc.ok && !rc.refused && !rc.noX) noPath(p);
     afterAction(); return;
   }
-  if (c.cover === 'open') { say(m.kind === 'probe' ? '덮인 칸을 클릭하십시오.' : TEXT.ops.needX, p); return; }
+  if (c.cover === 'open') { say(m.kind === 'probe' ? '덮인 칸을 누르십시오.' : TEXT.ops.needX, p); return; }
   if (m.kind !== 'probe' && c.mark !== 1) { say(TEXT.ops.needX, p); return; }
   if (Core.cheb(d.px, d.py, p.x, p.y) !== 1) { var ra = Core.approach(run, p.x, p.y); if (!ra.ok) { noPath(p); return; } }   // 떨어진 칸이면 옆까지 걸어가서 쓴다(01 2.4)
   var r = m.kind === 'probe' ? Core.probe(run, p.x, p.y) : Core.useCons(run, m.slot, p.x, p.y);
