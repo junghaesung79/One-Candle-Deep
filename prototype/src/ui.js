@@ -2002,7 +2002,7 @@ function closeBack() {
 function backAct(r, kind) { if (!r || !r.ok) return; ui.backFx = { day: run.day, step: r.state ? r.state.step : 0, t0: performance.now(), kind: kind || '' }; ui.hudDirty = true; renderOverlay(); }
 // ---------- 임시 단추(나중에 뺌): 타이틀에서 평상 놀이를 바로 해 보는 연습 판 ----------
 // 메모리에만 있는 판(run.practice). 저장하지 않고(saveRun), 통계·도감·설정에 남기지 않아요. 닫으면 타이틀로, 이어하던 판은 그대로
-var TEMP_GAMBLE_BUTTONS = true;
+var TEMP_GAMBLE_BUTTONS = !!(import.meta.env && import.meta.env.DEV) || /[?&]debug\b/.test(location.search);   // 개발 서버나 주소 뒤 ?debug 에서만. 배포한 판(플레이테스트)에서는 꺼져요
 function startPractice(game) {
   var r = Core.newRun(Core.randomSeed(), { grade: 1, char: 'miner' });
   r.practice = true; r.phase = 'shop'; r.cash = 1000; r.record = false;
