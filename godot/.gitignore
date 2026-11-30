@@ -1,0 +1,5 @@
+.godot/
+core/_check_*
+tools/_check_*
+*.tmp
+export/
