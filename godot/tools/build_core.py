@@ -31,7 +31,7 @@ def build(out_name='core_rules.gd', only=None):
         have = defined(text) | defined(body)
         fns, vs = js_names()
         stubs = ['\n# ---- 검사용 빈 자리(다른 조각에 있는 것) ----']
-        for n in sorted(fns - have):
+        for n in sorted(fns - have - {'free'}):   # free: genFloor 안쪽 함수(GDScript에선 freeC). Object.free 와 겹쳐요
             stubs.append('func %s(_a = null, _b = null, _c = null, _d = null, _e = null, _f = null, _g = null, _h = null) -> Variant: return null' % n)
         for n in sorted(vs - have - fns):
             stubs.append('var %s' % n)

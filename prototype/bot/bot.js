@@ -550,6 +550,7 @@ function playRun(env, seed, opts) {
   const days = [], pays = [];
   let guard = 0;
   while ((run.phase !== 'final' || (opts.endless && run.final && run.final.success && !run.endless && Core.continueEndless(run).ok)) && guard++ < (opts.endless ? 600 : 200)) {   // endless: 마지막 도장 뒤 끝없는 갱으로
+    if (opts.trace) opts.trace(run);   // Godot 이식 맞춰 보기: 단계마다 상태 한 줄(scripts/bot_trace.ts)
     if (opts.roundTrip) run = JSON.parse(JSON.stringify(run));   // 판 저장 시험: 단계마다 저장했다 되살려도 같은 판이어야 해요
     if (run.boxOffer) { bot.takeBox(run); continue; }   // 옛 연장함 고르기가 먼저(하루가 같은 순간에 끝났을 수도 있어요)
     if (run.phase === 'deed' && !run.giftDone && run.giftOpts && run.giftOpts.length && !opts.noGift) {   // 중개소 선물(R43): 구매 선호 순서에서 가장 앞
