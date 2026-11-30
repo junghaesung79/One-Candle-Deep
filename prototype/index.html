@@ -597,40 +597,38 @@ button.coachOn { border-color: #ffd25a; color: #ffd25a; background: #3a3220; ani
   #stage button.env:hover .envBack { filter: brightness(1.12) drop-shadow(0 0 0 #ffd25a) drop-shadow(4px 4px 0 rgba(5,4,8,0.5)); }
   .env.picked .envTag { background: #6b4a12; color: #fff4c2; box-shadow: inset 0 0 0 2px #c9a227; }
   .env.other { opacity: 0.6; }
-  /* 성냥개비 뽑기(R170): 손바닥에 세운 다섯 개 → 하나를 부러뜨림 → 주먹에 쥐고 섞음(꼬리만) → 뽑음 → 펼침 */
+  /* 성냥개비 뽑기(R170, 그림 R173): 평상 바닥에 누운 다섯(머리가 위) → 머리 끝 하나를 '똑' → 도 씨 손이 머리 쪽을 덮고 비빔 → 꼬리를 아래로 뽑음 → 손을 치움. 손과 성냥은 4px 점 */
   .brMatch { position: absolute; inset: 0; }
   .mCount { position: absolute; left: 16px; top: 14px; padding: 3px 10px; background: #15110d; border: 2px solid #0b0a10; box-shadow: inset 0 0 0 2px #3a2618; font-size: 13px; line-height: 18px; font-weight: 700; color: #efe7d6; z-index: 3; }
   .mHand { position: absolute; left: 222px; top: 0; width: 250px; bottom: 0; }
-  #stage .mt { position: absolute; width: 12px; padding: 0; margin: 0; background: none; border: 0; clip-path: none; box-shadow: none; z-index: 1; }
-  .mt .mw { position: absolute; left: 2px; top: 0; bottom: 0; width: 8px; background: #e9cf9a; box-shadow: inset -2px 0 0 #b8955a, inset 0 4px 0 #c9a46a, 0 0 0 2px #0b0a10; }   /* 나무, 꼬리 끝은 조금 진하게 */
-  .mt .mh { position: absolute; left: 0; bottom: 0; width: 12px; height: 14px; background: #c4432b; box-shadow: inset -2px -2px 0 #7a2f28, inset 2px 2px 0 #e8826a, 0 0 0 2px #0b0a10; }   /* 머리(손바닥 쪽 아래) */
-  .mt .mj { position: absolute; left: 2px; bottom: -4px; width: 8px; height: 4px; background: linear-gradient(90deg, #e9cf9a 0 2px, transparent 2px 4px, #e9cf9a 4px 6px, transparent 6px); }   /* 부러진 끝: 들쭉날쭉 */
-  #stage button.mt.tail { cursor: pointer; } #stage button.mt.tail:hover { background: none; box-shadow: none; transform: translateY(-6px); }
-  #stage button.mt.tail:hover .mw { box-shadow: inset -2px 0 0 #b8955a, inset 0 4px 0 #c9a46a, 0 0 0 2px #0b0a10, 0 0 0 4px #ffd25a; }
-  .mt.pulled { transform: translateY(-100px); z-index: 3; }
-  .mt.pulled.fresh { animation: mPull 0.35s steps(5); } @keyframes mPull { 0% { transform: translateY(0); } 100% { transform: translateY(-100px); } }
-  .mt.pulled.bad .mw { box-shadow: inset -2px 0 0 #b8955a, inset 0 4px 0 #c9a46a, 0 0 0 2px #0b0a10, 0 0 0 4px #c4432b; }
-  .mt.snapTop { animation: mSnapTop 0.8s steps(16) both; }
-  @keyframes mSnapTop { 0% { transform: none; } 10% { transform: translateX(-1px); } 20% { transform: translateX(1px); } 30% { transform: none; } 45% { transform: translateY(0); } 62% { transform: translateY(58px); } 100% { transform: translateY(58px); } }
-  .mt.snapLow { animation: mSnapLow 0.8s steps(16) both; }
-  @keyframes mSnapLow { 0% { transform: none; opacity: 1; } 10% { transform: translateX(1px); } 20% { transform: translateX(-1px); } 30% { transform: none; opacity: 1; } 55% { transform: translate(18px, 30px) rotate(60deg); opacity: 1; } 85% { transform: translate(30px, 90px) rotate(120deg); opacity: 1; } 100% { transform: translate(34px, 110px) rotate(140deg); opacity: 0; } }
-  .mSnapTxt { position: absolute; top: 96px; font-size: 18px; font-weight: 700; color: #fff4c2; text-shadow: 2px 2px 0 #0b0a10; opacity: 0; animation: mSnapTxt 0.8s steps(8) both; z-index: 4; }
+  #stage .mt { position: absolute; width: 16px; padding: 0; margin: 0; background: none; border: 0; clip-path: none; box-shadow: none; z-index: 1; }
+  .mt .mw { position: absolute; left: 4px; top: 0; bottom: 0; width: 8px; background: #e9cf9a; box-shadow: inset -4px 0 0 #b8955a, inset 0 -4px 0 #c9a46a, 0 0 0 4px #0b0a10; }   /* 나무 두 줄, 꼬리 끝(아래)은 조금 진하게 */
+  .mt .mh { position: absolute; left: 0; top: 0; width: 16px; height: 12px; background: #c4432b; box-shadow: inset -4px -4px 0 #7a2f28, inset 4px 4px 0 #e8826a, 0 0 0 4px #0b0a10; }   /* 머리(위) */
+  .mt .mj { position: absolute; left: 4px; top: -4px; width: 8px; height: 4px; background: linear-gradient(90deg, #e9cf9a 0 4px, transparent 4px); }   /* 머리 끝이 부러진 자리: 들쭉날쭉 */
+  .mt.head .mw { top: 8px; }   /* 부러져 나간 머리 토막: 머리 + 나무 조금 */
+  #stage button.mt.tail { cursor: pointer; } #stage button.mt.tail:hover { background: none; box-shadow: none; transform: translateY(8px); }
+  #stage button.mt.tail:hover .mw { box-shadow: inset -4px 0 0 #b8955a, inset 0 -4px 0 #c9a46a, 0 0 0 4px #0b0a10, 0 0 0 8px #ffd25a; }
+  .mt.pulled { transform: translateY(112px); z-index: 3; }
+  .mt.pulled.fresh { animation: mPull 0.35s steps(7); } @keyframes mPull { 0% { transform: translateY(0); } 100% { transform: translateY(112px); } }
+  .mt.pulled.bad .mw { box-shadow: inset -4px 0 0 #b8955a, inset 0 -4px 0 #c9a46a, 0 0 0 4px #0b0a10, 0 0 0 8px #c4432b; }
+  .mt.snapHead { animation: mSnapHead 0.8s steps(16) both; z-index: 2; }
+  @keyframes mSnapHead { 0%, 30% { transform: none; opacity: 1; } 40% { transform: translate(8px, -8px); } 60% { transform: translate(40px, -20px) rotate(90deg); opacity: 1; } 85% { transform: translate(64px, -8px) rotate(90deg); opacity: 1; } 100% { transform: translate(68px, -4px) rotate(90deg); opacity: 0; } }   /* 튀어 나간 머리 토막(직각으로만 돎) */
+  .mSnapTxt { position: absolute; top: 40px; font-size: 18px; font-weight: 700; color: #fff4c2; text-shadow: 2px 2px 0 #0b0a10; opacity: 0; animation: mSnapTxt 0.8s steps(8) both; z-index: 4; }
   @keyframes mSnapTxt { 0%, 25% { opacity: 0; transform: none; } 30% { opacity: 1; transform: translateY(-4px); } 75% { opacity: 1; transform: translateY(-12px); } 100% { opacity: 0; transform: translateY(-16px); } }
-  .mPalm { position: absolute; z-index: 0; image-rendering: pixelated; pointer-events: none; }   /* 편 손바닥 그림(성냥이 앞에 서요) */
-  .mPalm.opening { animation: mOpen 0.3s steps(3); } @keyframes mOpen { 0% { transform: translateY(16px); opacity: 0.4; } 100% { transform: none; opacity: 1; } }
+  .mCover { position: absolute; inset: 0; z-index: 2; pointer-events: none; }   /* 덮는 손: 손 밑 성냥도 눌리게 클릭은 통과 */
+  .mCover .mHandImg { position: absolute; image-rendering: pixelated; }
+  .mCover .mArm { position: absolute; background: #e9dfc8; box-shadow: inset 0 4px 0 #5a2c22, inset 0 -4px 0 #5a2c22, inset 0 -8px 0 #b5a990, inset -8px 0 0 #3a3542; }   /* 왼쪽 판 끝까지 이어진 셔츠 소매와 토시 끝 */
+  .mCover.closing { animation: mCoverIn 0.3s steps(6) both; } @keyframes mCoverIn { 0% { transform: translateX(-280px); } 100% { transform: none; } }
+  .mCover.rubbing { animation: mRub 1s steps(20) both; }
+  @keyframes mRub { 0%, 100% { transform: none; } 12% { transform: translate(-8px, 0); } 25% { transform: translate(8px, 4px); } 38% { transform: translate(-8px, 0); } 50% { transform: translate(8px, -4px); } 62% { transform: translate(-8px, 0); } 75% { transform: translate(8px, 4px); } 88% { transform: translate(-4px, 0); } }   /* 누른 채 좌우로 비벼요(4px씩) */
+  .mCover.lifting { animation: mCoverOut 0.4s steps(8) both; } @keyframes mCoverOut { 0% { transform: none; opacity: 1; } 100% { transform: translate(-280px, -40px); opacity: 1; } }
   .mt.rest { animation: mRest 0.3s steps(3); } @keyframes mRest { 0% { opacity: 0; } 100% { opacity: 1; } }
-  .mLead { position: absolute; width: 2px; background: #ff9a8a; opacity: 0.7; z-index: 3; }
   .mTag { position: absolute; width: 72px; padding: 1px 0; background: #2a1414; border: 2px solid #0b0a10; color: #ff9a8a; font-size: 11px; line-height: 15px; font-weight: 700; text-align: center; z-index: 3; }
-  .mFist { position: absolute; z-index: 2; image-rendering: pixelated; pointer-events: none; }   /* 성냥을 세로로 쥔 주먹 그림 */
-  .mGrip { position: absolute; inset: 0; }
-  .mGrip.closing { animation: mClose 0.25s steps(3) both; } @keyframes mClose { 0% { transform: translateY(24px); opacity: 0.4; } 100% { transform: none; opacity: 1; } }
-  .mGrip.shaking { animation: mShake 1s steps(20) both; }
-  @keyframes mShake { 0%, 100% { transform: none; } 10% { transform: translate(-10px, -4px) rotate(-3deg); } 25% { transform: translate(10px, 2px) rotate(3deg); } 40% { transform: translate(-10px, -4px) rotate(-3deg); } 55% { transform: translate(10px, 2px) rotate(3deg); } 70% { transform: translate(-8px, -2px) rotate(-2deg); } 85% { transform: translate(6px, 0) rotate(1deg); } }
   .mTray { position: absolute; left: 16px; top: 54px; width: 190px; z-index: 3; }
   .mTrayH { font-size: 12px; color: #a59fb3; margin-bottom: 6px; }
-  .mLay { display: flex; align-items: center; height: 16px; margin-bottom: 6px; }
-  .mLay .lw { height: 8px; background: #e9cf9a; box-shadow: inset 0 -2px 0 #b8955a, inset 4px 0 0 #c9a46a, 0 0 0 2px #0b0a10; }
-  .mLay .lh { width: 14px; height: 12px; margin-left: 2px; background: #c4432b; box-shadow: inset -2px -2px 0 #7a2f28, inset 2px 2px 0 #e8826a, 0 0 0 2px #0b0a10; }
+  .mLay { display: flex; align-items: center; height: 16px; margin-bottom: 12px; padding-left: 4px; }
+  .mLay .lw { height: 8px; background: #e9cf9a; box-shadow: inset 0 -4px 0 #b8955a, inset 4px 0 0 #c9a46a, 0 0 0 4px #0b0a10; }
+  .mLay .lh { width: 12px; height: 16px; margin-left: 4px; background: #c4432b; box-shadow: inset -4px -4px 0 #7a2f28, inset 4px 4px 0 #e8826a, 0 0 0 4px #0b0a10; }
   .mLay .lt { margin-left: 10px; font-size: 11px; font-weight: 700; color: #ff9a8a; }
   .mLad { position: absolute; right: 16px; top: 14px; width: 196px; background: #15110d; border: 2px solid #0b0a10; box-shadow: inset 0 0 0 2px #3a2618; padding: 6px 8px; z-index: 3; }
   .mLad .tH { font-size: 12px; color: #a59fb3; margin-bottom: 4px; }

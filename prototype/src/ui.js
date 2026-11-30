@@ -1831,32 +1831,32 @@ function envBoard(B) {
   });
   return { h: '<div class="brEnv">' + h + '</div>', anim: anim, left: left };
 }
-// 성냥개비 뽑기(R170): 펴 든 손바닥에 세운 다섯 개(머리가 아래) → 걸면 하나를 '똑' 부러뜨림 → 주먹을 쥐고 흔들어 섞음(꼬리만 같은 높이로)
-// → 꼬리를 눌러 하나씩 뽑음(성하면 길고 머리까지, 부러진 것은 짧은 토막) → 끝나면 주먹을 펴서 남은 것을 보여 줘요
-var MATCH_MS = { show: 450, snap: 800, close: 250, shake: 1000 }, MATCH_LEN = { whole: 104, broke: 46 }, MATCH_OPEN_MS = 1100;
-var M_PALM = 214, M_TAIL = 116;   // 손바닥 윗면, 주먹 위로 나온 꼬리 끝(.mHand 안 좌표). 뽑으면 100 올라와요(.mt.pulled)
-function mSlotX(i) { return 42 + i * 24; }   // 다섯 개를 손바닥 너비 안에
-var M_MID = 90;   // 성냥 다섯의 가운데(.mHand 안 x)
+// 성냥개비 뽑기(R170, 그림 R173): 평상 바닥에 성냥 다섯을 나란히 눕힘(머리가 도 씨 쪽 위, 꼬리가 내 쪽 아래) → 걸면 하나의 머리 끝만 '똑'
+// → 도 씨가 손을 턱 얹어 머리와 조금 아래를 덮고 비벼 섞음(꼬리 다섯만 같은 길이로 보임) → 꼬리를 눌러 하나씩 아래로 뽑음 → 끝나면 손을 치워요
+var MATCH_MS = { show: 450, snap: 800, close: 300, shake: 1000 }, MATCH_LEN = { whole: 176, broke: 156 }, MATCH_OPEN_MS = 1100;
+var M_HEAD = 64, M_PULL = 112;   // 성한 성냥의 머리 윗끝(.mHand 안 y), 뽑으면 아래로 내려오는 거리. 손과 성냥은 4px 점이라 자리도 4의 배수
+var M_HAND = { x: 0, y: 20 };   // 덮는 손 그림의 왼쪽 위(.mHand 안). 손가락이 성냥 위를 지나요
+function mSlotX(i) { return 52 + i * 20; }   // 바닥에 나란히(4px 격자)
+function mTop(kind) { return M_HEAD + MATCH_LEN.whole - MATCH_LEN[kind]; }   // 꼬리 끝을 맞춰 두니 부러진 것은 윗끝이 내려와요
 function matchAnimTot() { return MATCH_MS.show + MATCH_MS.snap + MATCH_MS.close + MATCH_MS.shake; }
-function matchAnimLeft(B) {   // 걸고 나서 부러뜨리고 섞는 동안(남은 ms). 다시 불러온 판은 곧장 주먹부터
+function matchAnimLeft(B) {   // 걸고 나서 부러뜨리고 덮어 섞는 동안(남은 ms). 다시 불러온 판은 곧장 덮은 손부터
   var A = ui.backAnim; if (!A || A.day !== run.day || A.game !== 'match' || !B || B.done || B.drawn.length) return 0;
   return Math.max(0, matchAnimTot() - (performance.now() - A.t0));
 }
-function matchOpenLeft(B) {   // 마지막으로 뽑은 것이 판을 끝냈으면, 뽑힌 길이를 잠깐 보여 준 뒤 주먹을 펴요
+function matchOpenLeft(B) {   // 마지막으로 뽑은 것이 판을 끝냈으면, 뽑힌 길이를 잠깐 보여 준 뒤 손을 치워요
   var F = ui.backFx; if (!B || !B.done || !F || F.day !== run.day || F.step !== B.step || F.kind !== 'draw') return 0;
   return Math.max(0, MATCH_OPEN_MS - (performance.now() - F.t0));
 }
-function mStick(kind, x, top, o) {   // 성냥 한 개. kind: whole(머리까지 성함) | broke(부러진 토막). o: { tag, cls, st, attrs, len }
-  o = o || {}; var tag = o.tag || 'div', L = o.len || MATCH_LEN[kind];
-  return '<' + tag + ' class="mt ' + kind + (o.cls ? ' ' + o.cls : '') + '" style="left:' + (x - 6) + 'px;top:' + top + 'px;height:' + L + 'px;' + (o.st || '') + '"' + (o.attrs || '') + '><i class="mw"></i>' + (kind === 'whole' ? '<i class="mh"></i>' : '<i class="mj"></i>') + '</' + tag + '>';
+function mStick(kind, x, top, o) {   // 바닥에 누운 성냥 한 개(머리가 위). kind: whole(머리까지 성함) | broke(머리 끝이 부러짐) | head(부러져 나간 머리 토막). o: { tag, cls, st, attrs, len }
+  o = o || {}; var tag = o.tag || 'div', L = o.len || MATCH_LEN[kind] || 20;
+  return '<' + tag + ' class="mt ' + kind + (o.cls ? ' ' + o.cls : '') + '" style="left:' + (x - 8) + 'px;top:' + top + 'px;height:' + L + 'px;' + (o.st || '') + '"' + (o.attrs || '') + '><i class="mw"></i>' + (kind === 'broke' ? '<i class="mj"></i>' : '<i class="mh"></i>') + '</' + tag + '>';
 }
-function mHandImg(name, cls, ax, ay) {   // 손 그림을 2배로. (ax, ay)는 손 그림의 기준점(SPR.*.anchor)이 올 .mHand 안 자리
-  var cv = SPR[name];
-  return '<img class="' + cls + ' pix" src="' + sprUrl(name, cv) + '" alt="" style="left:' + (ax - cv.anchor[0] * 2) + 'px;top:' + (ay - cv.anchor[1] * 2) + 'px;width:' + cv.width * 2 + 'px;height:' + cv.height * 2 + 'px">';
+function mCoverHtml(cls, st) {   // 덮는 손(위에서 본 손등) + 왼쪽 놀이판 끝까지 이어진 소매
+  var cv = SPR.handFlat, wr = cv.wrist;
+  return '<span class="mCover' + (cls ? ' ' + cls : '') + '"' + (st ? ' style="' + st + '"' : '') + '><span class="mArm" style="left:-240px;width:' + (240 + M_HAND.x + 8) + 'px;top:' + (M_HAND.y + wr[0] * 4) + 'px;height:' + ((wr[1] - wr[0] + 1) * 4) + 'px"></span>' +
+    '<img class="mHandImg pix" src="' + sprUrl('handFlat', cv) + '" alt="" style="left:' + M_HAND.x + 'px;top:' + M_HAND.y + 'px;width:' + cv.width * 4 + 'px;height:' + cv.height * 4 + 'px"></span>';
 }
-function mPalmHtml(cls) { return mHandImg('handOpen', 'mPalm' + (cls ? ' ' + cls : ''), M_MID, M_PALM - 8); }   // 성냥 머리가 손바닥 가운데에 서요
-function mFistHtml(cls) { return mHandImg('handFist', 'mFist' + (cls ? ' ' + cls : ''), M_MID, M_TAIL + 58); }   // 주먹 윗선 아래로 성냥이 숨어요
-function matchShakeCss(B) {   // 섞기: 꼬리들이 자리를 몇 번 바꿔요. 부러뜨린 자리(brokeAt)에서 시작해 주먹 안 자리(burnt)로 끝나요
+function matchShakeCss(B) {   // 섞기: 손 밑에서 성냥들이 자리를 몇 번 바꿔요. 부러뜨린 자리(brokeAt)에서 시작해 정해진 자리(burnt)로 끝나요
   var n = CONFIG.backRoom.match.n, rng = Core.rngFrom(Core.hashSeed(run.seed, run.day, 0x4d415443)), K = 14, pre = [], k, i;   // 열네 번 바꿔 눈으로는 못 따라가요(순수한 운)
   for (i = 0; i < n; i++) pre.push(i);
   var at = B.brokeAt != null ? B.brokeAt : B.burnt, j = pre.indexOf(at), t = pre[B.burnt]; pre[B.burnt] = at; pre[j] = t;
@@ -1866,7 +1866,7 @@ function matchShakeCss(B) {   // 섞기: 꼬리들이 자리를 몇 번 바꿔�
   var css = '';
   for (i = 0; i < n; i++) {
     var f = '';
-    for (k = 0; k <= K; k++) { var dx = mSlotX(perms[k][i]) - mSlotX(i), pc = (k / K * 100).toFixed(1); f += pc + '%{transform:translate(' + dx + 'px,' + (k && k < K && k % 2 ? -6 : 0) + 'px)}'; }
+    for (k = 0; k <= K; k++) { var dx = mSlotX(perms[k][i]) - mSlotX(i), pc = (k / K * 100).toFixed(1); f += pc + '%{transform:translate(' + dx + 'px,0)}'; }
     css += '@keyframes mSw' + i + '{' + f + '}';
   }
   return css;
@@ -1881,41 +1881,40 @@ function matchBoard(B) {
   // 남은 성냥 줄(확률 숫자는 쓰지 않아요)
   var cnt = !B || phase === 'palm' || phase === 'snap' ? G.countPre.replace('{n}', n) : G.count.replace('{n}', n - drawn.length).replace('{b}', drawn.indexOf(B.burnt) >= 0 ? 0 : 1);
   h += '<div class="mCount">' + esc(cnt) + '</div>';
-  if (phase === 'palm' || phase === 'snap') {   // 손바닥: 다섯 개가 머리를 아래로 서 있어요
-    hand += mPalmHtml();
+  if (phase === 'palm' || phase === 'snap') {   // 바닥에 나란히 누운 다섯
     for (i = 0; i < n; i++) {
-      if (phase === 'snap' && i === B.brokeAt) {   // 똑: 머리 쪽 토막은 떨어지고, 꼬리 쪽 토막은 손바닥에 내려앉아요
-        var off = 'animation-delay:' + -(e - MATCH_MS.show) + 'ms;', lowL = MATCH_LEN.whole - MATCH_LEN.broke;
-        hand += mStick('broke', mSlotX(i), M_PALM - MATCH_LEN.whole, { cls: 'snapTop', st: off });
-        hand += mStick('whole', mSlotX(i), M_PALM - lowL, { cls: 'snapLow', st: off, len: lowL });
-        hand += '<span class="mSnapTxt" style="left:' + (mSlotX(i) + 10) + 'px;' + off + '">똑</span>';
-      } else hand += mStick('whole', mSlotX(i), M_PALM - MATCH_LEN.whole);
+      if (phase === 'snap' && i === B.brokeAt) {   // 똑: 머리 끝 토막이 옆으로 튀어 나가고, 남은 것은 그 자리에
+        var off = 'animation-delay:' + -(e - MATCH_MS.show) + 'ms;';
+        hand += mStick('broke', mSlotX(i), mTop('broke'));
+        hand += mStick('head', mSlotX(i), M_HEAD, { cls: 'snapHead', st: off, len: MATCH_LEN.whole - MATCH_LEN.broke });
+        hand += '<span class="mSnapTxt" style="left:' + (mSlotX(i) + 12) + 'px;' + off + '">똑</span>';
+      } else hand += mStick('whole', mSlotX(i), M_HEAD);
     }
-  } else if (phase === 'close' || phase === 'shake') {   // 주먹을 쥐고 흔들어요. 꼬리 다섯이 같은 높이(겉으로는 구별이 안 돼요)
+  } else if (phase === 'close' || phase === 'shake') {   // 손을 턱 얹어 덮고 비벼요. 손 밑으로 꼬리 다섯이 같은 길이로 보여요
     var so = e - MATCH_MS.show - MATCH_MS.snap - MATCH_MS.close;
     if (phase === 'shake') h += '<style>' + matchShakeCss(B) + '</style>';
-    hand += '<span class="mGrip' + (phase === 'close' ? ' closing' : ' shaking') + '"' + (phase === 'shake' ? ' style="animation-delay:' + -so + 'ms"' : ' style="animation-delay:' + -(e - MATCH_MS.show - MATCH_MS.snap) + 'ms"') + '>';
-    for (i = 0; i < n; i++) hand += mStick('whole', mSlotX(i), M_TAIL, phase === 'shake' ? { st: 'animation:mSw' + i + ' ' + MATCH_MS.shake + 'ms steps(28) ' + -so + 'ms both;' } : null);
-    hand += mFistHtml() + '</span>';
-  } else if (phase === 'fist') {   // 꼬리를 눌러 뽑아요. 뽑은 것은 위로 올라와 길이가 드러나요
+    for (i = 0; i < n; i++) { var kk = (phase === 'shake' ? i === B.burnt : i === B.brokeAt) ? 'broke' : 'whole';   // 섞는 동안 부러진 것은 brokeAt 자리에서 시작해 burnt 자리로 가는 그 성냥(i === burnt)
+      hand += mStick(kk, mSlotX(i), mTop(kk), phase === 'shake' ? { st: 'animation:mSw' + i + ' ' + MATCH_MS.shake + 'ms steps(28) ' + -so + 'ms both;' } : null); }
+    hand += mCoverHtml(phase === 'close' ? 'closing' : 'rubbing', 'animation-delay:' + -(phase === 'close' ? e - MATCH_MS.show - MATCH_MS.snap : so) + 'ms');
+  } else if (phase === 'fist') {   // 꼬리를 눌러 뽑아요. 뽑은 것은 아래로 끌려 나와 길이가 드러나요
     var last = drawn[drawn.length - 1], fresh = ui.backFx && ui.backFx.day === run.day && ui.backFx.step === B.step && now - ui.backFx.t0 < 400;
     for (i = 0; i < n; i++) {
-      var isD = drawn.indexOf(i) >= 0;
-      if (isD) hand += mStick(kindOf(i), mSlotX(i), M_TAIL, { cls: 'pulled' + (kindOf(i) === 'broke' ? ' bad' : '') + (i === last && fresh ? ' fresh' : '') });
-      else if (!B.done) hand += mStick('whole', mSlotX(i), M_TAIL, { tag: 'button', cls: 'tail', attrs: ' data-match="' + i + '" aria-label="성냥 꼬리 ' + (i + 1) + '"' });
-      else hand += mStick('whole', mSlotX(i), M_TAIL);
+      var isD = drawn.indexOf(i) >= 0, kd0 = kindOf(i);
+      if (isD) hand += mStick(kd0, mSlotX(i), mTop(kd0), { cls: 'pulled' + (kd0 === 'broke' ? ' bad' : '') + (i === last && fresh ? ' fresh' : '') });
+      else if (!B.done) hand += mStick(kd0, mSlotX(i), mTop(kd0), { tag: 'button', cls: 'tail', attrs: ' data-match="' + i + '" aria-label="성냥 꼬리 ' + (i + 1) + '"' });
+      else hand += mStick(kd0, mSlotX(i), mTop(kd0));
     }
-    hand += mFistHtml();
-  } else {   // 펼침: 손바닥 위에 남은 것(부러진 것은 짧은 토막), 뽑은 것은 옆 자리에 눕혀요
-    hand += mPalmHtml('opening');
+    hand += mCoverHtml();
+  } else {   // 손을 치움: 남은 것(부러진 것은 머리가 없음), 뽑은 것은 왼쪽 자리에 눕혀요
+    hand += mCoverHtml('lifting');
     for (i = 0; i < n; i++) {
       if (drawn.indexOf(i) >= 0) continue;
       var kd = kindOf(i);
-      hand += mStick(kd, mSlotX(i), M_PALM - MATCH_LEN[kd], { cls: 'rest' });
-      if (kd === 'broke') hand += '<span class="mTag" style="left:' + (mSlotX(i) - 36) + 'px;top:40px">' + esc(G.burnt) + '</span><span class="mLead" style="left:' + (mSlotX(i) - 1) + 'px;top:62px;height:' + (M_PALM - MATCH_LEN.broke - 68) + 'px"></span>';   // 꼬리표는 성냥들 위에, 줄로 이어요
+      hand += mStick(kd, mSlotX(i), mTop(kd), { cls: 'rest' });
+      if (kd === 'broke') hand += '<span class="mTag" style="left:' + (mSlotX(i) - 36) + 'px;top:' + (mTop('broke') - 32) + 'px">' + esc(G.burnt) + '</span>';   // 꼬리표는 부러진 끝 바로 위에
     }
     var tray = '<div class="mTray"><div class="mTrayH">뽑은 성냥</div>';
-    drawn.forEach(function (d) { var kd = kindOf(d); tray += '<div class="mLay ' + kd + '"><span class="lw" style="width:' + MATCH_LEN[kd] + 'px"></span>' + (kd === 'whole' ? '<span class="lh"></span>' : '<span class="lt">' + esc(G.burnt) + '</span>') + '</div>'; });
+    drawn.forEach(function (d) { var kd = kindOf(d); tray += '<div class="mLay ' + kd + '"><span class="lw" style="width:' + Math.round(MATCH_LEN[kd] * 0.5 / 4) * 4 + 'px"></span>' + (kd === 'whole' ? '<span class="lh"></span>' : '<span class="lt">' + esc(G.burnt) + '</span>') + '</div>'; });
     h += tray + '</div>';
   }
   h += '<div class="mHand">' + hand + '</div>';
