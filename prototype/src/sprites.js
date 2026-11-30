@@ -772,4 +772,28 @@ SPR.handFlat = mkSprite([".................ooooooooooo....................",
   {"o":"#5a2c22","L":"#ecc192","B":"#d9a473","N":"#b9806a","n":"#f0d2bf","t":"#fbefe4","M":"#bf8758","l":"#e3b383","g":"#8a5236","D":"#9a6842"});
 SPR.handFlat.wrist = [5,20];   // 왼쪽 끝(손목)이 차지하는 줄: 여기에 소매를 이어요
 
+
+// 덮는 손의 팔(R173): 도 씨 옷 그대로. 손목 쪽에 셔츠 소맷부리, 팔뚝은 검은 토시(양 끝 고무줄 주름), 그 너머는 크림 셔츠 소매. 64×20 점, 화면에서 4배
+SPR.handArm = (function () {
+  var W = 64, H = 20, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var g = cv.getContext('2d');
+  function P(x, y, c) { g.fillStyle = c; g.fillRect(x, y, 1, 1); }
+  var O = '#1a1420', SH = { l: '#f7f1e4', b: '#efe7d6', m: '#d9cfbb', d: '#b8ab92' }, TO = { l: '#4a4458', b: '#2e2938', m: '#24202c', d: '#17141d' };
+  for (var x = 0; x < W; x++) {
+    var t = x / (W - 1), top = Math.round(0.5 + t * 2), bot = Math.round(19 - t * 2.5);   // 손목 쪽으로 살짝 가늘어져요
+    var toshi = x >= 22 && x <= 58, cuff = x >= 59;
+    for (var y = top; y <= bot; y++) {
+      var C = toshi ? TO : SH, c = C.b;
+      if (y === top) c = O; else if (y === bot) c = O;
+      else if (y <= top + 2) c = C.l; else if (y >= bot - 3) c = y >= bot - 1 ? C.d : C.m;
+      // 토시 양 끝 고무줄: 세로 주름(밝고 어두운 줄이 한 칸씩 번갈아)
+      if (toshi && c !== O && (x <= 24 || x >= 56)) c = x % 2 ? C.d : C.l;
+      // 셔츠 소매 접힌 주름(비스듬한 그늘)
+      if (!toshi && !cuff && c === SH.b && ((x + y * 2) % 11 === 0 || (x + y * 2) % 11 === 1)) c = SH.m;
+      P(x, y, c);
+    }
+    if (x === 22 || x === 59) for (y = top + 1; y < bot; y++) P(x, y, O);   // 토시 끝·소맷부리 경계
+  }
+  return cv;
+})();
+
 export { SPR, mkSprite, sprUrl, iconHtml };

@@ -617,7 +617,7 @@ button.coachOn { border-color: #ffd25a; color: #ffd25a; background: #3a3220; ani
   @keyframes mSnapTxt { 0%, 25% { opacity: 0; transform: none; } 30% { opacity: 1; transform: translateY(-4px); } 75% { opacity: 1; transform: translateY(-12px); } 100% { opacity: 0; transform: translateY(-16px); } }
   .mCover { position: absolute; inset: 0; z-index: 2; pointer-events: none; }   /* 덮는 손: 손 밑 성냥도 눌리게 클릭은 통과 */
   .mCover .mHandImg { position: absolute; image-rendering: pixelated; }
-  .mCover .mArm { position: absolute; background: #e9dfc8; box-shadow: inset 0 4px 0 #5a2c22, inset 0 -4px 0 #5a2c22, inset 0 -8px 0 #b5a990, inset -8px 0 0 #3a3542; }   /* 왼쪽 판 끝까지 이어진 셔츠 소매와 토시 끝 */
+  .mCover .mArm { position: absolute; image-rendering: pixelated; }   /* 팔: 셔츠 소매와 토시 그림 */
   .mCover.closing { animation: mCoverIn 0.3s steps(6) both; } @keyframes mCoverIn { 0% { transform: translateX(-280px); } 100% { transform: none; } }
   .mCover.rubbing { animation: mRub 1s steps(20) both; }
   @keyframes mRub { 0%, 100% { transform: none; } 12% { transform: translate(-8px, 0); } 25% { transform: translate(8px, 4px); } 38% { transform: translate(-8px, 0); } 50% { transform: translate(8px, -4px); } 62% { transform: translate(-8px, 0); } 75% { transform: translate(8px, 4px); } 88% { transform: translate(-4px, 0); } }   /* 누른 채 좌우로 비벼요(4px씩) */

@@ -1851,9 +1851,10 @@ function mStick(kind, x, top, o) {   // 바닥에 누운 성냥 한 개(머리�
   o = o || {}; var tag = o.tag || 'div', L = o.len || MATCH_LEN[kind] || 20;
   return '<' + tag + ' class="mt ' + kind + (o.cls ? ' ' + o.cls : '') + '" style="left:' + (x - 8) + 'px;top:' + top + 'px;height:' + L + 'px;' + (o.st || '') + '"' + (o.attrs || '') + '><i class="mw"></i>' + (kind === 'broke' ? '<i class="mj"></i>' : '<i class="mh"></i>') + '</' + tag + '>';
 }
-function mCoverHtml(cls, st) {   // 덮는 손(위에서 본 손등) + 왼쪽 놀이판 끝까지 이어진 소매
+function mCoverHtml(cls, st) {   // 덮는 손(위에서 본 손등) + 왼쪽 놀이판 끝까지 이어진 팔(도 씨 옷: 셔츠 소매와 토시)
   var cv = SPR.handFlat, wr = cv.wrist;
-  return '<span class="mCover' + (cls ? ' ' + cls : '') + '"' + (st ? ' style="' + st + '"' : '') + '><span class="mArm" style="left:-240px;width:' + (240 + M_HAND.x + 8) + 'px;top:' + (M_HAND.y + wr[0] * 4) + 'px;height:' + ((wr[1] - wr[0] + 1) * 4) + 'px"></span>' +
+  var arm = SPR.handArm, am = Math.round(((wr[0] + wr[1]) / 2 - arm.height / 2) * 4);   // 팔 가운데를 손목 가운데에 맞춰요
+  return '<span class="mCover' + (cls ? ' ' + cls : '') + '"' + (st ? ' style="' + st + '"' : '') + '><img class="mArm pix" src="' + sprUrl('handArm', arm) + '" alt="" style="left:' + (M_HAND.x + 12 - arm.width * 4) + 'px;top:' + (M_HAND.y + am) + 'px;width:' + arm.width * 4 + 'px;height:' + arm.height * 4 + 'px">' +
     '<img class="mHandImg pix" src="' + sprUrl('handFlat', cv) + '" alt="" style="left:' + M_HAND.x + 'px;top:' + M_HAND.y + 'px;width:' + cv.width * 4 + 'px;height:' + cv.height * 4 + 'px"></span>';
 }
 function matchShakeCss(B) {   // 섞기: 손 밑에서 성냥들이 자리를 몇 번 바꿔요. 부러뜨린 자리(brokeAt)에서 시작해 정해진 자리(burnt)로 끝나요
