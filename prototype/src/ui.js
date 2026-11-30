@@ -1833,9 +1833,10 @@ function envBoard(B) {
 }
 // 성냥개비 뽑기(R170): 펴 든 손바닥에 세운 다섯 개(머리가 아래) → 걸면 하나를 '똑' 부러뜨림 → 주먹을 쥐고 흔들어 섞음(꼬리만 같은 높이로)
 // → 꼬리를 눌러 하나씩 뽑음(성하면 길고 머리까지, 부러진 것은 짧은 토막) → 끝나면 주먹을 펴서 남은 것을 보여 줘요
-var MATCH_MS = { show: 450, snap: 800, close: 250, shake: 1000 }, MATCH_LEN = { whole: 130, broke: 58 }, MATCH_OPEN_MS = 1100;
+var MATCH_MS = { show: 450, snap: 800, close: 250, shake: 1000 }, MATCH_LEN = { whole: 104, broke: 46 }, MATCH_OPEN_MS = 1100;
 var M_PALM = 214, M_TAIL = 116;   // 손바닥 윗면, 주먹 위로 나온 꼬리 끝(.mHand 안 좌표). 뽑으면 100 올라와요(.mt.pulled)
-function mSlotX(i) { return 30 + i * 30; }
+function mSlotX(i) { return 42 + i * 24; }   // 다섯 개를 손바닥 너비 안에
+var M_MID = 90;   // 성냥 다섯의 가운데(.mHand 안 x)
 function matchAnimTot() { return MATCH_MS.show + MATCH_MS.snap + MATCH_MS.close + MATCH_MS.shake; }
 function matchAnimLeft(B) {   // 걸고 나서 부러뜨리고 섞는 동안(남은 ms). 다시 불러온 판은 곧장 주먹부터
   var A = ui.backAnim; if (!A || A.day !== run.day || A.game !== 'match' || !B || B.done || B.drawn.length) return 0;
@@ -1849,8 +1850,12 @@ function mStick(kind, x, top, o) {   // 성냥 한 개. kind: whole(머리까지
   o = o || {}; var tag = o.tag || 'div', L = o.len || MATCH_LEN[kind];
   return '<' + tag + ' class="mt ' + kind + (o.cls ? ' ' + o.cls : '') + '" style="left:' + (x - 6) + 'px;top:' + top + 'px;height:' + L + 'px;' + (o.st || '') + '"' + (o.attrs || '') + '><i class="mw"></i>' + (kind === 'whole' ? '<i class="mh"></i>' : '<i class="mj"></i>') + '</' + tag + '>';
 }
-function mPalmHtml(cls) { return '<span class="mPalm' + (cls ? ' ' + cls : '') + '"><i class="mThumb"></i><i class="mFing"></i><i class="mCuff"></i></span>'; }
-function mFistHtml(cls) { return '<span class="mFist' + (cls ? ' ' + cls : '') + '"><i></i><i></i><i></i></span>'; }
+function mHandImg(name, cls, ax, ay) {   // 손 그림을 2배로. (ax, ay)는 손 그림의 기준점(SPR.*.anchor)이 올 .mHand 안 자리
+  var cv = SPR[name];
+  return '<img class="' + cls + ' pix" src="' + sprUrl(name, cv) + '" alt="" style="left:' + (ax - cv.anchor[0] * 2) + 'px;top:' + (ay - cv.anchor[1] * 2) + 'px;width:' + cv.width * 2 + 'px;height:' + cv.height * 2 + 'px">';
+}
+function mPalmHtml(cls) { return mHandImg('handOpen', 'mPalm' + (cls ? ' ' + cls : ''), M_MID, M_PALM - 8); }   // 성냥 머리가 손바닥 가운데에 서요
+function mFistHtml(cls) { return mHandImg('handFist', 'mFist' + (cls ? ' ' + cls : ''), M_MID, M_TAIL + 58); }   // 주먹 윗선 아래로 성냥이 숨어요
 function matchShakeCss(B) {   // 섞기: 꼬리들이 자리를 몇 번 바꿔요. 부러뜨린 자리(brokeAt)에서 시작해 주먹 안 자리(burnt)로 끝나요
   var n = CONFIG.backRoom.match.n, rng = Core.rngFrom(Core.hashSeed(run.seed, run.day, 0x4d415443)), K = 14, pre = [], k, i;   // 열네 번 바꿔 눈으로는 못 따라가요(순수한 운)
   for (i = 0; i < n; i++) pre.push(i);
