@@ -132,10 +132,16 @@ func act(fn: String, args: Array = []):
 	after_action()
 	return r
 
+var _last_phase = null
+
 func after_action() -> void:
 	if run != null:
-		if run.phase != "mine":
+		var ph = run.phase
+		if ph != "mine":
 			ui.mode = null
+		if ph != _last_phase:   # 장면이 바뀌면 장면 안 하위 상태(평상, 갈림길)를 비워요(JS afterAction)
+			if not (ph == "shop" and ui.sub == "back"): ui.sub = null
+		_last_phase = ph
 		save_run()
 	refresh()
 
@@ -156,33 +162,97 @@ func close_confirm(accepted: bool) -> void:
 	if accepted and c != null: c.on_ok.call()
 	refresh()
 
-# ---------- 새 판·이어하기·타이틀 ----------
+# ---------- 새 판·이어하기·타이틀(웹 startNewRun, resumeRun, showTitle, beginDay) ----------
 func start_new_run(tutorial: bool, o: Dictionary = {}) -> void:
+	if Meta.inProgress(run) and not J.t(run.get("practice")): Meta.countRun(self, false)   # 진행 중인 판을 버리면 진 판으로 세요
 	clear_save()
 	ui.title = false
 	ui.look = null
-	ui.sub = null
 	var who: String = String(J.or2(settings.get("char"), "miner"))
-	var grade: int = 1 if tutorial else int(max(1, J.or2(o.get("grade"), J.or2(settings.get("grade"), 1))))
-	var seed = core.TUTORIAL.seed if tutorial else (o.seed if o.get("seed") != null else core.randomSeed())
-	run = core.newRun(seed, {"tutorial": tutorial, "record": true, "grade": grade, "char": who, "poolStage": o.get("poolStage")})
-	run.seedSet = (not tutorial) and o.get("seed") != null
+	if not Meta.charOpen(self, who): who = "miner"
+	var grade: int = 1 if tutorial else int(max(1, min(Meta.gradeOpenOf(self, who), J.or2(o.get("grade"), J.or2(settings.get("grade"), 1)))))
+	var seed_set: bool = (not tutorial) and o.get("seed") != null   # 시드를 넣은 판
+	var seed = core.TUTORIAL.seed if tutorial else (o.seed if seed_set else core.randomSeed())
+	var pool_stage = null if seed_set else Meta.poolStageNow(self)   # 도구 풀 단계(R157). 시드 판은 모두가 같은 판을 받게 모든 연장
+	run = core.newRun(seed, {"tutorial": tutorial, "record": true, "grade": grade, "char": who, "poolStage": pool_stage})
+	run.seedSet = seed_set
+	_reset_view()
+	ui.peekChar = null
+	ui.peekGrade = null
+	ui.opening = 0 if (tutorial and not J.t(settings.get("openingSeen"))) else null   # R52: 첫 판만 자동
+	if tutorial and ui.opening == null:   # 첫 판 안내는 판 준비 없이 곧장 지하 1층(권리증은 첫 밤에)
+		run.deedLater = true
+		begin_day()
+		return
 	after_action()
 
-func resume() -> void:
+# 하루 시작(웹 beginDay): 판 준비·선물 뒤, 아침에 갱으로
+func begin_day() -> void:
+	if run.orders.size() and not J.t(run.get("order")): core.chooseOrder(run, int(J.or2(ui.get("sel"), 0)))
+	var before = run.logSeq
+	core.startDay(run)
+	ui.logFrom = before   # 하루 시작 때 로그를 비움(그날 로그만)
+	if ui.get("giftLine") != null:
+		run.logSeq += 1
+		run.log.append({"text": ui.giftLine, "id": run.logSeq})
+		ui.giftLine = null
+	ui.sub = null
+	after_action()
+
+# 임시 연습 판(타이틀 '임시:' 단추, 개발 빌드에서만): 메모리에만 있는 판. 저장하지 않고, 닫으면 타이틀로(저장된 판은 그대로)
+func start_practice(game: String) -> void:
+	var r = core.newRun(core.randomSeed(), {"grade": 1, "char": "miner"})
+	r.practice = true
+	r.phase = "shop"
+	r.cash = 1000
+	r.record = false
+	run = r
 	ui.title = false
+	ui.look = null
+	_reset_view()
+	core.debugBackGame(run, game)
+	ui.backStake = 0
+	ui.backAnim = null
+	ui.backFx = null
+	ui.sub = "back"
+	refresh()
+
+func resume() -> void:
+	if run == null: return
+	run.fx = []
+	ui.title = false
+	ui.look = null
+	ui.opening = null
+	_reset_view()
 	refresh()
 
 func go_title() -> void:
+	if run != null and J.t(run.get("practice")): run = _load_var(SAVE_RUN, null)   # 연습 판은 버리고 저장된 판으로
+	elif run != null: save_run()
 	ui.title = true
 	ui.look = null
 	ui.sub = null
+	ui.opening = null
+	_reset_view()
 	refresh()
 
-func give_up() -> void:   # 계약 포기: 진행 중인 판을 버려요
-	clear_save()
-	run = null
-	go_title()
+func give_up() -> void:   # 계약 포기(웹 oGiveUp): 계약이 해지돼요. 판 끝 화면으로
+	if run == null: return
+	ui.sub = null
+	ui.look = null
+	var np = core.nextPayment(run)
+	run.payment = {"short": max(0, (np.amount if np != null else 0) - run.cash)}
+	run.final = {"success": false, "score": 0, "stamps": run.stamps, "day": run.day, "short": run.payment.short, "body": ["계약을 포기했습니다. 낸 도장 값은 돌려받지 못합니다."]}
+	run.phase = "final"
+	after_action()
+
+func _reset_view() -> void:   # 웹 resetView 의 화면 상태 부분
+	ui.sub = null
+	ui.sel = 0
+	ui.mode = null
+	ui.aim = null
+	ui.rulesSeen = {}
+	ui.tipPending = null
 
 # ---------- 저장(판은 GDScript 값 그대로 글로 저장해 int/float 를 지켜요) ----------
 func save_run() -> void:
@@ -213,7 +283,10 @@ func _unhandled_input(e: InputEvent) -> void:
 	match e.keycode:
 		KEY_ESCAPE:
 			if _confirm != null: close_confirm(false)
+			elif ui.look == "settings" and not ui.title and run != null: set_look("pause")   # 설정을 닫으면 일시 정지로(웹과 같게)
 			elif ui.look != null: set_look(null)
+			elif scene_name() == "back_room" and not J.t(core.backInfo(run).live) and ui.get("tipPending") == null:
+				load("res://ui/screens/shop.gd").close_back(self)   # 평상: 판이 끝났으면 닫아요
 			elif not ui.title and run != null: set_look("pause")
 		KEY_TAB:
 			if not ui.title and run != null: set_look(null if ui.look == "bag" else "bag")
