@@ -308,6 +308,23 @@ func _build_side() -> void:
 	desc_box.add_child(desc_rt)
 	side_rest = [candle_box, streak_box, pocket_box, vault_box, tools_box, char_box, desc_box, hdr, legend, order_lbl, log_panel]
 
+# 첫 계약 화면 둘러보기·처음 만나는 장면이 밝힐 자리(웹 요소 id → 화면 좌표, coach.gd)
+func coach_rect(id: String) -> Rect2:
+	var c: Control = null
+	match id:
+		"candleBox": c = candle_box
+		"sign": c = sign_panel
+		"stairSt": c = stair_rt
+		"streakBox": c = streak_box
+		"pocketBox": c = pocket_box
+		"vaultBox": c = vault_box
+		"toolsBox": c = tools_box
+		"charBox": c = char_box
+		"descBox": c = desc_box
+		"runBar": c = run_bar
+	if c == null or not c.is_visible_in_tree(): return Rect2(40, 60, 728, 536)
+	return c.get_global_rect()
+
 func _layout_side(use_row: bool) -> void:   # v2.1 버튼 줄이 있으면 도구 칸이 길어져요
 	var th := 92 + (62 if use_row else 0)
 	tools_box.size.y = th
@@ -418,6 +435,7 @@ func _drain_fx() -> void:
 	if run.get("d") == null: return
 	var procs := []
 	for e in list:
+		if m.coach != null: m.coach.on_fx(e)   # 처음 만나는 장면(옛 말풍선) 줄 세우기
 		match String(e.get("t", "")):
 			"break": m.ui.firstBreakDone = true
 			"open":
@@ -1257,12 +1275,25 @@ func _build_fork() -> void:
 			v.add_child(Kit.para("도구 3개와 한 번 쓰는 물건 1개를 금고 돈으로 삽니다", 300, 14))
 			v.add_child(Kit.label("그다음 지하 " + J.str_(o.depth) + "층(맨땅)", 12, Kit.MUTED))
 		cards.add_child(card)
-	var fc: bool = run.get("coachStep") == "fork"   # 첫 판 강제 튜토리얼 단계(지금은 안내 없이 내려가기만 막아요)
-	if fc: c.add_child(Kit.rich("[b][color=#ffd25a]" + _e(core.TEXT.coach.who) + "[/color][/b] " + _e(core.TEXT.coach.fork), 700, 14))
+	var fc: bool = run.get("coachStep") == "fork"   # 첫 판 강제 튜토리얼: 내려가기를 막고 더 파기를 누르게 해요(R143)
+	if fc:   # 웹 #forkCoach: 곽 씨 상자. 내려가기를 누르면 다시 말해요
+		var nudged: bool = J.t(m.ui.get("forkNudge"))
+		m.ui.forkNudge = false
+		var fp := PanelContainer.new()
+		var fst := Kit.box(Color("#2a2418"), Kit.ACC, 2)
+		fst.content_margin_left = 14; fst.content_margin_right = 14; fst.content_margin_top = 10; fst.content_margin_bottom = 10
+		fp.add_theme_stylebox_override("panel", fst)
+		fp.name = "ForkCoach"
+		fp.add_child(Kit.rich("[b][color=#ffd25a]" + _e(core.TEXT.coach.who) + "[/color]  " + _e(core.TEXT.coach.forkNudge if nudged else core.TEXT.coach.fork) + "[/b]", 680, 15))
+		c.add_child(fp)
 	var row := Kit.hbox([], 8)
 	row.alignment = BoxContainer.ALIGNMENT_END
-	row.add_child(Kit.button("더 파기", _fork_stay))
+	var stay := Kit.button("더 파기", _fork_stay)
+	stay.name = "ForkStay"
+	if fc: Coach.mark(stay)
+	row.add_child(stay)
 	var go := Kit.button("내려가기", func(): fork_go(int(J.or2(m.ui.get("sel"), 0))), true)
+	go.name = "ForkGo"
 	if fc: go.modulate.a = 0.35
 	row.add_child(go)
 	c.add_child(row)
@@ -1298,7 +1329,10 @@ func _bonus_text(b) -> String:
 func fork_go(i: int) -> void:
 	var run = m.run
 	if run == null or run.phase != "mine": return
-	if run.get("coachStep") == "fork": return   # 첫 판 강제 튜토리얼: 아직 내려가지 않아요
+	if run.get("coachStep") == "fork":   # 첫 판 강제 튜토리얼: 아직 내려가지 않아요
+		m.ui.forkNudge = true
+		m.refresh()
+		return
 	var f = run.d.floor
 	var opts: Array = J.or2(f.get("forkOptions"), [])
 	if i < 0 or i >= opts.size(): return

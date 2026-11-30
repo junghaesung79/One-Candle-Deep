@@ -1,6 +1,6 @@
 # 판 그림과 판 위 마우스 입력(회색 상자 단계). 웹 prototype/src/ui.js 의 drawBoard·drawToolMarks·drawProbe·drawTally·drawPickFlame,
 # 행동 래퍼(clickCell, modeClick, openFork)와 판 마우스 입력을 옮긴 것. 그림(sprites.js) 대신 색 사각형과 도형으로 그려요.
-# 연출(흔들림, 열림 페이드, 날아가는 글, 답 공개 쓸기)과 첫 판 강제 튜토리얼 안내는 넣지 않았어요.
+# 연출(흔들림, 열림 페이드, 날아가는 글, 답 공개 쓸기)은 넣지 않았어요. 첫 판 강제 튜토리얼은 coach.gd 가 맡고, 여기서는 칸 어둡게 하기와 클릭 막기만.
 # 판 조작은 마우스만: 왼쪽 클릭 = 걸어가기·조준·캐기·발파·주변 한꺼번에 열기, 오른쪽 클릭 = 분필(X → O → 지움) 또는 고르기 취소.
 extends Control
 
@@ -202,6 +202,18 @@ func _draw() -> void:
 	if J.t(f.get("awake")) and not (CK != null and J.t(CK.get("done"))): fcol = Color("#c4432b")
 	elif embers: fcol = Color("#3a3542")
 	_draw_frame(fcol)
+	_draw_coach(d)
+
+# 첫 판 강제 튜토리얼(JS drawCoach): 할 칸과 그 주변 8칸(숫자가 보여야 해요), 광부 자리만 밝게 남겨요
+func _draw_coach(d) -> void:
+	var c = m.coach.cell() if m.coach != null else null
+	if c == null: return
+	var dim := Color(8 / 255.0, 6 / 255.0, 12 / 255.0, 0.72)
+	for y in BH:
+		for x in BW:
+			if m.core.cheb(x, y, c.x, c.y) <= 1 or (x == d.px and y == d.py): continue
+			draw_rect(Rect2(x * T, y * T, T, T), dim)
+	draw_rect(Rect2(c.x * T + 1.5, c.y * T + 1.5, T - 3, T - 3), Color(1, 0.82, 0.35, 0.9), false, 3)
 
 func _draw_frame(col: Color) -> void:
 	draw_rect(Rect2(-2, -2, 724, 532), col, false, 4)
@@ -409,6 +421,7 @@ func _can_play() -> bool:
 # 판 칸 하나를 누름(왼쪽 또는 오른쪽). 시험 스크립트도 이것을 불러요
 func press(x: int, y: int, right: bool = false) -> void:
 	if not _can_play(): return
+	if m.coach != null and not m.coach.board_allows(x, y, right): return   # 첫 판 강제 튜토리얼: 할 칸에 할 일과 걸어가기만
 	var p := {"x": x, "y": y}
 	var ui = m.ui
 	if right:   # 오른쪽 클릭: 고르기 상태면 취소, 아니면 분필 순환(거리 제한 없음)

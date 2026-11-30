@@ -42,6 +42,14 @@ static func build(m) -> Control:
 	if tip == null: tip = tip_note(m, "flow")
 	if tip == null and not J.or2(S.get("fuse"), []).is_empty(): tip = tip_note(m, "fuse")
 	if tip == null and J.t(S.get("rerolls")): tip = tip_note(m, "reroll")
+	# 첫 계약 강제 안내(R146, coach.gd): 곽 씨 상자를 제목 아래에, '처음' 한 줄은 띄우지 않아요(같은 말을 두 번 하지 않게)
+	var sc = Coach.screen_tut(m)
+	if sc != null:
+		m.ui.tipPending = null
+		tip = null
+		var cgap := Control.new(); cgap.custom_minimum_size.y = 6
+		v.add_child(cgap)
+		v.add_child(Coach.screen_box(m, sc))
 	# 설명 칸(가진 도구·카드에 마우스를 올리면 바뀜). 아래에서 자리에 넣어요
 	var desc := Kit.rich("", 356, 12)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -64,7 +72,7 @@ static func build(m) -> Control:
 	scene.add_child(bub)
 	var BI = C.backInfo(run)
 	if J.t(BI.open):   # 도 씨 평상(R171): 오른쪽 끝 등불 아래 평상과 도 씨. 누르면 평상 창
-		var pq := Kit.button("평상\n\n도 씨" + ("\n\n" + T.backRoom.tabDone if J.t(BI.done) else ""), func(): open_back(m))
+		var pq := Kit.button("평상\n\n도 씨" + ("\n\n" + T.backRoom.tabDone if J.t(BI.done) else ""), Coach.gate(m, "tab", func(): open_back(m)))
 		pq.tooltip_text = T.backRoom.door
 		pq.position = Vector2(958, 62)
 		pq.size = Vector2(70, 190)
@@ -72,7 +80,7 @@ static func build(m) -> Control:
 	var stock: Array = S.stock
 	var step: int = int(floor((954 - 418 - 176) / float(stock.size() - 1))) if stock.size() > 3 else 180
 	for i in stock.size():
-		scene.add_child(shop_card(m, i, Vector2(418 + i * step, 14), np, desc))
+		scene.add_child(shop_card(m, i, Vector2(418 + i * step, 14), np, desc, sc))
 	# 판매대 아래: 가진 것(왼쪽) | 설명·합치기·단추(오른쪽)
 	var spacer22 := Control.new(); spacer22.custom_minimum_size.y = 22
 	v.add_child(spacer22)
@@ -97,12 +105,17 @@ static func build(m) -> Control:
 	side.add_child(dp)
 	var btns := Kit.hbox([], 8)
 	var rp: int = C.rerollPrice(run)
-	btns.add_child(Kit.button("다른 물건 %d" % rp, func(): m.act("reroll"), false, run.cash < rp))
+	var rr := Kit.button("다른 물건 %d" % rp, Coach.gate(m, "reroll", func(): m.act("reroll")), false, run.cash < rp)
+	rr.name = "Reroll"
+	if Coach.screen_marked(sc, "reroll"): Coach.mark(rr)
+	btns.add_child(rr)
 	var fill := Control.new(); fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btns.add_child(fill)
 	if PO != null and J.t(PO.get("ok")):
-		btns.add_child(Kit.button("남은 도장 모두 찍기 −" + Kit.fmt(PO.total), func(): ask_payoff(m)))
-	var day_b := Kit.button("다음 날로", func(): go_next_day(m), true)
+		btns.add_child(Kit.button("남은 도장 모두 찍기 −" + Kit.fmt(PO.total), Coach.gate(m, "payoff", func(): ask_payoff(m))))
+	var day_b := Kit.button("다음 날로", Coach.gate(m, "day", func(): go_next_day(m)), true)
+	day_b.name = "NextDay"
+	if Coach.screen_marked(sc, "day"): Coach.mark(day_b)
 	day_b.add_theme_font_size_override("font_size", 16)
 	day_b.custom_minimum_size = Vector2(130, 42)
 	btns.add_child(day_b)
@@ -112,7 +125,7 @@ static func build(m) -> Control:
 	return root
 
 # ---------- 판매대 위 카드 ----------
-static func shop_card(m, i: int, pos: Vector2, np, desc: RichTextLabel) -> Control:
+static func shop_card(m, i: int, pos: Vector2, np, desc: RichTextLabel, coach = null) -> Control:
 	var run = m.run
 	var C = m.core
 	var S = run.shop
@@ -157,7 +170,7 @@ static func shop_card(m, i: int, pos: Vector2, np, desc: RichTextLabel) -> Contr
 	hit.disabled = not can
 	hit.position = Vector2.ZERO
 	hit.size = CARD
-	hit.pressed.connect(func(): buy_tool(m, i))
+	hit.pressed.connect(Coach.gate(m, "buy", func(): buy_tool(m, i)))
 	hit.mouse_entered.connect(func(): desc.text = tool_desc(m, id))
 	c.add_child(hit)
 	if can and warn and short > 0:
@@ -169,7 +182,9 @@ static func shop_card(m, i: int, pos: Vector2, np, desc: RichTextLabel) -> Contr
 		wn.size = Vector2(156, 30)
 		wn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		c.add_child(wn)
-	var tag := Kit.button(Kit.fmt(pr), func(): buy_tool(m, i), true, not can)
+	var tag := Kit.button(Kit.fmt(pr), Coach.gate(m, "buy", func(): buy_tool(m, i)), true, not can)
+	tag.name = "Buy%d" % i
+	if can and Coach.screen_marked(coach, "buy"): Coach.mark(tag)
 	tag.tooltip_text = Kit.fmt(pr) + "에 사기"
 	tag.position = Vector2(48, CARD.y - 18)
 	tag.size = Vector2(80, 32)
@@ -252,7 +267,7 @@ static func own_column(m, desc: RichTextLabel) -> Control:
 		var row := own_row(String(t.name), Kit.RARITY.get(t.get("rarity"), Kit.RARITY["일반"]))
 		if can_sell:
 			var rm: bool = C.canRemove(run, id, false)
-			var sb := Kit.button(("팔기" if J.t(F.get("toolSell")) else "되팔기") + " +" + J.str_(C.sellPrice(run, id)), func(): ask_sell(m, id), false, not rm)
+			var sb := Kit.button(("팔기" if J.t(F.get("toolSell")) else "되팔기") + " +" + J.str_(C.sellPrice(run, id)), Coach.gate(m, "sell", func(): ask_sell(m, id)), false, not rm)
 			if not rm: sb.tooltip_text = "이 도구를 빼면 칸이 모자랍니다"
 			row.get_child(0).add_child(sb)
 		row.mouse_entered.connect(func(): desc.text = tool_desc(m, id))
@@ -264,7 +279,7 @@ static func own_column(m, desc: RichTextLabel) -> Control:
 		var k = C.CONS_BY_ID[e.id]
 		var row := own_row(String(k.name) + " ×" + J.str_(e.n), Color("#c9b49c"))
 		var cid = e.id
-		row.get_child(0).add_child(Kit.button(T.cons.drop, func(): ask_drop(m, cid)))
+		row.get_child(0).add_child(Kit.button(T.cons.drop, Coach.gate(m, "drop", func(): ask_drop(m, cid))))
 		row.mouse_entered.connect(func(): desc.text = cons_desc(m, cid))
 		grid.add_child(row)
 	if owned.is_empty() and J.or2(run.get("consumables"), []).is_empty():
@@ -324,7 +339,7 @@ static func fuse_panel(m, fid, first: bool) -> Control:
 	var nm := Kit.label(t_name(m, fid), 14, Kit.TEXT if seen(m, fid) else Kit.MUTED, true)
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var row := Kit.hbox([Kit.label(String(a.short) + "+" + String(b.short) + "→", 12, Kit.SUB), nm,
-		Kit.button(T.fuse.button, func(): do_fuse(m, fid), true)], 6)
+		Kit.button(T.fuse.button, Coach.gate(m, "fuse", func(): do_fuse(m, fid)), true)], 6)
 	v.add_child(row)
 	v.add_child(Kit.para(String(ft.desc), 356, 12, Kit.SUB))
 	p.add_child(v)
@@ -510,11 +525,11 @@ static func tabs_row(m, on: String):
 	var T = m.core.TEXT.backRoom
 	if not J.t(BI.open) or J.t(m.run.get("practice")): return null
 	var h := Kit.hbox([], 4)
-	var a := tab_button(T.tabShop, on == "shop", (func(): close_back(m)) if on == "pq" else Callable())
+	var a := tab_button(T.tabShop, on == "shop", Coach.gate(m, "tab", func(): close_back(m)) if on == "pq" else Callable())
 	if on == "pq" and J.t(BI.live):
 		a.disabled = true
 		a.tooltip_text = T.live
-	var b := tab_button(T.tabPq + ("  · " + T.tabDone if J.t(BI.done) else ""), on == "pq", (func(): open_back(m)) if on == "shop" else Callable())
+	var b := tab_button(T.tabPq + ("  · " + T.tabDone if J.t(BI.done) else ""), on == "pq", Coach.gate(m, "tab", func(): open_back(m)) if on == "shop" else Callable())
 	b.name = "TabPq"
 	h.add_child(a)
 	h.add_child(b)

@@ -23,6 +23,7 @@ var codex := {}                     # 도감(본 도구·광맥)
 
 var hud: Control = null
 var board: Control = null
+var coach: Coach = null             # 첫 계약 강제 튜토리얼(곽 씨 안내). hud 위, 장면·보기 창 아래
 var overlay: Control                # 장면(정산·상점·타이틀 등)
 var look: Control                   # 보기 창(일시 정지·달력·가방·설정·도감·확인 창)
 var _confirm = null                 # {text, ok, cancel, on_ok}
@@ -60,6 +61,9 @@ func _build_layout() -> void:
 		hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(hud)
 		if hud.has_method("setup"): hud.setup(self)
+	coach = Coach.new()
+	add_child(coach)
+	coach.setup(self)
 	overlay = Control.new()
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -76,6 +80,7 @@ func _new_or_null(path: String):
 
 # ---------- 다시 그리기(JS renderOverlay) ----------
 func refresh() -> void:
+	if coach != null: coach.update()   # 첫 판 안내 단계를 먼저 넘겨요(기록 줄·갈림길 안내가 같은 그림에 맞게)
 	if hud != null and hud.has_method("refresh"): hud.refresh()
 	if board != null: board.queue_redraw()
 	Kit.clear(overlay)
@@ -85,6 +90,7 @@ func refresh() -> void:
 	var lk := look_name()
 	if lk != "": look.add_child(_screen(lk))
 	if hud != null and hud.has_method("set_scene"): hud.set_scene(scene)   # 장면이 덮을 때 날짜 줄만 위에 남기기 등
+	if coach != null: coach.sync()
 
 # 지금 보여 줄 장면. "" 이면 판 위(채굴 화면)
 func scene_name() -> String:
@@ -253,6 +259,16 @@ func _reset_view() -> void:   # 웹 resetView 의 화면 상태 부분
 	ui.aim = null
 	ui.rulesSeen = {}
 	ui.tipPending = null
+	ui.bubblesSeen = {}             # 첫 판 안내(coach.gd): 처음 만나는 장면 줄, 곽 씨 상자
+	ui.seenMine = false
+	ui.firstBreakDone = false
+	ui.evQ = []
+	ui.evCur = null
+	ui.coachPrev = null
+	ui.coachNudge = null
+	ui.coachDoneAt = 0
+	ui.forkNudge = false
+	ui.screenNudge = false
 
 # ---------- 저장(판은 GDScript 값 그대로 글로 저장해 int/float 를 지켜요) ----------
 func save_run() -> void:
@@ -290,8 +306,8 @@ func _unhandled_input(e: InputEvent) -> void:
 			elif not ui.title and run != null: set_look("pause")
 		KEY_TAB:
 			if not ui.title and run != null: set_look(null if ui.look == "bag" else "bag")
-		KEY_R:
-			if hud != null and hud.has_method("ask_return"): hud.ask_return()
+		KEY_R:   # 첫 판 강제 안내 동안은 올라가기 키를 받지 않아요
+			if hud != null and hud.has_method("ask_return") and (coach == null or coach.state() == null): hud.ask_return()
 		_:
 			if OS.is_debug_build() and run != null: _debug_key(e.keycode)
 	get_viewport().set_input_as_handled()

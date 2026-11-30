@@ -17,6 +17,11 @@ static func build(m) -> Control:
 	else:
 		title = String(C.TEXT.gift.title)
 	var d := Kit.dialog(title, 900, 96)
+	var sc = Coach.screen_tut(m)   # 첫 계약 강제 안내(R146): 처음 받는 선물. 곽 씨 상자를 제목 아래에
+	if sc != null:
+		var cb := Coach.screen_box(m, sc)
+		d.content.add_child(cb)
+		d.content.move_child(cb, 1 if title != "" else 0)
 	var q: String = String(C.TEXT.reward.enter) if stamp_r else (String(C.TEXT.gift.enter) if J.t(run.get("tutorial")) else String(C.TEXT.gift.enter) + " " + String(C.TEXT.gift.enter2))
 	d.content.add_child(Kit.para("중개인 구 실장: \"%s\"" % q, 844, 15, Kit.SUB))
 	if stamp_r and full:   # 칸이 가득: 도구를 팔거나 소모품을 버려 비워요(R152)
@@ -65,7 +70,8 @@ static func build(m) -> Control:
 	root.add_child(d.root)
 	if stamp_r:
 		var tip = Meta.tipNote(m, "gift")
-		if tip != null: root.add_child(tip)
+		if sc != null: m.ui.tipPending = null   # 곽 씨 상자가 같은 말을 해요. '처음' 한 줄은 띄우지 않아요
+		elif tip != null: root.add_child(tip)
 	return root
 
 # 도구 카드(웹 .tcard + toolCardFace, 176×248). 그림 대신 짧은 이름
@@ -150,6 +156,8 @@ static func _ask_drop(m, cid: String) -> void:
 
 static func gift_go(m, i) -> void:   # 웹 giftGo. i == -1 이면 도구 대신 금고 돈
 	var run = m.run
+	var sc = Coach.screen_tut(m)
+	if sc != null and sc.get("done") == "gift": run.taught.gift = true   # 첫 계약 안내: 선물을 받으면 끝
 	var r = m.core.chooseGift(run, int(J.or2(m.ui.get("sel"), 0)) if i == null else i)
 	if not J.t(r.get("ok")): return
 	if J.t(r.get("id")): Meta.reveal(m, [r.id])
