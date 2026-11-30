@@ -1225,7 +1225,7 @@ function updateHUD() {
   var lg = $('legend');
   if (ui.mode) lg.innerHTML = '<span class="acc" style="font-weight:700">' + esc(ui.mode.kind === 'probe' ? TEXT.ops.probe : ui.mode.kind === 'cuse' ? TEXT.cons.armed : ui.mode.kind === 'tuse' ? Core.TOOL_BY_ID[ui.mode.id].active.aim : TEXT.ops.powder) + '</span>';   // 고르기 상태 안내(화면 아래 한 줄)
   else if (ui.judge && d && run.phase === 'mine') lg.innerHTML = iconHtml('mine', 24) + ' <b class="' + (ui.judge.kind === 'known' ? 'warnTxt' : 'acc') + '">' + esc(ui.judge.text) + '</b>';
-  else if (d && d.embersOn) lg.innerHTML = '<span class="warnTxt" style="font-weight:700">촛불이 꺼지고 불씨만 남았습니다. 지뢰를 터뜨리면 바로쓰러집니다</span><span class="sep">|</span><span class="muted">' + TEXT.ember.bar + '</span>';
+  else if (d && d.embersOn) lg.innerHTML = '<span class="warnTxt" style="font-weight:700">촛불이 꺼지고 불씨만 남았습니다. 지뢰를 터뜨리면 바로 쓰러집니다</span><span class="sep">|</span><span class="muted">' + TEXT.ember.bar + '</span>';
   else lg.innerHTML = '';   // R148: 숫자 뜻과 분필 조작은 강제 튜토리얼이 가르쳐서 이 줄은 뺐어요   // 첫 판에서 배웠으면 줄만 남겨요
   var o = run.order, ol = '';
   if (o) { var def = Core.ORDER_BY_ID[o.id]; ol = '주문: ' + esc(def.text) + ' (' + Math.min(o.prog, def.goal) + '/' + def.goal + ')' + (o.done ? ' <span class="acc">이뤘습니다</span>' : o.failed ? ' <span class="muted">못 이뤘습니다</span>' : ''); }
@@ -1368,7 +1368,7 @@ function setupHtml() {
   var names = Core.stampNames(run), best = (settings.bestBy || {})[daily ? bestKey() : 'grade:' + g] || 0, nOpen = openChars().length;
   var h = '<div class="dim" style="background:#14121a"></div><div class="setup"><div class="suTop"><button id="suBack">타이틀로</button></div>';
   // 왼쪽: 사람
-  h += '<div class="suLeft"><div class="suH"><span>누구로 캐시겠습니까?</span><span class="note">열린 사람 ' + nOpen + ' / ' + CHARACTERS.length + '</span></div><div class="suHero">';
+  h += '<div class="suLeft"><div class="suH"><span>누구로 캘지 고르십시오</span><span class="note">고를 수 있는 사람 ' + nOpen + ' / ' + CHARACTERS.length + '</span></div><div class="suHero">';
   if (peek) h += '<div class="suPort locked">' + iconHtml('minerBy.' + peek, 168) + '</div><div class="suInfo"><div class="suName">???</div><div class="suLine">' + esc(TEXT.charLock[peek] || '') + '</div></div>';
   else h += '<div class="suPort">' + iconHtml('minerBy.' + cur.id, 168) + '</div><div class="suInfo"><div class="suName">' + esc(cur.name) + '</div><div class="suLine">' + esc(cur.line) + '</div>' +
     (clearedOf(cur.id) ? '<div class="note" style="margin-bottom:6px">완납한 가장 높은 광산 ' + gradeName(clearedOf(cur.id)) + '</div>' : '') +
@@ -1795,27 +1795,28 @@ function backTalkKey(BI) {
   var poor = BI.sign ? run.cash <= 0 : run.cash < CONFIG.backRoom.stakes[0];
   return poor ? 'poor' : run.char !== 'gambler' && BI.sign ? 'openSign' : 'open';
 }
-function envKeyframes(B) {   // 봉투 셋: 앞면 0.8초 → 뒤집기 → 1초 동안 빠르게 자리 바꾸기 → 정해진 자리(B.layout)
+function envKeyframes(B) {   // 사발 셋: 아래 놓인 것을 0.8초 보여 줌 → 사발을 덮음 → 1초 동안 빠르게 자리 바꾸기 → 정해진 자리(B.layout)
   var faces = CONFIG.backRoom.env, rng = Core.rngFrom(Core.hashSeed(run.seed, run.day, 0x53485546)), K = 7, perms = [[0, 1, 2]];
   for (var k = 1; k < K; k++) { var p = perms[k - 1].slice(), a = Math.floor(rng() * 3), b = (a + 1 + Math.floor(rng() * 2)) % 3, t = p[a]; p[a] = p[b]; p[b] = t; perms.push(p); }
   perms.push(faces.map(function (m) { return B.layout.indexOf(m); }));
   var tot = BACK_ENV_MS.show + BACK_ENV_MS.flip + BACK_ENV_MS.shuffle, pc = function (ms) { return (ms / tot * 100).toFixed(2) + '%'; }, css = '';
   faces.forEach(function (m, vi) {
     var x = function (k) { return BACK_SLOT[perms[k][vi]] - BACK_SLOT[vi]; }, f = '';
-    f += '0%{transform:translate(0,0) scaleX(1)}' + pc(BACK_ENV_MS.show) + '{transform:translate(0,0) scaleX(1)}' + pc(BACK_ENV_MS.show + BACK_ENV_MS.flip / 2) + '{transform:translate(0,0) scaleX(0.1)}' + pc(BACK_ENV_MS.show + BACK_ENV_MS.flip) + '{transform:translate(0,0) scaleX(1)}';
+    f += '0%{transform:translate(0,0)}' + pc(BACK_ENV_MS.show + BACK_ENV_MS.flip) + '{transform:translate(0,0)}';
     for (var k = 1; k <= K; k++) {
       var t0 = BACK_ENV_MS.show + BACK_ENV_MS.flip + BACK_ENV_MS.shuffle * (k - 1) / K, t1 = BACK_ENV_MS.show + BACK_ENV_MS.flip + BACK_ENV_MS.shuffle * k / K;
       var dy = x(k) > x(k - 1) ? -14 : x(k) < x(k - 1) ? 14 : 0;
-      f += pc((t0 + t1) / 2) + '{transform:translate(' + ((x(k - 1) + x(k)) / 2) + 'px,' + dy + 'px) scaleX(1)}' + pc(t1) + '{transform:translate(' + x(k) + 'px,0) scaleX(1)}';
+      f += pc((t0 + t1) / 2) + '{transform:translate(' + ((x(k - 1) + x(k)) / 2) + 'px,' + dy + 'px)}' + pc(t1) + '{transform:translate(' + x(k) + 'px,0)}';
     }
     css += '@keyframes envMv' + vi + '{' + f + '}';
   });
-  css += '@keyframes envBack{0%{opacity:0}' + pc(BACK_ENV_MS.show + BACK_ENV_MS.flip / 2 - 1) + '{opacity:0}' + pc(BACK_ENV_MS.show + BACK_ENV_MS.flip / 2) + '{opacity:1}100%{opacity:1}}';
+  css += '@keyframes envBack{0%{transform:translateY(-64px)}' + pc(BACK_ENV_MS.show) + '{transform:translateY(-64px)}' + pc(BACK_ENV_MS.show + BACK_ENV_MS.flip) + '{transform:none}100%{transform:none}}';   // 사발이 내려와 덮어요
   return { css: css, tot: tot };
 }
 function envBoard(B) {
   var E = TEXT.backRoom.games.env, faces = CONFIG.backRoom.env, h = '', left = B ? backEnvAnimLeft() : 0, anim = !!B && !B.done && left > 0, KF = null, lag = 0;
-  var face = function (m) { var k = faces.indexOf(m); return '<span class="envFace m' + m + '"><b>' + esc(E.labels[k]) + '</b><span class="px">×' + m + '</span></span>'; };
+  var face = function (m) { var k = faces.indexOf(m); return '<span class="envFace m' + m + '"><img class="pix" width="80" height="28" src="' + sprUrl('bowlUnder' + m, SPR.bowlUnder[m]) + '" alt=""><span class="envTag"><b>' + esc(E.labels[k]) + '</b><span class="px">×' + m + '</span></span></span>'; };
+  var bowl = function (st, cls) { return '<img class="envBack pix' + (cls ? ' ' + cls : '') + '" width="120" height="76" src="' + sprUrl('bowl', SPR.bowl) + '" alt=""' + (st ? ' style="' + st + '"' : '') + '>'; };
   if (anim) { KF = envKeyframes(B); lag = -(KF.tot - left); h += '<style>' + KF.css + '</style>'; }
   faces.forEach(function (m, vi) {
     var slot, st = '', cls = 'env';
@@ -1824,10 +1825,9 @@ function envBoard(B) {
     else slot = B.layout.indexOf(m);
     var picked = B && B.done && B.layout[B.pick] === m;
     if (B && B.done) cls += picked ? ' picked' : ' other';
-    if (B && B.done && backFresh(B.step)) cls += ' reveal';
-    var inner = !B || B.done ? face(m) : face(m) + '<span class="envBack"' + (anim ? ' style="animation:envBack ' + KF.tot + 'ms linear ' + lag + 'ms both"' : '') + '></span>';
+    var inner = face(m) + (!B ? bowl('', 'up') : B.done ? bowl('', 'up' + (backFresh(B.step) ? ' lift' : '')) : bowl(anim ? 'animation:envBack ' + KF.tot + 'ms linear ' + lag + 'ms both' : ''));   // 걸기 전·끝난 뒤에는 사발을 들어 올려 둬요
     var tag = B && !B.done && !anim ? 'button' : 'div';
-    h += '<' + tag + ' class="' + cls + '" style="left:' + BACK_SLOT[slot] + 'px;' + st + '"' + (tag === 'button' ? ' data-env="' + slot + '" aria-label="봉투 ' + (slot + 1) + '"' : '') + '>' + inner + '</' + tag + '>';
+    h += '<' + tag + ' class="' + cls + '" style="left:' + BACK_SLOT[slot] + 'px;' + st + '"' + (tag === 'button' ? ' data-env="' + slot + '" aria-label="사발 ' + (slot + 1) + '"' : '') + '>' + inner + '</' + tag + '>';
   });
   return { h: '<div class="brEnv">' + h + '</div>', anim: anim, left: left };
 }
@@ -2110,7 +2110,7 @@ function titleHtml() {
   if (st.plays || Object.keys(codex.seen).length) h += '<button id="tCodex">도감</button>';
   h += '<button id="tGuide">안내서</button><button id="tSettings">설정</button>';
   h += '</div></div></div>';
-  if (TEMP_GAMBLE_BUTTONS) h += '<div class="tTemp">' + [['env', '임시: 봉투 야바위'], ['match', '임시: 성냥'], ['bj', '임시: 스물하나']].map(function (g) { return '<button data-tempgame="' + g[0] + '">' + esc(g[1]) + '</button>'; }).join('') + '</div>';   // 임시 단추, 나중에 뺌(TEMP_GAMBLE_BUTTONS): 저장된 판을 건드리지 않는 평상 연습
+  if (TEMP_GAMBLE_BUTTONS) h += '<div class="tTemp">' + [['env', '임시: 사발 야바위'], ['match', '임시: 성냥'], ['bj', '임시: 스물하나']].map(function (g) { return '<button data-tempgame="' + g[0] + '">' + esc(g[1]) + '</button>'; }).join('') + '</div>';   // 임시 단추, 나중에 뺌(TEMP_GAMBLE_BUTTONS): 저장된 판을 건드리지 않는 평상 연습
   h += (st.plays ? '<div class="tStats">계약 ' + st.plays + '번 · 한 계약에서 가장 많이 찍은 도장 ' + (st.maxStamps || 0) + '개</div>' : '') + '</div>';
   return h;
 }
@@ -2391,7 +2391,7 @@ function bindOverlay() {
   on('oShake', function () { settings.shake = !settings.shake; saveSettings(); renderOverlay(); });
   on('oFlash', function () { settings.flash = !settings.flash; saveSettings(); renderOverlay(); });
   on('oRestartTut', function () { askConfirm(run && inProgress(run) ? '지금 계약을 버리고 첫 계약 안내로 새로 시작하시겠습니까? 버린 계약은 진 계약으로 셉니다.' : '첫 계약 안내(정해진 층)로 시작하시겠습니까?', function () { if (ui.title && ui.save) run = ui.save.run; startNewRun(true); }); });
-  on('oGiveUp', function () { askConfirm('계약을 포기하시겠습니까? 계약이 해지됩니다.', function () { ui.sub = null; run.payment = { short: Math.max(0, (Core.nextPayment(run) || { amount: 0 }).amount - run.cash) }; run.final = { success: false, score: 0, stamps: run.stamps, day: run.day, short: run.payment.short, body: ['계약을 포기했습니다. 갱구는 잠겼고, 장마가 걷히면 다른 손님에게 다시 나옵니다.'] }; run.phase = 'final'; renderOverlay(); }); });
+  on('oGiveUp', function () { askConfirm('계약을 포기하시겠습니까? 계약이 해지됩니다.', function () { ui.sub = null; run.payment = { short: Math.max(0, (Core.nextPayment(run) || { amount: 0 }).amount - run.cash) }; run.final = { success: false, score: 0, stamps: run.stamps, day: run.day, short: run.payment.short, body: ['계약을 포기했습니다. 낸 도장 값은 돌려받지 못합니다.'] }; run.phase = 'final'; renderOverlay(); }); });
   on('oClose', function () { ui.sub = null; renderOverlay(); });
   on('oTitle', showTitle);
   on('tCont', function () { var sv = loadSave(); if (sv) resumeRun(sv); else { ui.save = null; renderOverlay(); } });

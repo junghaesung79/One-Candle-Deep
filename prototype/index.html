@@ -582,22 +582,21 @@ button.coachOn { border-color: #ffd25a; color: #ffd25a; background: #3a3220; ani
   .brTable .tR b { font-size: 11px; }
   .brTable .tR.on { background: #6b4a12; color: #fff4c2; box-shadow: inset 0 0 0 2px #c9a227; }
   .brTable .tR.next { color: #ffd25a; }
-  /* 봉투 야바위 */
+  /* 사발 야바위(R172) */
   .brEnv { position: absolute; left: 74px; top: 0; bottom: 0; width: 560px; }
   #stage .env { position: absolute; top: 96px; width: 130px; height: 96px; padding: 0; margin: 0; background: none; border: 0; clip-path: none; box-shadow: none; }
   #stage button.env { cursor: pointer; } #stage button.env:hover { background: none; box-shadow: none; top: 90px; }
-  .env .envFace, .env .envBack { position: absolute; inset: 0; box-sizing: border-box; border: 2px solid #0b0a10; }
-  .env .envFace { background: #d9ccb2; box-shadow: inset 0 0 0 2px #efe7d6, 4px 4px 0 rgba(5,4,8,0.5); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; padding-bottom: 12px; color: #3a2618; }
-  .env .envFace::before { content: ''; position: absolute; left: 2px; right: 2px; top: 2px; height: 30px; background: linear-gradient(to bottom right, transparent calc(50% - 1px), #8a7a62 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) left / 50% 100% no-repeat, linear-gradient(to bottom left, transparent calc(50% - 1px), #8a7a62 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) right / 50% 100% no-repeat; }
-  .env .envFace b { font-size: 14px; } .env .envFace .px { font-size: 14px; }
-  .env .envFace.m0 .px { color: #8a7a62; } .env .envFace.m1 .px { color: #3a2618; } .env .envFace.m3 .px { color: #c4432b; }
-  .env .envFace.m3::after { content: ''; position: absolute; left: 59px; top: 24px; width: 8px; height: 8px; background: #c4432b; box-shadow: 0 0 0 2px #7a2f28; }   /* 세 배 봉투의 붉은 봉인 */
-  .env .envBack { background: repeating-linear-gradient(45deg, #9a6a3a 0 6px, #8a5f30 6px 12px); box-shadow: inset 0 0 0 2px #b07a48, 4px 4px 0 rgba(5,4,8,0.5); }
-  .env .envBack::before { content: ''; position: absolute; left: 2px; right: 2px; top: 2px; height: 34px; background: linear-gradient(to bottom right, transparent calc(50% - 1px), #3a2618 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) left / 50% 100% no-repeat, linear-gradient(to bottom left, transparent calc(50% - 1px), #3a2618 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) right / 50% 100% no-repeat; }
-  #stage button.env:hover .envBack { filter: brightness(1.2); box-shadow: inset 0 0 0 2px #ffd25a, 4px 4px 0 rgba(5,4,8,0.5); }
-  .env.picked { top: 80px; } .env.picked .envFace { box-shadow: inset 0 0 0 2px #efe7d6, 0 0 0 4px #ffd25a, 6px 6px 0 rgba(5,4,8,0.5); }
+  .env .envFace { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding-bottom: 8px; box-sizing: border-box; }   /* 사발 아래 놓인 것 + 이름표 */
+  .env .envFace img { width: 80px; height: 28px; }
+  .env .envTag { display: flex; gap: 6px; align-items: baseline; padding: 1px 8px; background: #15110d; border: 2px solid #0b0a10; box-shadow: inset 0 0 0 2px #3a2618; color: #efe7d6; }
+  .env .envTag b { font-size: 13px; } .env .envTag .px { font-size: 12px; }
+  .env .envFace.m0 .envTag .px { color: #8a8496; } .env .envFace.m3 .envTag .px { color: #ffd25a; }
+  .env .envBack { position: absolute; left: 5px; bottom: 0; width: 120px; height: 76px; z-index: 1; filter: drop-shadow(4px 4px 0 rgba(5,4,8,0.5)); }   /* 엎어 둔 막걸리 사발 */
+  .env .envBack.up { transform: translateY(-64px); }
+  .env .envBack.lift { animation: bowlLift 0.3s steps(4); } @keyframes bowlLift { 0% { transform: none; } 100% { transform: translateY(-64px); } }
+  #stage button.env:hover .envBack { filter: brightness(1.12) drop-shadow(0 0 0 #ffd25a) drop-shadow(4px 4px 0 rgba(5,4,8,0.5)); }
+  .env.picked .envTag { background: #6b4a12; color: #fff4c2; box-shadow: inset 0 0 0 2px #c9a227; }
   .env.other { opacity: 0.6; }
-  .env.reveal { animation: envReveal 0.3s steps(3); } @keyframes envReveal { 0% { transform: scaleX(0.1); } 100% { transform: scaleX(1); } }
   /* 성냥개비 뽑기(R170): 손바닥에 세운 다섯 개 → 하나를 부러뜨림 → 주먹에 쥐고 섞음(꼬리만) → 뽑음 → 펼침 */
   .brMatch { position: absolute; inset: 0; }
   .mCount { position: absolute; left: 16px; top: 14px; padding: 3px 10px; background: #15110d; border: 2px solid #0b0a10; box-shadow: inset 0 0 0 2px #3a2618; font-size: 13px; line-height: 18px; font-weight: 700; color: #efe7d6; z-index: 3; }
@@ -647,13 +646,15 @@ button.coachOn { border-color: #ffd25a; color: #ffd25a; background: #3a3220; ani
   .mLad .lR.next { color: #ffd25a; box-shadow: inset 0 0 0 2px #6b4a12; }
   .mLad .lR.past { opacity: 0.45; }
   .brNext { align-self: center; font-size: 14px; font-weight: 700; color: #ffd25a; }
-  /* 스물하나: 나무 패 */
+  /* 스물하나: 놋쇠 패(R172) */
   .brBj { position: absolute; inset: 0; }
   .bjLeft { position: absolute; left: 28px; top: 40px; width: 500px; }
   .bjRow { display: flex; gap: 8px; height: 82px; }
-  .bjRow .tile { flex: 0 1 56px; min-width: 18px; height: 78px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: repeating-linear-gradient(0deg, transparent 0 9px, rgba(90,50,20,0.25) 9px 11px), #c9894a; border: 2px solid #0b0a10; box-shadow: inset 2px 2px 0 #e0a868, inset -3px -3px 0 #8a5a2a, 3px 3px 0 rgba(5,4,8,0.5); }
-  .bjRow .tile b { font-size: 20px; color: #2a1608; }
-  .bjRow .tile.empty { background: none; border: 2px dashed #4a5a46; box-shadow: none; }
+  .bjRow .tile { position: relative; flex: 0 1 56px; min-width: 18px; height: 78px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding-top: 6px; background: #c9a227; border: 2px solid #0b0a10; box-shadow: inset 2px 2px 0 #ffe9a0, inset 4px 4px 0 #ffd25a, inset -2px -2px 0 #8a6a14, inset -4px -4px 0 #a8821c, 3px 3px 0 rgba(5,4,8,0.5); }   /* 광부 출입 놋쇠 패 */
+  .bjRow .tile::before { content: ''; position: absolute; left: calc(50% - 6px); top: 6px; width: 8px; height: 6px; background: #2a1c12; border: 2px solid #5a4a10; }   /* 끈 구멍 */
+  .bjRow .tile::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 10px; height: 2px; background: #8a6a14; }   /* 새긴 줄 */
+  .bjRow .tile b { font-size: 22px; color: #4a3a0c; text-shadow: 2px 2px 0 #e0b83a; }
+  .bjRow .tile.empty { background: none; border: 2px dashed #4a5a46; box-shadow: none; } .bjRow .tile.empty::before, .bjRow .tile.empty::after { display: none; }
   .bjRow .tile.fresh { animation: tileIn 0.25s steps(4); } @keyframes tileIn { 0% { transform: translateY(-40px); opacity: 0; } 100% { transform: none; opacity: 1; } }
   .bjSum { margin-top: 34px; display: flex; align-items: baseline; gap: 14px; }
   .bjSum span { font-size: 16px; color: #c9c3d6; }

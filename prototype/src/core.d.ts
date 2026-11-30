@@ -198,7 +198,7 @@ export interface CoreApi {
   [k: string]: any;
 }
 
-/** 도 씨 평상 놀이: 봉투 야바위, 성냥개비 뽑기, 스물하나 */
+/** 도 씨 평상 놀이: 사발 야바위, 성냥개비 뽑기, 스물하나 */
 export type BackGame = 'env' | 'match' | 'bj';
 /** 도 씨 평상 한 판(run.backRoom). day가 오늘이 아니면 지난밤 판이에요 */
 export interface BackRoomState {
@@ -207,11 +207,11 @@ export interface BackRoomState {
   mult: number | null; payout: number | null;
   /** 도 씨가 할 말의 상황 이름, 걸음 수(말 고르기에 씀) */
   talk: string; step: number;
-  /** 봉투 야바위: 자리마다 배수(0, 1, 3), 고른 자리 */
+  /** 사발 야바위: 자리마다 배수(0, 1, 3), 고른 자리 */
   layout?: number[]; pick?: number | null;
   /** 성냥개비 뽑기: 주먹 안 부러진 성냥 자리(burnt), 손바닥에서 부러뜨린 자리(연출만, 옛 저장에는 없음), 뽑은 자리 차례 */
   burnt?: number; brokeAt?: number; drawn?: number[];
-  /** 스물하나: 받은 나무 패 */
+  /** 스물하나: 받은 놋쇠 패 */
   cards?: number[];
 }
 export interface BackResult { ok: boolean; done?: boolean; safe?: boolean; mult?: number; payout?: number; state?: BackRoomState }

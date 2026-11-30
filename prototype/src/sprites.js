@@ -697,4 +697,42 @@ SPR.ui = {
     { o: '#1a120b', y: '#f2c14e', Y: '#b8862a' })
 };
 
+
+// 도 씨 평상 사발 야바위(R172): 엎어 둔 막걸리 사발과 그 아래 놓인 것. 60×38 점을 화면에서 2배로(판 그림과 같은 점 크기)
+SPR.bowl = (function () {
+  var W = 60, H = 38, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var g = cv.getContext('2d'), O = '#1a1420', cx = 30;
+  function row(y, hw, cols) {   // cols: [왼쪽 빛, 몸, 오른쪽 그늘]
+    var l = Math.round(cx - hw), r = Math.round(cx + hw);
+    g.fillStyle = cols[1]; g.fillRect(l, y, r - l, 1);
+    g.fillStyle = cols[0]; g.fillRect(l, y, Math.max(2, Math.round(hw * 0.28)), 1);
+    g.fillStyle = cols[2]; g.fillRect(r - Math.max(3, Math.round(hw * 0.34)), y, Math.max(3, Math.round(hw * 0.34)), 1);
+    g.fillStyle = O; g.fillRect(l - 1, y, 1, 1); g.fillRect(r, y, 1, 1);
+  }
+  var BODY = ['#fffaf0', '#efe7d6', '#c9bfa8'], FOOT = ['#e9dfc8', '#d9ccb2', '#a89c84'], RIM = ['#d9ccb2', '#c9bfa8', '#8a7e68'];
+  g.fillStyle = O; g.fillRect(cx - 10, 0, 20, 1);
+  for (var y = 1; y < 5; y++) row(y, 10, FOOT);                      // 굽(위로 엎었으니 맨 위)
+  g.fillStyle = O; g.fillRect(cx - 18, 5, 36, 1);
+  for (y = 6; y < 34; y++) { var t = (y - 6) / 27; row(y, 18 + 11 * Math.sin(t * Math.PI / 2), BODY); }
+  g.fillStyle = '#b8ab92'; g.fillRect(cx - 26, 15, 52, 1); g.fillRect(cx - 28, 17, 56, 1);   // 빙 둘린 띠
+  g.fillStyle = '#d9ccb2'; g.fillRect(cx - 26, 16, 52, 1);
+  for (y = 34; y < 37; y++) row(y, 29, RIM);                          // 입술(바닥에 닿는 쪽)
+  g.fillStyle = O; g.fillRect(cx - 30, 37, 60, 1);
+  g.fillStyle = '#fffaf0'; g.fillRect(cx - 21, 9, 2, 6); g.fillRect(cx - 23, 19, 2, 8);      // 유약 반짝
+  return cv;
+})();
+SPR.bowlUnder = (function () {   // 사발 아래: 0 빈 자리(흙 자국), 1 동전 하나, 3 금 알갱이 셋. 40×14
+  function mk(fn) { var cv = document.createElement('canvas'); cv.width = 40; cv.height = 14; fn(cv.getContext('2d')); return cv; }
+  function R(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+  var O = '#1a1420';
+  return {
+    0: mk(function (g) { R(g, 12, 9, 16, 2, 'rgba(26,20,32,0.35)'); R(g, 15, 8, 4, 1, 'rgba(26,20,32,0.25)'); R(g, 23, 11, 3, 1, 'rgba(26,20,32,0.25)'); }),
+    1: mk(function (g) { R(g, 14, 4, 12, 1, O); R(g, 13, 5, 1, 6, O); R(g, 26, 5, 1, 6, O); R(g, 14, 11, 12, 1, O);
+      R(g, 14, 5, 12, 6, '#c9a227'); R(g, 14, 5, 12, 2, '#ffd25a'); R(g, 15, 5, 3, 1, '#fff4c2'); R(g, 14, 9, 12, 2, '#8a6a14'); R(g, 18, 7, 4, 2, '#8a6a14'); R(g, 19, 7, 2, 1, '#c9a227'); }),
+    3: mk(function (g) { [[4, 6], [16, 3], [27, 7]].forEach(function (p) { var x = p[0], y = p[1];
+      R(g, x + 1, y, 7, 1, O); R(g, x, y + 1, 1, 5, O); R(g, x + 8, y + 1, 1, 5, O); R(g, x + 1, y + 6, 7, 1, O);
+      R(g, x + 1, y + 1, 7, 5, '#f2c14e'); R(g, x + 1, y + 1, 4, 2, '#fff1b8'); R(g, x + 5, y + 4, 3, 2, '#b8862a'); R(g, x + 6, y + 2, 1, 1, '#b8862a'); }); })
+  };
+})();
+
 export { SPR, mkSprite, sprUrl, iconHtml };
