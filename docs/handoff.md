@@ -26,7 +26,7 @@
 | 경제 측정 | 봇 세 정책으로 재요. v2.2 시험 금액 곡선, 광맥 보정, 주변 한꺼번에 열기 켜고 끄기, 등급 배수, 첫 판 할인을 쟀어요(05 8.12~8.13). 마지막 측정(소모품을 뺀 뒤, R117)은 마지막 도장 보통 98%, 신중 71%, 욕심 92%예요. 목표(처음 하는 사람 15~25%)보다 높아서 플레이테스트로 확인해요. v21 규칙은 v2.1 측정과 같은 판을 만들어요(보통 80%) |
 | 플레이테스트 | 사람 5명 시험은 아직 하지 않았어요. 방법은 [playtest_kit.md](playtest_kit.md)예요 |
 | 독립 검수 | v2.1 반영분과 v2.2 시험 규칙 모두 아직 검수를 받지 않았어요 |
-| 엔진 | 본 개발은 Godot 4로 할 계획이에요. 아직 시작하지 않았어요 |
+| 엔진 | Godot 4.7.2로 옮기는 중이에요(godot/). 규칙과 봇은 웹과 같은 결과가 나오는 것을 확인했고, 화면은 그림 없는 회색 상자 단계예요 |
 
 ## 3. 스택
 
@@ -44,7 +44,22 @@
 
 Node.js 20 이상이 필요해요.
 
-### 3.2 다음: Godot 4 (M1부터)
+### 3.2 Godot 4 (godot/, 2026-12-01 시작)
+
+| 경로 | 내용 |
+|---|---|
+| godot/core/data_gen.gd | 규칙 데이터(자동 생성: `cd prototype && npx tsx scripts/export_godot_data.ts`) |
+| godot/core/parts/ → core_rules.gd | 규칙 코드 조각. 고치면 `cd godot && python3 tools/build_core.py`로 조립 |
+| godot/core/js.gd | JS와 똑같이 도는 도우미(32비트 연산, 난수, 해시, 안정 정렬) |
+| godot/bot/bot.gd | 봇 |
+| godot/ui/ | 화면(main, board_view, hud, meta, screens/) |
+| godot/tests/ | 기준 데이터 시험(golden_test), 봇 따라 두기 시험(trace_test, 30판 약 13분), 화면 흐름 시험(ui_flow_test) |
+| godot/PORTING.md, UI_PORTING.md | 옮기는 규칙 |
+
+시험: `cd godot && godot --headless --script res://tests/golden_test.gd` (trace_test, ui_flow_test도 같은 방식). 웹 빌드: `godot --headless --export-release "Web" export/web/index.html`.
+웹과 Godot을 오래 같이 고치지 않아요(2026-12-01 방향). 옮기는 동안만 웹이 정답이고, 같아진 뒤로는 Godot만 고쳐요.
+
+#### 옮기기 전 메모
 
 스팀판은 Godot 4로 다시 만들어요. 웹 프로토타입을 그대로 스팀에 내지 않는 이유는 이래요.
 
