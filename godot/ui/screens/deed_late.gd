@@ -1,23 +1,25 @@
-# 첫 판: 만화 뒤 곧장 판으로 들어갔으니, 첫 밤 정산 뒤 구 실장이 권리증을 건네요. 첫 도장만 또렷하게(웹 deedLateHtml·deedTake)
+# 첫 판: 만화 뒤 곧장 판으로 들어갔으니, 첫 밤 정산 뒤 구 실장이 권리증을 건네요. 첫 도장만 또렷하게(웹 deedLateHtml·deedTake).
+# 밤 장면이라 날짜 줄 아래 가운데(웹 #stage.page). 키: Enter 받기(웹 상점 장면의 Enter).
 extends RefCounted
+
+const U = preload("res://ui/screens/settle.gd")
+const PAY = preload("res://ui/screens/payment.gd")
 
 static func build(m) -> Control:
 	var C = m.core
-	var root := Control.new()
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.add_child(Kit.dim(Kit.BG))
-	var d := Kit.dialog("", 640, 150)
-	d.content.add_child(Kit.para("중개인 구 실장: \"%s\"" % C.TEXT.firstRun.deedHand, 584, 15, Kit.SUB))
-	d.content.add_child(Meta.deedCard(m, 0, true))
-	d.content.add_child(Kit.para(String(C.TEXT.firstRun.more), 584, 12, Kit.MUTED))
-	var row := Kit.hbox([], 8)
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(sp)
-	row.add_child(Kit.button(String(C.TEXT.firstRun.deedTake), func(): deed_take(m), true))
-	d.content.add_child(row)
-	root.add_child(d.root)
-	return root
+	var dl := U.scene_dialog("", 640, true, Color("#14121a"))
+	var c: VBoxContainer = dl.content
+	c.add_child(U.quote("중개인 구 실장: \"" + str(C.TEXT.firstRun.deedHand) + "\""))
+	c.add_child(PAY.deed_card(m, 0, false, true, false, U.now()))
+	c.add_child(U.gap(0, 2))
+	c.add_child(U.note(String(C.TEXT.firstRun.more)))
+	c.add_child(U.gap(0, 6))
+	c.add_child(U.right_row([Kit.button(String(C.TEXT.firstRun.deedTake), func(): deed_take(m), true)]))
+	dl.root.add_child(U.keys(m, func(e: InputEventKey):
+		if e.echo or not (e.keycode == KEY_ENTER or e.keycode == KEY_KP_ENTER): return false
+		deed_take(m)
+		return true))
+	return dl.root
 
 static func deed_take(m) -> void:
 	var run = m.run

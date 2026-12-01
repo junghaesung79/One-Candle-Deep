@@ -207,6 +207,9 @@ func begin_day() -> void:
 	var before = run.logSeq
 	core.startDay(run)
 	ui.logFrom = before   # 하루 시작 때 로그를 비움(그날 로그만)
+	ui.dayT0 = Time.get_unix_time_from_system() * 1000.0   # 플레이 기록(웹 beginDay): 하루 걸린 시간·판 클릭 수
+	ui.dayClicks = 0
+	ui.dayRecorded = false
 	if ui.get("giftLine") != null:
 		run.logSeq += 1
 		run.log.append({"text": ui.giftLine, "id": run.logSeq})
@@ -259,6 +262,10 @@ func _reset_view() -> void:   # 웹 resetView 의 화면 상태 부분
 	ui.coachDoneAt = 0
 	ui.forkNudge = false
 	ui.screenNudge = false
+	ui.settleKey = null             # 장면 연출 시작 표시(settle·payment·final·setup): 다시 들어오면 처음부터
+	ui.payKey = null
+	ui.finalKey = null
+	ui.setupKey = null
 
 # ---------- 저장(판은 GDScript 값 그대로 글로 저장해 int/float 를 지켜요) ----------
 func save_run() -> void:
