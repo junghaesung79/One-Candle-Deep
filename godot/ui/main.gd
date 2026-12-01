@@ -266,6 +266,9 @@ func _reset_view() -> void:   # 웹 resetView 의 화면 상태 부분
 	ui.payKey = null
 	ui.finalKey = null
 	ui.setupKey = null
+	ui.backAnim = null              # 도 씨 평상 연출 시각
+	ui.backFx = null
+	ui.backOpenAt = null
 
 # ---------- 저장(판은 GDScript 값 그대로 글로 저장해 int/float 를 지켜요) ----------
 func save_run() -> void:
