@@ -491,25 +491,34 @@ func useCons(run, slot, tx = null, ty = null):
 		if a.n <= 0: run.cons.remove_at(slot)
 	return {"ok": ok}
 
+# 빠르게(godot/PORTING.md '속도'): 넓게 찾기를 칸 번호 줄과 배열로(찾는 차례는 JS와 같아요). walkable 은 풀어 썼어요
 func pathTo(run, tx, ty) -> Variant:
 	var d = run.d
 	var f = d.floor
+	var cells: Array = f.cells
 	var start = cellAt(f, d.px, d.py)
-	var prev = {}
-	var q = [start]
-	prev[idx(start)] = -1
-	while q.size() > 0:
-		var c = q.pop_front()
-		if c.x == tx and c.y == ty:
+	var blocked: bool = f.get("stair") != null and J.t(f.stair.get("blocked"))
+	var prev := PackedInt32Array()   # -2: 아직 안 봄
+	prev.resize(N)
+	prev.fill(-2)
+	var s0: int = idx(start)
+	var q := PackedInt32Array([s0])
+	var qi := 0
+	prev[s0] = -1
+	while qi < q.size():
+		var ci: int = q[qi]
+		qi += 1
+		if CX[ci] == tx and CY[ci] == ty:
 			var p = []
-			var k = idx(c)
+			var k = ci
 			while k != -1:
 				p.push_front(k); k = prev[k]
 			return p
-		var nb = neighbors(f, c.x, c.y)
-		for i in nb.size():
-			if not prev.has(idx(nb[i])) and walkable(f, nb[i]):
-				prev[idx(nb[i])] = idx(c); q.append(nb[i])
+		for j in NB8[ci]:
+			if prev[j] != -2: continue
+			var n = cells[j]
+			if (n.cover == "open" or J.t(n.get("sealed"))) and not (J.t(n.get("stair")) and blocked):   # walkable(f, n)
+				prev[j] = ci; q.append(j)
 	return null
 
 func travelTo(run, x, y):
@@ -531,19 +540,28 @@ func approach(run, x, y):
 	if cheb(d.px, d.py, x, y) == 1:
 		d.face = {"dx": sgn(x - d.px), "dy": sgn(y - d.py)}
 		return {"ok": true, "steps": 0}
+	var cells: Array = f.cells
 	var start = cellAt(f, d.px, d.py)
-	var seen = {}
-	var q = [start]
-	seen[idx(start)] = 1
-	while q.size() > 0:
-		var c = q.pop_front()
+	var blocked: bool = f.get("stair") != null and J.t(f.stair.get("blocked"))
+	var seen := PackedByteArray()   # 빠르게: pathTo 와 같이 칸 번호로
+	seen.resize(N)
+	seen.fill(0)
+	var s0: int = idx(start)
+	var q := PackedInt32Array([s0])
+	var qi := 0
+	seen[s0] = 1
+	while qi < q.size():
+		var ci: int = q[qi]
+		qi += 1
+		var c = cells[ci]
 		if cheb(c.x, c.y, x, y) == 1:
 			d.px = c.x; d.py = c.y; d.face = {"dx": sgn(x - c.x), "dy": sgn(y - c.y)}
 			return {"ok": true}
-		var nb = neighbors(f, c.x, c.y)
-		for i in nb.size():
-			if not seen.has(idx(nb[i])) and walkable(f, nb[i]):
-				seen[idx(nb[i])] = 1; q.append(nb[i])
+		for j in NB8[ci]:
+			if seen[j] != 0: continue
+			var n = cells[j]
+			if (n.cover == "open" or J.t(n.get("sealed"))) and not (J.t(n.get("stair")) and blocked):   # walkable(f, n)
+				seen[j] = 1; q.append(j)
 	return {"ok": false}
 
 func onStair(run) -> bool:

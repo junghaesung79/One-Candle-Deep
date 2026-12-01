@@ -98,3 +98,29 @@ func _toolFnsA() -> Dictionary:
 - v2.2 시험 프리셋만 옮겨요(데이터가 이미 v2.2 값). `feat('gang')`처럼 v2.2에서 꺼진 장치 분기도 **지우지 말고 그대로 옮겨요**(한 줄씩 비교하기 쉽게). `applyPreset`, `PRESETS`는 옮기지 않아요.
 - 화면 문구(TEXT의 글귀)는 데이터에 있어요. 코드 안에 직접 쓴 한국어 문구는 그대로 옮겨요.
 - 주석은 JS 주석을 짧게 옮겨요. 바꾼 곳(예: 클로저를 사전으로)은 `# JS와 달리:` 주석으로 남겨요.
+
+## 속도
+
+GDScript는 JS보다 훨씬 느려서(함수 부르기 하나가 약 1µs, 사전 값 읽기 약 0.1µs) 자주 도는 곳만 손봤어요. 결과는 JS와 **똑같아야** 하니 고친 뒤에는 꼭 `golden_test`(GOLDEN_OK)와 `trace_test`(TRACE_OK)를 돌려요.
+
+- 많이 도는 곳: 추리(`deduce`), 판 만들기(`genFloor` → `tryGen`, `isSolvable`, `usefulCount`, `simOpen`·`simChain`), 넓게 찾기(`pathTo`, `approach`), 봇의 `step`·`pTreasure`·`pHaz`·`chordTarget`. 판 하나의 시간은 대부분 판 만들기와 추리예요.
+- **칸 번호 표**: `_initC1`이 만든 `NB8`(둘레 8칸), `NB4O`(상하좌우), `NB4D`(대각선), `CX`, `CY`를 써요. 칸 번호 = `y * W + x`, 이웃 차례는 `neighbors`/`orthN`/`diagN`과 같아요. 많이 도는 곳에서는 `neighbors(...)`(배열을 새로 만듦)와 `.any/.filter(func ...)`(람다 부르기) 대신 `for j in NB8[i]:` 반복문으로 써요.
+- 추리처럼 칸이 바뀌지 않는 동안에는 열림·캔 보물 같은 값을 처음에 `PackedByteArray`로 한 번 모아 두고 칸 번호로 돌아요. 덮인 칸 목록(`covI`)처럼 `for i in N` 차례를 지키는 목록은 써도 돼요.
+- JS의 안쪽 함수(setSt, noT 같은 작은 도우미)는 많이 도는 곳에서는 그 자리에 풀어 써요. 풀어 쓸 때는 **계산 차례와 난수 부르는 차례를 JS 그대로** 둬요(빠르게 하려고 차례를 바꾸면 기준 데이터가 어긋나요).
+- 칸의 값 `haz`(null·글자), `removed`·`stair`·`fizzle`(참거짓), `cover`(글자)는 JS와 GDScript의 참거짓이 같아서 많이 도는 곳에서는 `J.t(...)` 없이 바로 `if c.haz and not c.removed:`처럼 써도 돼요. 배열·사전·NaN이 될 수 있는 값은 그대로 `J.t`.
+- 반복문 안에서 `var c: Dictionary = cells[i]`처럼 형을 붙이면 오히려 느려요(형 검사). 칸은 형 없이 `var c = cells[i]`.
+- `J.rngFrom`, `J.hashSeed`는 32비트 계산을 부호 없는 수로 풀어 썼어요(도우미를 부르지 않아 약 40배 빨라요). 고치지 말고, 고치면 `tools/_check_*` 스크립트로 옛 결과와 몇십만 번 비교해요.
+- 바꾼 곳에는 `# 빠르게:` 주석을 남겨요.
+- 시간 재기: `tools/_check_*.gd`(깃에 안 올라가요)에 `extends CoreRules`로 함수를 덮어써 `Time.get_ticks_usec()`로 재면 규칙 안에서 부르는 것까지 잡혀요. 다른 일이 컴퓨터를 많이 쓰면 시간이 몇 배씩 흔들리니, 비교는 옛 판(예: `git archive HEAD godot/core godot/bot`)과 **동시에** 돌려 견줘요.
+
+## 측정 도구(봇)
+
+JS 측정 도구(prototype/bot/*.ts)를 옮긴 것이에요. 시드와 출력 모양이 JS와 같아서 같은 인자로 돌리면 숫자를 바로 견줄 수 있어요. Godot 규칙은 v2.2 시험 프리셋뿐이에요. 측정은 시킬 때만 돌려요(판 하나에 몇 초).
+
+| 실행(`cd godot`) | JS |
+|---|---|
+| `godot --headless --script res://bot/cli.gd -- 30` (경제 보고서: 보통 N판, 신중·욕심 max(20, N/2)판, 소극 20판, 첫 판 10판) | `npm run bot -- 30` |
+| `GRADE=3 godot --headless --script res://bot/balance.gd -- mix 100` (변형 실험, JSON 한 줄. PAYS, POOL, TUNE, GPEN, GMUL 환경 변수도 같아요) | `npx tsx bot/balance.ts mix 100` |
+| `godot --headless --script res://bot/onetool.gd -- sieve 60` (도구 하나의 평일 수입) | `npx tsx bot/onetool.ts sieve 60` |
+
+같이 쓰는 도우미(인자, JS 모양 JSON, 평균·중앙값)는 `bot/measure_util.gd`예요.

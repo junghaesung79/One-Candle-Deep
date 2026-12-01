@@ -7,10 +7,15 @@ extends RefCounted
 const U32 := 0xFFFFFFFF
 
 # ---------- 32비트 정수(JS 비트 연산) ----------
+# 빠르게: 정수가 들어오면 바로 계산해요(아래 함수들은 아주 자주 불려요)
 static func u32(x) -> int:   # JS: x >>> 0
+	if typeof(x) == TYPE_INT: return x & U32
 	return i32(x) & U32
 
 static func i32(x) -> int:   # JS: x | 0
+	if typeof(x) == TYPE_INT:
+		var w: int = x & U32
+		return w - 0x100000000 if w >= 0x80000000 else w
 	var v: int
 	if typeof(x) == TYPE_FLOAT:
 		if is_nan(x) or is_inf(x): return 0
@@ -29,12 +34,10 @@ static func urs(x, n: int) -> int:   # JS: x >>> n
 	return u32(x) >> (n & 31)
 
 static func imul(a, b) -> int:   # JS: Math.imul(a, b)
-	var x := u32(a)
-	var y := u32(b)
-	var xl := x & 0xFFFF
-	var xh := x >> 16
-	var r := ((((xh * (y & 0xFFFF)) + (xl * (y >> 16))) & 0xFFFF) << 16) + xl * (y & 0xFFFF)
-	return i32(r & U32)
+	return i32(_mulU(u32(a), u32(b)))
+
+static func _mulU(x: int, y: int) -> int:   # 32비트 부호 없는 두 수의 곱의 아래 32비트(64비트 넘침 없이)
+	return ((x * (y & 0xFFFF)) + (((x * (y >> 16)) & 0xFFFF) << 16)) & U32
 
 static func bxor(a, b) -> int:   # JS: a ^ b (32비트 부호 있음)
 	return i32(u32(a) ^ u32(b))
@@ -46,22 +49,29 @@ static func band(a, b) -> int:   # JS: a & b
 	return i32(u32(a) & u32(b))
 
 # ---------- 난수와 해시(core.js rngFrom, hashSeed 그대로) ----------
+# mulberry32. JS: a = (a + 0x6D2B79F5) | 0; t = imul(a ^ a >>> 15, 1 | a); t = t + imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 2^32
+# 빠르게: 상태와 중간값을 늘 부호 없는 32비트(0 ~ 2^32-1)로 두고 도우미를 부르지 않고 풀어 썼어요(아래 32비트는 JS와 같아요)
 static func rngFrom(seed) -> Callable:
 	var st := {"a": u32(seed)}
 	return func() -> float:
-		st.a = i32(st.a + 0x6D2B79F5)
-		var a: int = st.a
-		var t := imul(bxor(a, urs(a, 15)), bor(1, a))
-		t = bxor(i32(t + imul(bxor(t, urs(t, 7)), bor(61, t))), t)
-		return float(u32(bxor(t, urs(t, 14)))) / 4294967296.0
+		var a: int = (st.a + 0x6D2B79F5) & 0xFFFFFFFF
+		st.a = a
+		var x: int = a ^ (a >> 15)
+		var y: int = 1 | a
+		var t: int = ((x * (y & 0xFFFF)) + (((x * (y >> 16)) & 0xFFFF) << 16)) & 0xFFFFFFFF
+		x = t ^ (t >> 7)
+		y = 61 | t
+		var t2: int = ((x * (y & 0xFFFF)) + (((x * (y >> 16)) & 0xFFFF) << 16)) & 0xFFFFFFFF
+		t = ((t + t2) & 0xFFFFFFFF) ^ t
+		return float(t ^ (t >> 14)) / 4294967296.0
 
-static func hashSeed(args: Array) -> int:
-	var h := u32(2166136261)
+static func hashSeed(args: Array) -> int:   # 부호 없는 32비트로 계산(JS ^, imul, >>> 와 아래 32비트가 같아요)
+	var h := 2166136261
 	for v in args:
-		h = bxor(h, i32(v))
-		h = u32(imul(h, 16777619))
-		h = bxor(h, urs(h, 13))
-	return u32(h)
+		h = h ^ u32(v)
+		h = _mulU(h, 16777619)
+		h = h ^ (h >> 13)
+	return h
 
 # ---------- 참·거짓과 값 ----------
 static func t(v) -> bool:   # JS 참거짓: 빈 배열·빈 객체도 참, NaN은 거짓

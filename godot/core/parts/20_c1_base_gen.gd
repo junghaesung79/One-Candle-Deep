@@ -23,6 +23,12 @@ var _c1_fmtRe: RegEx
 var _c1_seedCodeRe: RegEx
 var _c1_seedDigitRe: RegEx
 var _c1_seedStripRe: RegEx
+# 빠르게(godot/PORTING.md '속도'): 칸 번호 → 이웃 칸 번호(DIRS·ORTH·DIAG 순서 그대로, 판 밖은 뺌), 칸 번호 → x, y. _initC1에서 채워요
+var NB8: Array = []   # 칸마다 PackedInt32Array
+var NB4O: Array = []
+var NB4D: Array = []
+var CX := PackedInt32Array()
+var CY := PackedInt32Array()
 
 func _initC1() -> void:
 	W = CONFIG.W
@@ -42,6 +48,26 @@ func _initC1() -> void:
 	_c1_seedCodeRe = RegEx.create_from_string("^[23456789ABCDEFGHJKMNPQRSTVWXYZ]{6,7}$")
 	_c1_seedDigitRe = RegEx.create_from_string("^\\d{1,10}$")
 	_c1_seedStripRe = RegEx.create_from_string("[-\\s]")
+	NB8 = _c1_nbTable(DIRS)
+	NB4O = _c1_nbTable(ORTH)
+	NB4D = _c1_nbTable(DIAG)
+	CX.resize(N)
+	CY.resize(N)
+	for i in N:
+		CX[i] = i % W
+		CY[i] = i / W
+
+func _c1_nbTable(dirs: Array) -> Array:
+	var out := []
+	for y in H:
+		for x in W:
+			var p := PackedInt32Array()
+			for d in dirs:
+				var nx: int = x + d[0]
+				var ny: int = y + d[1]
+				if nx >= 0 and ny >= 0 and nx < W and ny < H: p.append(ny * W + nx)
+			out.append(p)
+	return out
 
 # 유물 + 능력치를 바꾸는 도구(R129). 본뜬 연장은 오른쪽 도구의 수치를 한 번 더(칸 수는 자리 순서에 따라 바뀌지 않게 빼요)
 func keepSum(run, key):
@@ -158,29 +184,33 @@ func cheb(ax, ay, bx, by):
 	return max(abs(ax - bx), abs(ay - by))
 
 func cellAt(f, x, y):
-	return f.cells[y * W + x] if inB(x, y) else null
+	return f.cells[y * W + x] if (x >= 0 and y >= 0 and x < W and y < H) else null
 
 func idx(c) -> int:
 	return c.y * W + c.x
 
+# 이웃 칸(JS와 같은 순서). 판 안 칸이면 미리 만든 번호 표(NB8 등)로, 판 밖 좌표면 JS처럼 하나씩
 func neighbors(f, x, y) -> Array:
-	var out := []
-	for i in 8:
-		var c = cellAt(f, x + DIRS[i][0], y + DIRS[i][1])
-		if c != null: out.append(c)
-	return out
+	if x >= 0 and y >= 0 and x < W and y < H: return _c1_nbCells(f.cells, NB8[y * W + x])
+	return _c1_nbSlow(f, x, y, DIRS)
 
 func orthN(f, x, y) -> Array:
-	var out := []
-	for i in 4:
-		var c = cellAt(f, x + ORTH[i][0], y + ORTH[i][1])
-		if c != null: out.append(c)
-	return out
+	if x >= 0 and y >= 0 and x < W and y < H: return _c1_nbCells(f.cells, NB4O[y * W + x])
+	return _c1_nbSlow(f, x, y, ORTH)
 
 func diagN(f, x, y) -> Array:
+	if x >= 0 and y >= 0 and x < W and y < H: return _c1_nbCells(f.cells, NB4D[y * W + x])
+	return _c1_nbSlow(f, x, y, DIAG)
+
+func _c1_nbCells(cells: Array, nb: PackedInt32Array) -> Array:
 	var out := []
-	for i in 4:
-		var c = cellAt(f, x + DIAG[i][0], y + DIAG[i][1])
+	for j in nb: out.append(cells[j])
+	return out
+
+func _c1_nbSlow(f, x, y, dirs: Array) -> Array:
+	var out := []
+	for d in dirs:
+		var c = cellAt(f, x + d[0], y + d[1])
 		if c != null: out.append(c)
 	return out
 
@@ -195,10 +225,25 @@ func liveHaz(c) -> bool:
 	return J.t(c.haz) and not J.t(c.removed)
 
 func numAt(f, c) -> int:
+	var x = c.x
+	var y = c.y
+	var cells: Array = f.cells
+	if not (x >= 0 and y >= 0 and x < W and y < H):
+		var n0 := 0
+		for z in _c1_nbSlow(f, x, y, DIRS):
+			if liveHaz(z): n0 += 1
+		return n0
 	var n := 0
-	var nb := neighbors(f, c.x, c.y)
-	for i in nb.size():
-		if liveHaz(nb[i]): n += 1
+	for j in NB8[y * W + x]:
+		var z = cells[j]
+		if z.haz and not z.removed: n += 1   # liveHaz. haz 는 null 이나 글자, removed 는 참거짓이라 J.t 없이
+	return n
+
+func _c1_numI(cells: Array, i: int) -> int:   # numAt 을 칸 번호로
+	var n := 0
+	for j in NB8[i]:
+		var z = cells[j]
+		if z.haz and not z.removed: n += 1
 	return n
 
 func covered(c) -> bool:
@@ -535,24 +580,28 @@ func tryGen(rng: Callable, spec, attempt):
 	if pairM and J.mod(m, 2) != 0: m += 1
 	t = veinCount(rule, t)
 	var bandR: bool = rule == "band"   # 금 띠: 보물을 먼저 놓고 그 주변 8칸을 뺀 곳에 지뢰를 놓는다(01 9.4)
-	var reserved := {}
+	# JS와 달리(빠르게): reserved 집합은 칸 번호 배열(resv). 안쪽 함수 free·nearChunk·freeM·allowT·nearMine·placeMines는
+	# 멤버 함수(_c1_free 등)로 빼고 칸 번호로 불러요. 난수를 부르는 순서는 JS 그대로예요
+	var resv := PackedByteArray()
+	resv.resize(N)
+	resv.fill(0)
 	for y in range(sy - 1, sy + 2):
 		for x in range(sx - 1, sx + 2):
-			if inB(x, y): reserved[y * W + x] = 1
+			if inB(x, y): resv[y * W + x] = 1
 	# 계단 1개
 	var dists := [5, 4, 3]
 	var k := 0
 	while k < dists.size() and f.stair == null:
 		var dk = dists[k]
-		var cand = cells.filter(func(c): return not reserved.has(idx(c)) and cheb(c.x, c.y, sx, sy) >= dk)
+		var cand := []
+		for i in N:
+			if resv[i] == 0 and maxi(absi(CX[i] - sx), absi(CY[i] - sy)) >= dk: cand.append(cells[i])
 		if cand.size() > 0:
 			var sc = pick(cand, rng)
 			sc.stair = true
 			f.stair = {"x": sc.x, "y": sc.y, "found": false}
 		k += 1
 	var stairC = cellAt(f, f.stair.x, f.stair.y)
-	# JS와 달리: 안쪽 함수 free 는 Object.free 와 겹쳐서 freeC
-	var freeC := func(c): return not reserved.has(idx(c)) and not J.t(c.stair) and not J.t(c.haz)
 	# 큰 덩이
 	if J.t(spec.get("chunk")):
 		var cw = spec.chunk.w
@@ -567,8 +616,7 @@ func tryGen(rng: Callable, spec, attempt):
 				while yy < cy + ch and okc:
 					var xx = cx
 					while xx < cx + cw:
-						var cc = cellAt(f, xx, yy)
-						if not freeC.call(cc) or cheb(xx, yy, sx, sy) < 3 or cheb(xx, yy, stairC.x, stairC.y) < 2:
+						if not _c1_free(cells, resv, yy * W + xx) or cheb(xx, yy, sx, sy) < 3 or cheb(xx, yy, stairC.x, stairC.y) < 2:
 							okc = false
 							break
 						xx += 1
@@ -584,40 +632,8 @@ func tryGen(rng: Callable, spec, attempt):
 				var kc = cellAt(f, xx2, yy2)
 				kc.haz = "chunk"
 				kc.chunk = true
-	var nearChunk := func(c):
-		if f.chunk == null: return false
-		var C = f.chunk
-		return c.x >= C.x - 1 and c.x <= C.x + C.w and c.y >= C.y - 1 and c.y <= C.y + C.h
 	# 지뢰
-	var freeM := func(c): return freeC.call(c) and not (bandR and neighbors(f, c.x, c.y).any(func(n): return n.haz == "treasure"))
-	var placeMines := func() -> bool:
-		if pairM:
-			var placed := 0
-			var guard := 0
-			while placed < m:
-				var g0 := guard
-				guard += 1
-				if not (g0 < 400): break
-				var a = pick(cells, rng)
-				var dir = pick(ORTH, rng)
-				var b = cellAt(f, a.x + dir[0], a.y + dir[1])
-				if b == null or not freeM.call(a) or not freeM.call(b): continue
-				# 둘 다 다른 지뢰와 상하좌우로 닿지 않아야 정확히 '둘씩'
-				var touch: bool = (orthN(f, a.x, a.y) + orthN(f, b.x, b.y)).any(func(n): return n.haz == "mine")
-				if touch: continue
-				a.haz = "mine"
-				b.haz = "mine"
-				placed += 2
-			if placed < m: return false
-		else:
-			var fr = shuffle(cells.filter(freeM), rng)
-			if bandR and fr.size() < m: return false
-			var q := 0
-			while q < m and q < fr.size():
-				fr[q].haz = "mine"
-				q += 1
-		return true
-	if not bandR and not placeMines.call(): return f
+	if not bandR and not _c1_placeMines(f, cells, resv, rng, m, pairM, bandR): return f
 	# 보물
 	var rowsSel = null
 	if rule == "rows":   # 01 9.2: 세 줄은 위아래로 이웃하지 않는다
@@ -639,61 +655,105 @@ func tryGen(rng: Callable, spec, attempt):
 			if colsSel.size() < 3 and colsSel.all(func(q): return abs(q - r) > 1): colsSel.append(r)
 		J.sort(colsSel, func(p, q): return p - q)
 		for x in colsSel: colCnt[x] = 0
-	var allowT := func(c) -> bool:
-		if not freeC.call(c) or nearChunk.call(c): return false
-		if rule == "border" and not isBorder(c.x, c.y): return false
-		if rule == "rows" and J.indexOf(rowsSel, c.y) < 0: return false
-		if rule == "cols" and J.indexOf(colsSel, c.x) < 0: return false
-		if (rule == "diag" or rule == "trio") and neighbors(f, c.x, c.y).any(func(n): return n.haz == "treasure"): return false   # 묶음 주변 8칸에는 다른 묶음을 놓지 않는다
-		if rule == "lonely" and neighbors(f, c.x, c.y).any(func(n): return n.haz == "treasure"): return false
-		if pairT and orthN(f, c.x, c.y).any(func(n): return n.haz == "treasure"): return false
-		return true
-	var nearMine := func(c): return neighbors(f, c.x, c.y).any(func(n): return n.haz == "mine")
 	var tPlaced := 0
+	# 빠르게: 보물 후보 고르기(JS cells.filter(allowT))를 풀어 썼어요. hz: 칸의 haz(0 없음, 1 지뢰, 2 보물, 3 덩이). 보물을 놓을 때마다 고쳐요
+	var hz := PackedByteArray()
+	hz.resize(N)
+	for i in N:
+		var h = cells[i].haz
+		hz[i] = 0 if h == null else (1 if h == "mine" else (2 if h == "treasure" else 3))
+	var stairI: int = stairC.y * W + stairC.x
+	var CK = f.chunk
+	var hasCK: bool = CK != null
+	var ck0: int = CK.x - 1 if hasCK else 0
+	var ck1: int = CK.x + CK.w if hasCK else 0
+	var ck2: int = CK.y - 1 if hasCK else 0
+	var ck3: int = CK.y + CK.h if hasCK else 0
+	var ruleB: bool = rule == "border"
+	var ruleR: bool = rule == "rows"
+	var ruleC: bool = rule == "cols"
+	var ruleN8: bool = rule == "diag" or rule == "trio" or rule == "lonely"
+	# okT[i]: 지금 JS allowT(cells[i])가 참인가. 보물을 놓으면 그 칸과 둘레 8칸만 다시 봐요(allowT는 제 칸과 둘레 칸의 haz만 봐요)
+	var okT := PackedByteArray()
+	okT.resize(N)
+	for ci in N: okT[ci] = 1 if _c1_allowI(ci, resv, hz, stairI, hasCK, ck0, ck1, ck2, ck3, ruleB, ruleR, ruleC, ruleN8, pairT, rowsSel, colsSel) else 0
+	var nearM := PackedByteArray()   # JS nearMine(c). 보물을 놓는 동안 지뢰는 그대로예요
+	nearM.resize(N)
+	for ci in N: nearM[ci] = 1 if _c1_nbHas(cells, NB8[ci], "mine") else 0
 	for i in 400:
 		if not (tPlaced < t): break
-		var pool = cells.filter(allowT)
+		var pool := []
+		for ci in N:
+			if okT[ci] != 0: pool.append(cells[ci])
 		if colsSel != null:   # 세 줄에 2개씩 먼저
 			var need = colsSel.filter(func(x): return colCnt[x] < 2)
 			if need.size() > 0: pool = pool.filter(func(c): return J.indexOf(need, c.x) >= 0)
 		if pool.is_empty(): break
 		if rng.call() < CONFIG.treasureNearMine:
-			var near = pool.filter(nearMine)
+			var near := []
+			for c in pool:
+				if nearM[c.y * W + c.x] != 0: near.append(c)
 			if near.size() > 0: pool = near
 		var tc = pick(pool, rng)
+		var tci: int = tc.y * W + tc.x
+		var put := PackedInt32Array()   # 이번에 보물을 놓은 칸
 		if pairT:
-			var mates = orthN(f, tc.x, tc.y).filter(allowT)
+			var mates := []
+			for j in NB4O[tci]:
+				if okT[j] != 0: mates.append(cells[j])
 			if mates.is_empty(): continue
 			var mt = pick(mates, rng)
 			tc.haz = "treasure"
 			mt.haz = "treasure"
+			put.append(tci)
+			put.append(idx(mt))
 			tPlaced += 2
 		elif rule == "diag":   # 대각선 2칸 묶음
-			var dms = diagN(f, tc.x, tc.y).filter(allowT)
+			var dms := []
+			for j in NB4D[tci]:
+				if okT[j] != 0: dms.append(cells[j])
 			if dms.is_empty(): continue
 			var dm = pick(dms, rng)
 			tc.haz = "treasure"
 			dm.haz = "treasure"
+			put.append(tci)
+			put.append(idx(dm))
 			tPlaced += 2
 			diagPairs.append([idx(tc), idx(dm)])
 		elif rule == "trio":   # 일자나 ㄱ자 3칸 묶음: 둘째는 첫 칸 옆, 셋째는 둘 중 하나의 옆
-			var b1 = orthN(f, tc.x, tc.y).filter(allowT)
+			var b1 := []
+			for j in NB4O[tci]:
+				if okT[j] != 0: b1.append(cells[j])
 			if b1.is_empty(): continue
 			var tb = pick(b1, rng)
-			var b2 = (orthN(f, tc.x, tc.y) + orthN(f, tb.x, tb.y)).filter(func(n): return not is_same(n, tc) and not is_same(n, tb) and allowT.call(n))
+			var tbi: int = tb.y * W + tb.x
+			var b2 := []
+			for j in NB4O[tci]:
+				if j != tci and j != tbi and okT[j] != 0: b2.append(cells[j])
+			for j in NB4O[tbi]:
+				if j != tci and j != tbi and okT[j] != 0: b2.append(cells[j])
 			if b2.is_empty(): continue
 			var t3 = pick(b2, rng)
 			tc.haz = "treasure"
 			tb.haz = "treasure"
 			t3.haz = "treasure"
+			put.append(tci)
+			put.append(tbi)
+			put.append(idx(t3))
 			tPlaced += 3
 			groups.append([idx(tc), idx(tb), idx(t3)])
 		else:
 			tc.haz = "treasure"
+			put.append(tci)
 			tPlaced += 1
 			if colsSel != null: colCnt[tc.x] += 1
+		for pi in put: hz[pi] = 2
+		for pi in put:
+			okT[pi] = 0
+			for j in NB8[pi]:
+				if okT[j] != 0 and not _c1_allowI(j, resv, hz, stairI, hasCK, ck0, ck1, ck2, ck3, ruleB, ruleR, ruleC, ruleN8, pairT, rowsSel, colsSel): okT[j] = 0
 	if tPlaced < t: return f
-	if bandR and not placeMines.call(): return f
+	if bandR and not _c1_placeMines(f, cells, resv, rng, m, pairM, bandR): return f
 	# 도구가 쓸 광맥 자료(reviews/23 3.6): 세로줄의 세 줄, 대각선 짝, 무리 묶음, 금 띠(보물 주변의 지뢰 없는 칸)
 	if colsSel != null: f["treasureCols"] = colsSel
 	if rule == "diag": f["diagPairs"] = diagPairs
@@ -715,11 +775,79 @@ func tryGen(rng: Callable, spec, attempt):
 	f.ok = checkFloor(f)
 	return f
 
+# JS allowT(c)를 칸 번호로(hz: 0 없음, 1 지뢰, 2 보물, 3 덩이). 조건 차례는 JS 그대로
+func _c1_allowI(ci: int, resv: PackedByteArray, hz: PackedByteArray, stairI: int, hasCK: bool, ck0: int, ck1: int, ck2: int, ck3: int,
+		ruleB: bool, ruleR: bool, ruleC: bool, ruleN8: bool, pairT: bool, rowsSel, colsSel) -> bool:
+	if resv[ci] != 0 or hz[ci] != 0 or ci == stairI: return false   # free(c)
+	var x: int = CX[ci]
+	var y: int = CY[ci]
+	if hasCK and x >= ck0 and x <= ck1 and y >= ck2 and y <= ck3: return false   # nearChunk(c)
+	if ruleB and not (x < 2 or y < 2 or x >= W - 2 or y >= H - 2): return false
+	if ruleR and not rowsSel.has(y): return false
+	if ruleC and not colsSel.has(x): return false
+	if ruleN8:
+		for j in NB8[ci]:
+			if hz[j] == 2: return false
+	if pairT:
+		for j in NB4O[ci]:
+			if hz[j] == 2: return false
+	return true
+
+# tryGen 의 안쪽 함수들(JS free, freeM, placeMines). 칸 번호 i 로 불러요
+# 생성 중인 새 판이라 haz 는 null 이거나 이름 글자, stair 는 참거짓이에요
+func _c1_free(cells: Array, resv: PackedByteArray, i: int) -> bool:   # JS free(c)
+	if resv[i] != 0: return false
+	var c = cells[i]
+	return not c.stair and not c.haz
+
+func _c1_nbHas(cells: Array, nb: PackedInt32Array, haz: String) -> bool:   # 이웃 가운데 haz 가 있는가
+	for j in nb:
+		if cells[j].haz == haz: return true
+	return false
+
+func _c1_freeM(cells: Array, resv: PackedByteArray, i: int, bandR: bool) -> bool:
+	return _c1_free(cells, resv, i) and not (bandR and _c1_nbHas(cells, NB8[i], "treasure"))
+
+func _c1_placeMines(f, cells: Array, resv: PackedByteArray, rng: Callable, m, pairM: bool, bandR: bool) -> bool:
+	if pairM:
+		var placed := 0
+		var guard := 0
+		while placed < m:
+			var g0 := guard
+			guard += 1
+			if not (g0 < 400): break
+			var a = pick(cells, rng)
+			var dir = pick(ORTH, rng)
+			var b = cellAt(f, a.x + dir[0], a.y + dir[1])
+			if b == null or not _c1_freeM(cells, resv, a.y * W + a.x, bandR) or not _c1_freeM(cells, resv, b.y * W + b.x, bandR): continue
+			# 둘 다 다른 지뢰와 상하좌우로 닿지 않아야 정확히 '둘씩'
+			var touch: bool = _c1_nbHas(cells, NB4O[a.y * W + a.x], "mine") or _c1_nbHas(cells, NB4O[b.y * W + b.x], "mine")
+			if touch: continue
+			a.haz = "mine"
+			b.haz = "mine"
+			placed += 2
+		if placed < m: return false
+	else:
+		var fr := []
+		for i in N:   # JS cells.filter(freeM)
+			if resv[i] != 0: continue
+			var c = cells[i]
+			if c.stair or c.haz: continue
+			if bandR and _c1_nbHas(cells, NB8[i], "treasure"): continue
+			fr.append(c)
+		shuffle(fr, rng)
+		if bandR and fr.size() < m: return false
+		var q := 0
+		while q < m and q < fr.size():
+			fr[q].haz = "mine"
+			q += 1
+	return true
+
 func checkFloor(f) -> bool:
 	var cap = CONFIG.numberCap + (1 if J.t(f.get("chunk")) else 0)
-	for i in N:
-		var c = f.cells[i]
-		if not J.t(c.haz) and numAt(f, c) > cap: return false
+	var cells: Array = f.cells
+	for i in N:   # 빠르게: numAt 을 칸 번호로(haz 는 null 이나 글자)
+		if not cells[i].haz and _c1_numI(cells, i) > cap: return false
 	var s = cellAt(f, f.stair.x, f.stair.y)
 	if neighbors(f, s.x, s.y).filter(func(n): return not J.t(n.haz)).size() < 3: return false
 	if startChainSize(f) < CONFIG.startChainMin: return false
@@ -788,33 +916,44 @@ func checkRule(f, ruleOverride = null) -> bool:
 			if c.x >= C.x - 1 and c.x <= C.x + C.w and c.y >= C.y - 1 and c.y <= C.y + C.h: return false
 	return true
 
+# 빠르게: 칸 번호로 넓게 찾기(차례는 JS와 같아요)
 func startChainSize(f) -> int:
-	var start = cellAt(f, f.sx, f.sy)
-	var seen := {}
-	var q := [start]
-	var n := 0
-	seen[idx(start)] = 1
-	while not q.is_empty():
-		var c = q.pop_front()
-		n += 1
-		if numAt(f, c) != 0: continue
-		for nb in neighbors(f, c.x, c.y):
-			if not seen.has(idx(nb)) and not J.t(nb.haz) and not J.t(nb.stair):
-				seen[idx(nb)] = 1
-				q.append(nb)
-	return n
+	var cells: Array = f.cells
+	var seen := PackedByteArray()
+	seen.resize(N)
+	seen.fill(0)
+	var s0: int = int(f.sy) * W + int(f.sx)
+	var q := PackedInt32Array([s0])
+	var qi := 0
+	seen[s0] = 1
+	while qi < q.size():
+		var ci: int = q[qi]
+		qi += 1
+		if _c1_numI(cells, ci) != 0: continue
+		for j in NB8[ci]:
+			var nb = cells[j]
+			if seen[j] == 0 and not nb.haz and not nb.stair:
+				seen[j] = 1
+				q.append(j)
+	return qi
 
 func safePath(f, ax, ay, bx, by) -> bool:
-	var seen := {}
-	var q := [cellAt(f, ax, ay)]
-	seen[idx(q[0])] = 1
-	while not q.is_empty():
-		var c = q.pop_front()
-		if c.x == bx and c.y == by: return true
-		for nb in neighbors(f, c.x, c.y):
-			if not seen.has(idx(nb)) and not J.t(nb.haz):
-				seen[idx(nb)] = 1
-				q.append(nb)
+	var cells: Array = f.cells
+	var seen := PackedByteArray()
+	seen.resize(N)
+	seen.fill(0)
+	var s0: int = int(ay) * W + int(ax)
+	var q := PackedInt32Array([s0])
+	var qi := 0
+	seen[s0] = 1
+	while qi < q.size():
+		var ci: int = q[qi]
+		qi += 1
+		if CX[ci] == bx and CY[ci] == by: return true
+		for j in NB8[ci]:
+			if seen[j] == 0 and not cells[j].haz:
+				seen[j] = 1
+				q.append(j)
 	return false
 
 # 층에 남은 보물·지뢰 수(countsShown일 때 화면에 보이는 값). 큰 덩이는 따로 세요
@@ -838,9 +977,13 @@ func tallyRow(f, y) -> int:
 # ---------- 추리(플레이어가 볼 수 있는 정보만 쓴다) ----------
 # 반환: st[i] 0 모름 / 1 안전(위험 없음) / 2 위험(지뢰·보물·덩이), canT/canM: 보물·지뢰일 수 있는가
 # tre = 위험이면서 지뢰일 수 없음, mine = 위험이면서 보물일 수 없음
-# JS와 달리: Int8Array 대신 Array(람다가 같은 배열을 바꿔야 해서). changed 는 사전 L 에
+# JS와 달리: Int8Array 대신 Array. 빠르게(godot/PORTING.md '속도'): 추리하는 동안 칸은 바뀌지 않으니
+# 열림(op)·캔 보물(dugT)·캔 지뢰(dugM)·살아 있는 위험(live)을 먼저 배열로 만들고, 칸 대신 칸 번호로 돌아요.
+# JS의 안쪽 함수(setSt, noT, noM, defT, defM, isDugT, isDugM)는 그 자리에 풀어 썼어요. 계산 순서는 JS 그대로예요
 func deduce(f, opt = null):
 	if not J.t(opt): opt = {}
+	assert(N <= 192)   # 포함 관계 비교의 64비트 셋 세 개(판 15 x 11 = 165칸)
+	var cells: Array = f.cells
 	var st := J.fill(N, 0)
 	var canT := J.fill(N, 0)
 	var canM := J.fill(N, 0)
@@ -849,20 +992,38 @@ func deduce(f, opt = null):
 	var chunkFloor: bool = hasChunk and not J.t(f.chunk.get("done")) and not chunkShown
 	var isC := J.fill(N, 0)
 	var twin: bool = f.rule == "minepair" or J.t(f.get("twin"))
-	var cons := []
-	for i in N:
-		var c = f.cells[i]
-		if c.cover == "open": continue
-		canT[i] = 1
-		canM[i] = 1
-		if c.get("probe") == "mine" or J.eq(c.get("faded"), 1):
-			st[i] = 2
-			canT[i] = 0
-		elif J.eq(c.get("faded"), 2):
-			st[i] = 2
-			canM[i] = 0
-		elif c.get("probe") == "safe": canM[i] = 0
-		if J.t(c.get("fizzle")): canM[i] = 0
+	var op := PackedByteArray()
+	var dugT := PackedByteArray()
+	var dugM := PackedByteArray()
+	var live := PackedByteArray()
+	op.resize(N); op.fill(0)
+	dugT.resize(N); dugT.fill(0)
+	dugM.resize(N); dugM.fill(0)
+	live.resize(N); live.fill(0)
+	var k0 := -1
+	for c in cells:   # 칸의 값(haz, removed, probe, faded, fizzle)은 null·참거짓·글자·정수라 J.t 대신 그대로 참거짓으로 봐요
+		k0 += 1
+		var haz = c.haz
+		var rem: bool = true if c.removed else false
+		if haz and not rem: live[k0] = 1
+		if c.cover == "open":
+			op[k0] = 1
+			if rem:
+				if haz == "treasure": dugT[k0] = 1
+				elif haz == "mine": dugM[k0] = 1
+			continue
+		canT[k0] = 1
+		canM[k0] = 1
+		var probe = c.get("probe")
+		var faded = c.get("faded")
+		if probe == "mine" or (faded != null and faded == 1):
+			st[k0] = 2
+			canT[k0] = 0
+		elif faded != null and faded == 2:
+			st[k0] = 2
+			canM[k0] = 0
+		elif probe == "safe": canM[k0] = 0
+		if c.get("fizzle"): canM[k0] = 0
 	var si := shownStair(f)   # 보이는 계단 칸은 빈 칸이에요(지뢰도 보물도 아님)
 	if si >= 0:
 		canT[si] = 0
@@ -870,260 +1031,385 @@ func deduce(f, opt = null):
 		st[si] = 1
 	if chunkShown:
 		for i in N:
-			var c = f.cells[i]
-			if J.t(c.get("chunk")) and c.cover != "open":
+			if op[i] == 0 and J.t(cells[i].get("chunk")):
 				isC[i] = 1
 				st[i] = 2
 				canT[i] = 0
 				canM[i] = 0
+	# 숫자 제약: consN[k] 숫자, consU[k] 그 둘레의 덮인 칸 번호
+	var blur: bool = J.t(opt.get("blur"))
+	var consN := PackedInt32Array()
+	var consU := []
 	for i in N:
-		var c = f.cells[i]
-		if c.cover != "open": continue
-		var U := []
-		var nb := neighbors(f, c.x, c.y)
-		for k in nb.size():
-			if nb[k].cover != "open": U.append(idx(nb[k]))
-		var nn := numAt(f, c)
-		if U.size() > 0 and not (J.t(opt.get("blur")) and nn >= 4): cons.append({"n": nn, "U": U})   # 뭉개진 숫자: 4 이상은 정확한 값을 모른다(봇용 어림)
-	var isDugT := func(z) -> bool: return z.cover == "open" and J.t(z.removed) and z.haz == "treasure"
-	var isDugM := func(z) -> bool: return z.cover == "open" and J.t(z.removed) and z.haz == "mine"
-	var defT := func(j) -> bool: return st[j] == 2 and canM[j] == 0 and isC[j] == 0
-	var defM := func(j) -> bool: return st[j] == 2 and canT[j] == 0 and isC[j] == 0
-	var L := {"changed": true}
-	var setSt := func(j, v):
-		if st[j] != v:
-			if st[j] == 0:
-				st[j] = v
-				L.changed = true
-	var noT := func(j):
-		if canT[j] != 0:
-			canT[j] = 0
-			L.changed = true
-	var noM := func(j):
-		if canM[j] != 0:
-			canM[j] = 0
-			L.changed = true
-	var X := {"st": st, "canT": canT, "chunkFloor": chunkFloor, "isDugT": isDugT, "defT": defT, "setSt": setSt, "noT": noT, "noM": noM}
+		if op[i] == 0: continue
+		var U := PackedInt32Array()
+		var nn := 0
+		for j in NB8[i]:
+			if op[j] == 0: U.append(j)
+			if live[j] != 0: nn += 1
+		if U.size() > 0 and not (blur and nn >= 4):   # 뭉개진 숫자: 4 이상은 정확한 값을 모른다(봇용 어림)
+			consN.append(nn)
+			consU.append(U)
+	# 빠르게: 덮인 칸(covI), 덮인 칸 + 캔 보물(relT), 덮인 칸 + 캔 지뢰(relM) 번호 목록. 칸 번호 차례 그대로라 'for i in N' 대신 돌아도 결과가 같아요
+	var covI := PackedInt32Array()
+	var relT := PackedInt32Array()
+	var relM := PackedInt32Array()
+	for i in N:
+		if op[i] == 0:
+			covI.append(i)
+			relT.append(i)
+			relM.append(i)
+		else:
+			if dugT[i] != 0: relT.append(i)
+			if dugM[i] != 0: relM.append(i)
+	var rule = f.rule
+	var pairOn: bool = rule == "pair" or (J.t(f.get("twin")) and J.t(CONFIG.twinBoth))
+	var needTP: bool = pairOn or rule == "lonely" or rule == "rows" or rule == "cols" or rule == "diag" or rule == "band"   # TP를 쓰는 광맥만 모아요
+	var tallyK := PackedInt32Array()   # 눈금: 줄마다 남은 보물 수(추리하는 동안 바뀌지 않아요)
+	if rule == "tally":
+		for y in H: tallyK.append(tallyRow(f, y))
+	var changed := true
 	var guard := 0
-	while L.changed:
+	while changed:
 		var g0 := guard
 		guard += 1
 		if not (g0 < 60): break
-		L.changed = false
+		changed = false
 		# 숫자 기본 + 포함 관계
-		var red := []
-		for ci in cons.size():
-			var K = cons[ci]
-			var u := []
+		# 빠르게: 모르는 칸이 없어진 제약은 다시 볼 일이 없어(st는 0으로 돌아가지 않아요) 다음 바퀴의 목록에서 빼요.
+		# 포함 관계는 칸 번호 묶음을 64비트 셋(redM0~2)으로 비교해요(N <= 192)
+		var keepN := PackedInt32Array()
+		var keepU := []
+		var redR := PackedInt32Array()
+		var redU := []
+		var redS := PackedInt32Array()
+		var redM0 := PackedInt64Array()
+		var redM1 := PackedInt64Array()
+		var redM2 := PackedInt64Array()
+		for ci in consN.size():
+			var U: PackedInt32Array = consU[ci]
+			var u := PackedInt32Array()
 			var h := 0
-			for j in K.U.size():
-				var q = K.U[j]
-				if st[q] == 2: h += 1
-				elif st[q] == 0: u.append(q)
+			for q in U:
+				var sq: int = st[q]
+				if sq == 2: h += 1
+				elif sq == 0: u.append(q)
 			if u.is_empty(): continue
-			var r = K.n - h
+			keepN.append(consN[ci])
+			keepU.append(U)
+			var r: int = consN[ci] - h
 			if r == u.size():
-				for x in u: setSt.call(x, 2)
+				for x in u:
+					if st[x] == 0:
+						st[x] = 2
+						changed = true
 			elif r == 0:
-				for x in u: setSt.call(x, 1)
-			else: red.append({"r": r, "u": u})
-		if not L.changed:
+				for x in u:
+					if st[x] == 0:
+						st[x] = 1
+						changed = true
+			else:
+				redR.append(r)
+				redU.append(u)
+				redS.append(u.size())
+				var m0 := 0
+				var m1 := 0
+				var m2 := 0
+				for q in u:
+					if q < 64: m0 |= 1 << q
+					elif q < 128: m1 |= 1 << (q - 64)
+					else: m2 |= 1 << (q - 128)
+				redM0.append(m0)
+				redM1.append(m1)
+				redM2.append(m2)
+		consN = keepN
+		consU = keepU
+		if not changed:
+			var R := redR.size()
 			var ri := 0
-			while ri < red.size() and not L.changed:
-				for rj in red.size():
+			while ri < R and not changed:
+				var As: int = redS[ri]
+				var Ar: int = redR[ri]
+				var a0: int = redM0[ri]
+				var a1: int = redM1[ri]
+				var a2: int = redM2[ri]
+				for rj in R:
 					if ri == rj: continue
-					var A = red[ri]
-					var B = red[rj]
-					if A.u.size() >= B.u.size(): continue
-					var sub := true
-					for k in A.u.size():
-						if not B.u.has(A.u[k]):
-							sub = false
-							break
-					if not sub: continue
-					var diff = B.u.filter(func(x): return not A.u.has(x))
-					var dr = B.r - A.r
+					if As >= redS[rj]: continue
+					if ((a0 & ~redM0[rj]) | (a1 & ~redM1[rj]) | (a2 & ~redM2[rj])) != 0: continue   # A가 B에 다 들지 않음
+					var diff := PackedInt32Array()
+					for x in redU[rj]:
+						var inA: int = (a0 >> x) & 1 if x < 64 else ((a1 >> (x - 64)) & 1 if x < 128 else (a2 >> (x - 128)) & 1)
+						if inA == 0: diff.append(x)
+					var dr: int = redR[rj] - Ar
 					if dr == diff.size():
-						for x in diff: setSt.call(x, 2)
+						for x in diff:
+							if st[x] == 0:
+								st[x] = 2
+								changed = true
 					elif dr == 0:
-						for x in diff: setSt.call(x, 1)
+						for x in diff:
+							if st[x] == 0:
+								st[x] = 1
+								changed = true
 				ri += 1
 		# 광맥 규칙
-		var rule = f.rule
-		var TP := []   # 보물로 확인된 자리(캔 것 + 확정)
-		for i in N:
-			var c = f.cells[i]
-			if isDugT.call(c) or (c.cover != "open" and defT.call(i) and not chunkFloor): TP.append(c)
+		var TP := PackedInt32Array()   # 보물로 확인된 자리(캔 것 + 확정)
+		if needTP:
+			for i in relT:
+				if dugT[i] != 0 or (op[i] == 0 and st[i] == 2 and canM[i] == 0 and isC[i] == 0 and not chunkFloor): TP.append(i)
 		if rule == "border":
-			for i in N:
-				var c = f.cells[i]
-				if c.cover != "open" and not isBorder(c.x, c.y): noT.call(i)
+			for i in covI:
+				if op[i] == 0 and not isBorder(CX[i], CY[i]) and canT[i] != 0:
+					canT[i] = 0
+					changed = true
 		if rule == "lonely":
 			for p in TP:
-				for n in neighbors(f, p.x, p.y):
-					if n.cover != "open": noT.call(idx(n))
+				for n in NB8[p]:
+					if op[n] == 0 and canT[n] != 0:
+						canT[n] = 0
+						changed = true
 		if rule == "rows":
 			var rs := {}
-			for p in TP: rs[p.y] = 1
+			for p in TP: rs[CY[p]] = 1
 			# 01 9.3 가로줄 (1): 보물이 나온 줄의 바로 위·아래 줄에는 보물이 없다
-			for i in N:
-				var c = f.cells[i]
-				if c.cover != "open" and not rs.has(c.y) and (rs.has(c.y - 1) or rs.has(c.y + 1)): noT.call(i)
+			for i in covI:
+				var y: int = CY[i]
+				if op[i] == 0 and not rs.has(y) and (rs.has(y - 1) or rs.has(y + 1)) and canT[i] != 0:
+					canT[i] = 0
+					changed = true
 			if rs.size() >= 3:
-				for i in N:
-					var c = f.cells[i]
-					if c.cover != "open" and not rs.has(c.y): noT.call(i)
+				for i in covI:
+					if op[i] == 0 and not rs.has(CY[i]) and canT[i] != 0:
+						canT[i] = 0
+						changed = true
 		if rule == "cols":   # 01 9.3 세로줄: 가로줄을 돌린 꼴
 			var cs := {}
-			for p in TP: cs[p.x] = 1
-			for i in N:
-				var c = f.cells[i]
-				if c.cover != "open" and not cs.has(c.x) and (cs.has(c.x - 1) or cs.has(c.x + 1)): noT.call(i)
+			for p in TP: cs[CX[p]] = 1
+			for i in covI:
+				var x: int = CX[i]
+				if op[i] == 0 and not cs.has(x) and (cs.has(x - 1) or cs.has(x + 1)) and canT[i] != 0:
+					canT[i] = 0
+					changed = true
 			if cs.size() >= 3:
-				for i in N:
-					var c = f.cells[i]
-					if c.cover != "open" and not cs.has(c.x): noT.call(i)
+				for i in covI:
+					if op[i] == 0 and not cs.has(CX[i]) and canT[i] != 0:
+						canT[i] = 0
+						changed = true
 		if rule == "diag":   # 01 9.3 대각선: 짝은 대각선 네 칸 중 하나, 위·아래·왼쪽·오른쪽에는 보물이 없다
 			for p in TP:
-				for n in orthN(f, p.x, p.y):
-					if n.cover != "open": noT.call(idx(n))
-				var dn := diagN(f, p.x, p.y)
-				var known = dn.filter(func(n): return isDugT.call(n) or (n.cover != "open" and defT.call(idx(n))))
+				for n in NB4O[p]:
+					if op[n] == 0 and canT[n] != 0:
+						canT[n] = 0
+						changed = true
+				var dn: PackedInt32Array = NB4D[p]
+				var known := PackedInt32Array()
+				for n in dn:
+					if dugT[n] != 0 or (op[n] == 0 and st[n] == 2 and canM[n] == 0 and isC[n] == 0): known.append(n)
 				if known.size() > 0:
 					for n in dn:
-						if n.cover != "open" and not _c1_inSame(known, n): noT.call(idx(n))
+						if op[n] == 0 and not known.has(n) and canT[n] != 0:
+							canT[n] = 0
+							changed = true
 				else:
-					var cand = dn.filter(func(n): return n.cover != "open" and canT[idx(n)] != 0 and st[idx(n)] != 1)
+					var cand := PackedInt32Array()
+					for n in dn:
+						if op[n] == 0 and canT[n] != 0 and st[n] != 1: cand.append(n)
 					if cand.size() == 1:
-						setSt.call(idx(cand[0]), 2)
-						noM.call(idx(cand[0]))
-			for i in N:   # 짝이 될 대각선 칸이 하나도 없으면 보물이 아니다
-				var c = f.cells[i]
-				if c.cover == "open" or canT[i] == 0: continue
-				if not _c1_anyMate(f, c, true, isDugT, defT, canT, st): noT.call(i)
-		if rule == "trio": _c1_trioDeduce(f, X)
+						var c0: int = cand[0]
+						if st[c0] == 0:
+							st[c0] = 2
+							changed = true
+						if canM[c0] != 0:
+							canM[c0] = 0
+							changed = true
+			for i in covI:   # 짝이 될 대각선 칸이 하나도 없으면 보물이 아니다(JS anyMate를 풀어 썼어요)
+				if op[i] != 0 or canT[i] == 0: continue
+				var mate := false
+				for n in NB4D[i]:
+					if dugT[n] != 0:
+						var hit := true
+						for z in NB4D[n]:
+							if z != i and (dugT[z] != 0 or (op[z] == 0 and st[z] == 2 and canM[z] == 0 and isC[z] == 0)):
+								hit = false
+								break
+						if hit:
+							mate = true
+							break
+					elif op[n] == 0 and canT[n] != 0 and st[n] != 1:
+						mate = true
+						break
+				if not mate:
+					canT[i] = 0
+					changed = true
+		if rule == "trio":
+			if _c1_trioDeduce(f, op, dugT, st, canT, canM, isC, chunkFloor): changed = true
 		if rule == "band":   # 01 9.3 금 띠: 보물 주변에는 지뢰가 없고, 지뢰 주변에는 보물이 없다
 			for p in TP:
-				for n in neighbors(f, p.x, p.y):
-					if n.cover != "open": noM.call(idx(n))
-			for i in N:
-				var c = f.cells[i]
-				if isDugM.call(c) or (c.cover != "open" and defM.call(i) and not chunkFloor):
-					for n in neighbors(f, c.x, c.y):
-						if n.cover != "open": noT.call(idx(n))
+				for n in NB8[p]:
+					if op[n] == 0 and canM[n] != 0:
+						canM[n] = 0
+						changed = true
+			for i in relM:
+				if dugM[i] != 0 or (op[i] == 0 and st[i] == 2 and canT[i] == 0 and isC[i] == 0 and not chunkFloor):
+					for n in NB8[i]:
+						if op[n] == 0 and canT[n] != 0:
+							canT[n] = 0
+							changed = true
 		if rule == "tally":
 			for y in H:
-				var kk := tallyRow(f, y)
-				var posT := []
+				var kk: int = tallyK[y]
+				var posT := PackedInt32Array()
 				var defTn := 0
 				for x in W:
-					var ii = y * W + x
-					if f.cells[ii].cover == "open": continue
+					var ii: int = y * W + x
+					if op[ii] != 0: continue
 					if canT[ii] != 0 and st[ii] != 1: posT.append(ii)
-					if defT.call(ii): defTn += 1
+					if st[ii] == 2 and canM[ii] == 0 and isC[ii] == 0: defTn += 1
 				if kk == 0:
-					for q in posT: noT.call(q)
+					for q in posT:
+						if canT[q] != 0:
+							canT[q] = 0
+							changed = true
 				elif posT.size() == kk:
 					for q in posT:
-						setSt.call(q, 2)
-						noM.call(q)
+						if st[q] == 0:
+							st[q] = 2
+							changed = true
+						if canM[q] != 0:
+							canM[q] = 0
+							changed = true
 				elif defTn == kk:
 					for q in posT:
-						if not defT.call(q): noT.call(q)
-		if rule == "pair" or (J.t(f.get("twin")) and J.t(CONFIG.twinBoth)):
+						if not (st[q] == 2 and canM[q] == 0 and isC[q] == 0) and canT[q] != 0:
+							canT[q] = 0
+							changed = true
+		if pairOn:
 			for p in TP:
-				var on := orthN(f, p.x, p.y)
-				var known = on.filter(func(n): return isDugT.call(n) or (n.cover != "open" and defT.call(idx(n))))
+				var on: PackedInt32Array = NB4O[p]
+				var known := PackedInt32Array()
+				for n in on:
+					if dugT[n] != 0 or (op[n] == 0 and st[n] == 2 and canM[n] == 0 and isC[n] == 0): known.append(n)
 				if known.size() > 0:
 					for n in on:
-						if n.cover != "open" and not _c1_inSame(known, n): noT.call(idx(n))
+						if op[n] == 0 and not known.has(n) and canT[n] != 0:
+							canT[n] = 0
+							changed = true
 				else:
-					var cand = on.filter(func(n): return n.cover != "open" and canT[idx(n)] != 0 and st[idx(n)] != 1)
+					var cand := PackedInt32Array()
+					for n in on:
+						if op[n] == 0 and canT[n] != 0 and st[n] != 1: cand.append(n)
 					if cand.size() == 1:
-						setSt.call(idx(cand[0]), 2)
-						noM.call(idx(cand[0]))
-			for i in N:
-				var c = f.cells[i]
-				if c.cover == "open" or canT[i] == 0: continue
-				if not _c1_anyMate(f, c, false, isDugT, defT, canT, st): noT.call(i)
+						var c0: int = cand[0]
+						if st[c0] == 0:
+							st[c0] = 2
+							changed = true
+						if canM[c0] != 0:
+							canM[c0] = 0
+							changed = true
+			for i in covI:   # JS anyMate를 풀어 썼어요
+				if op[i] != 0 or canT[i] == 0: continue
+				var mate := false
+				for n in NB4O[i]:
+					if dugT[n] != 0:
+						var hit := true
+						for z in NB4O[n]:
+							if z != i and (dugT[z] != 0 or (op[z] == 0 and st[z] == 2 and canM[z] == 0 and isC[z] == 0)):
+								hit = false
+								break
+						if hit:
+							mate = true
+							break
+					elif op[n] == 0 and canT[n] != 0 and st[n] != 1:
+						mate = true
+						break
+				if not mate:
+					canT[i] = 0
+					changed = true
 		if twin:
-			var MP := []
-			for i in N:
-				var c = f.cells[i]
-				if isDugM.call(c) or (c.cover != "open" and defM.call(i) and not chunkFloor): MP.append(c)
+			var MP := PackedInt32Array()
+			for i in relM:
+				if dugM[i] != 0 or (op[i] == 0 and st[i] == 2 and canT[i] == 0 and isC[i] == 0 and not chunkFloor): MP.append(i)
 			for p in MP:
-				var on := orthN(f, p.x, p.y)
-				var known = on.filter(func(n): return isDugM.call(n) or (n.cover != "open" and defM.call(idx(n)) and not chunkFloor))
+				var on: PackedInt32Array = NB4O[p]
+				var known := PackedInt32Array()
+				for n in on:
+					if dugM[n] != 0 or (op[n] == 0 and st[n] == 2 and canT[n] == 0 and isC[n] == 0 and not chunkFloor): known.append(n)
 				if known.size() > 0:
 					for n in on:
-						if n.cover != "open" and not _c1_inSame(known, n): noM.call(idx(n))
+						if op[n] == 0 and not known.has(n) and canM[n] != 0:
+							canM[n] = 0
+							changed = true
 				else:
-					var cand = on.filter(func(n): return n.cover != "open" and canM[idx(n)] != 0 and st[idx(n)] != 1)
+					var cand := PackedInt32Array()
+					for n in on:
+						if op[n] == 0 and canM[n] != 0 and st[n] != 1: cand.append(n)
 					if cand.size() == 1:
-						setSt.call(idx(cand[0]), 2)
-						noT.call(idx(cand[0]))
-			for i in N:
-				var c = f.cells[i]
-				if c.cover == "open" or canM[i] == 0: continue
-				if not _c1_anyMate(f, c, false, isDugM, defM, canM, st): noM.call(i)
+						var c0: int = cand[0]
+						if st[c0] == 0:
+							st[c0] = 2
+							changed = true
+						if canT[c0] != 0:
+							canT[c0] = 0
+							changed = true
+			for i in covI:   # JS anyMate(지뢰 짝)를 풀어 썼어요
+				if op[i] != 0 or canM[i] == 0: continue
+				var mate := false
+				for n in NB4O[i]:
+					if dugM[n] != 0:
+						var hit := true
+						for z in NB4O[n]:
+							if z != i and (dugM[z] != 0 or (op[z] == 0 and st[z] == 2 and canT[z] == 0 and isC[z] == 0)):
+								hit = false
+								break
+						if hit:
+							mate = true
+							break
+					elif op[n] == 0 and canM[n] != 0 and st[n] != 1:
+						mate = true
+						break
+				if not mate:
+					canM[i] = 0
+					changed = true
 		# 보물도 지뢰도 될 수 없으면 빈 칸(덩이 층은 덩이일 수 있어 쓰지 않는다)
-		if not chunkFloor:
-			for i in N:
-				if f.cells[i].cover != "open" and st[i] == 0 and canT[i] == 0 and canM[i] == 0: setSt.call(i, 1)
-		for i in N:
+		# JS는 두 번 돌지만 칸마다 따로라 한 번에 돌아요(열린 칸은 st 0, canT·canM 0 그대로라 덮인 칸만)
+		for i in covI:
+			if not chunkFloor and op[i] == 0 and st[i] == 0 and canT[i] == 0 and canM[i] == 0:
+				st[i] = 1
+				changed = true
 			if st[i] == 1:
 				canT[i] = 0
 				canM[i] = 0
 	var out := {"st": st, "canT": canT, "canM": canM, "safe": [], "haz": [], "tre": [], "mine": [], "stairCand": [], "chunk": [], "isC": isC}
-	for i in N:
-		var c = f.cells[i]
-		if c.cover == "open": continue
+	var oSafe: Array = out.safe
+	var oHaz: Array = out.haz
+	var oTre: Array = out.tre
+	var oMine: Array = out.mine
+	for i in covI:
 		if isC[i] != 0:
 			out.chunk.append(i)
 			continue
 		if st[i] == 1:
-			if i != si or stairReach(f): out.safe.append(i)
+			if i != si or stairReach(f): oSafe.append(i)
 		elif st[i] == 2:
-			out.haz.append(i)
-			if canM[i] == 0: out.tre.append(i)
-			elif canT[i] == 0: out.mine.append(i)
+			oHaz.append(i)
+			if canM[i] == 0: oTre.append(i)
+			elif canT[i] == 0: oMine.append(i)
 	out.stairCand = stairCandidates(f, st, opt.get("sleepy"))
 	return out
 
-# JS: known.indexOf(n) < 0 (같은 칸 객체인가)
-func _c1_inSame(arr: Array, x) -> bool:
-	for v in arr:
-		if is_same(v, x): return true
-	return false
-
-# JS의 짝·대각선·지뢰 짝 'any' 검사(.some 콜백은 부작용이 없어 반복문으로 풀었어요)
-# 이 칸의 짝이 될 이웃이 하나라도 있는가. useDiag: 대각선 이웃, 아니면 상하좌우
-func _c1_anyMate(f, c, useDiag: bool, isDug: Callable, defX: Callable, can: Array, st: Array) -> bool:
-	var nbs := diagN(f, c.x, c.y) if useDiag else orthN(f, c.x, c.y)
-	for n in nbs:
-		var hit: bool
-		if isDug.call(n):
-			hit = true
-			var nn := diagN(f, n.x, n.y) if useDiag else orthN(f, n.x, n.y)
-			for z in nn:
-				if not is_same(z, c) and (isDug.call(z) or (z.cover != "open" and defX.call(idx(z)))):
-					hit = false
-					break
-		else:
-			hit = n.cover != "open" and can[idx(n)] != 0 and st[idx(n)] != 1
-		if hit: return true
-	return false
-
-# 무리 광맥(01 9.3): 보물로 확인된 칸 주변에 놓일 수 있는 셋 묶음을 모두 세어 본다.
-# JS와 달리: deduce 안의 trioDeduce 를 멤버 함수로(X: st, canT, chunkFloor, isDugT, defT, setSt, noT, noM)
-func _c1_trioDeduce(f, X: Dictionary) -> void:
-	var st: Array = X.st
-	var canT: Array = X.canT
-	var known := J.fill(N, 0)
+# 무리 광맥(01 9.3): 보물로 확인된 칸 주변에 놓일 수 있는 셋 묶음을 모두 세어 본다. 바뀐 것이 있으면 true
+# JS와 달리: deduce 안의 trioDeduce 를 멤버 함수로. setSt, noT, noM 은 풀어 썼어요
+func _c1_trioDeduce(f, op: PackedByteArray, dugT: PackedByteArray, st: Array, canT: Array, canM: Array, isC: Array, chunkFloor: bool) -> bool:
+	var changed := false
+	var known := PackedByteArray()
+	known.resize(N)
+	known.fill(0)
 	for q in N:
-		var kc = f.cells[q]
-		if X.isDugT.call(kc) or (kc.cover != "open" and X.defT.call(q) and not X.chunkFloor): known[q] = 1
-	var done := J.fill(N, 0)
+		if dugT[q] != 0 or (op[q] == 0 and st[q] == 2 and canM[q] == 0 and isC[q] == 0 and not chunkFloor): known[q] = 1
+	var done := PackedByteArray()
+	done.resize(N)
+	done.fill(0)
 	for q in N:
 		if known[q] == 0 or done[q] != 0: continue
 		# 8칸으로 이어진 확인된 보물은 같은 무리
@@ -1131,16 +1417,17 @@ func _c1_trioDeduce(f, X: Dictionary) -> void:
 		var stack := [q]
 		done[q] = 1
 		while not stack.is_empty():
-			var p = f.cells[stack.pop_back()]
-			for n in neighbors(f, p.x, p.y):
-				var j := idx(n)
+			var p: int = stack.pop_back()
+			for j in NB8[p]:
 				if known[j] != 0 and done[j] == 0:
 					done[j] = 1
 					comp.append(j)
 					stack.append(j)
 		if comp.size() > 3: continue
-		var c0 = f.cells[comp[0]]
-		var Gs = _c1_trioShapes(f, known, st, canT, c0.x, c0.y, false).filter(func(G): return comp.all(func(j): return G.has(j)))
+		var c0: int = comp[0]
+		var Gs := []
+		for G in _c1_trioShapes(op, known, st, canT, CX[c0], CY[c0], false):
+			if comp.all(func(j): return G.has(j)): Gs.append(G)
 		if Gs.is_empty(): continue
 		# 모든 묶음에 드는 칸은 보물, 어느 묶음에도 들지 않는 주변 칸은 보물이 아니다
 		var cnt := {}
@@ -1153,64 +1440,109 @@ func _c1_trioDeduce(f, X: Dictionary) -> void:
 		ckeys.sort()   # JS Object.keys: 정수 키는 오름차순
 		for j in ckeys:
 			if cnt[j] == Gs.size() and known[j] == 0:
-				X.setSt.call(j, 2)
-				X.noM.call(j)
+				if st[j] == 0:
+					st[j] = 2
+					changed = true
+				if canM[j] != 0:
+					canM[j] = 0
+					changed = true
 		var halo := {}
 		for G in Gs:
 			for j in G:
-				var gc = f.cells[j]
-				for n in neighbors(f, gc.x, gc.y): halo[idx(n)] = 1
+				for n in NB8[j]: halo[n] = 1
 		var hkeys = halo.keys()
 		hkeys.sort()
 		for j in hkeys:
-			if not inAny.has(j) and f.cells[j].cover != "open":
+			if not inAny.has(j) and op[j] == 0:
 				# 이 무리가 어떤 묶음이 되든 닿는 칸이면 보물이 아니다
-				var gx = f.cells[j].x
-				var gy = f.cells[j].y
-				if Gs.all(func(G): return G.any(func(g): return cheb(f.cells[g].x, f.cells[g].y, gx, gy) == 1)): X.noT.call(j)
+				var gx: int = CX[j]
+				var gy: int = CY[j]
+				var all_ := true
+				for G in Gs:
+					var any_ := false
+					for g in G:
+						if maxi(absi(CX[g] - gx), absi(CY[g] - gy)) == 1:
+							any_ = true
+							break
+					if not any_:
+						all_ = false
+						break
+				if all_ and canT[j] != 0:
+					canT[j] = 0
+					changed = true
 	# 아직 모르는 칸: 그 칸을 품는 셋 묶음이 하나도 안 되면 보물이 아니다
 	for q in N:
-		var uc = f.cells[q]
-		if uc.cover == "open" or canT[q] == 0 or known[q] != 0: continue
-		if _c1_trioShapes(f, known, st, canT, uc.x, uc.y, true).is_empty(): X.noT.call(q)
+		if op[q] != 0 or canT[q] == 0 or known[q] != 0: continue
+		if not _c1_trioAny(op, known, st, canT, CX[q], CY[q]):
+			canT[q] = 0
+			changed = true
+	return changed
 
-func _c1_trioMaybe(f, st: Array, canT: Array, j) -> bool:
-	var z = f.cells[j]
-	return z.cover != "open" and canT[j] != 0 and st[j] != 1
+# 빠르게: JS trioShapes(cx, cy, true).length > 0 을 배열을 만들지 않고(묶음 세 칸은 지역 변수로)
+func _c1_trioAny(op: PackedByteArray, known: PackedByteArray, st: Array, canT: Array, cx: int, cy: int) -> bool:
+	for s in TROMINO.size():
+		var T: Array = TROMINO[s]
+		for k in 3:
+			var ox: int = cx - T[k][0]
+			var oy: int = cy - T[k][1]
+			var g0 := -1
+			var g1 := -1
+			var g2 := -1
+			var ok := true
+			for e in 3:
+				var gx: int = ox + T[e][0]
+				var gy: int = oy + T[e][1]
+				if not (gx >= 0 and gy >= 0 and gx < W and gy < H):
+					ok = false
+					break
+				var gj: int = gy * W + gx
+				if known[gj] == 0 and not (op[gj] == 0 and canT[gj] != 0 and st[gj] != 1):   # JS trioMaybe
+					ok = false
+					break
+				if e == 0: g0 = gj
+				elif e == 1: g1 = gj
+				else: g2 = gj
+			if not ok: continue
+			for gj in [g0, g1, g2]:
+				for hj in NB8[gj]:
+					if known[hj] != 0 and hj != g0 and hj != g1 and hj != g2:
+						ok = false
+						break
+				if not ok: break
+			if ok: return true
+	return false
 
-# (cx, cy)를 품는 셋 묶음 가운데 지금 정보와 어긋나지 않는 것(one이면 하나만 찾고 멈춤)
-func _c1_trioShapes(f, known: Array, st: Array, canT: Array, cx, cy, one) -> Array:
+# (cx, cy)를 품는 셋 묶음 가운데 지금 정보와 어긋나지 않는 것(one이면 하나만 찾고 멈춤). 묶음은 칸 번호 배열
+func _c1_trioShapes(op: PackedByteArray, known: PackedByteArray, st: Array, canT: Array, cx: int, cy: int, one: bool) -> Array:
 	var out := []
 	for s in TROMINO.size():
+		var T: Array = TROMINO[s]
 		for k in 3:
-			var ox = cx - TROMINO[s][k][0]
-			var oy = cy - TROMINO[s][k][1]
+			var ox: int = cx - T[k][0]
+			var oy: int = cy - T[k][1]
 			var G := []
 			var ok := true
 			var e := 0
 			while e < 3 and ok:
-				var gx = ox + TROMINO[s][e][0]
-				var gy = oy + TROMINO[s][e][1]
-				if not inB(gx, gy): ok = false
+				var gx: int = ox + T[e][0]
+				var gy: int = oy + T[e][1]
+				if not (gx >= 0 and gy >= 0 and gx < W and gy < H): ok = false
 				else:
-					var gj = gy * W + gx
-					if known[gj] == 0 and not _c1_trioMaybe(f, st, canT, gj): ok = false
+					var gj: int = gy * W + gx
+					if known[gj] == 0 and not (op[gj] == 0 and canT[gj] != 0 and st[gj] != 1): ok = false   # JS trioMaybe
 					else: G.append(gj)
 				e += 1
 			if not ok: continue
 			e = 0
 			while e < 3 and ok:
-				var gc = f.cells[G[e]]
-				var nb := neighbors(f, gc.x, gc.y)
-				for h in nb.size():
-					var hj := idx(nb[h])
+				for hj in NB8[G[e]]:
 					if known[hj] != 0 and not G.has(hj):
 						ok = false
 						break
 				e += 1
 			if ok:
 				out.append(G)
-				if J.t(one): return out
+				if one: return out
 	return out
 
 # 처음부터 보이는 계단(stairShown): 아직 안 연 계단 칸 번호, 없으면 -1. 첫 판 지하 3층의 막힌 계단은 보이지 않아요
@@ -1328,22 +1660,28 @@ func cloneFloor(f):
 
 func simOpen(f, c) -> void:
 	c.cover = "open"
-	if J.t(c.haz):
+	if c.haz:
 		c.removed = true
 		simChainAround(f, c)
 		return
-	if numAt(f, c) == 0: simChain(f, c)
+	if _c1_numI(f.cells, c.y * W + c.x) == 0: simChain(f, c)
 
 func simChainAround(f, c) -> void:
-	for n in neighbors(f, c.x, c.y):
-		if n.cover == "open" and numAt(f, n) == 0: simChain(f, n)
+	var cells: Array = f.cells
+	for j in NB8[c.y * W + c.x]:
+		if cells[j].cover == "open" and _c1_numI(cells, j) == 0: simChain(f, cells[j])
 
+# 빠르게: 칸 번호 줄(앞에서부터 꺼내는 차례는 JS q.shift() 그대로)
 func simChain(f, src) -> void:
-	var q := [src]
-	while not q.is_empty():
-		var c = q.pop_front()
-		if numAt(f, c) != 0: continue
-		for n in neighbors(f, c.x, c.y):
-			if n.cover != "open" and not liveHaz(n) and not J.t(n.stair):
+	var cells: Array = f.cells
+	var q := PackedInt32Array([src.y * W + src.x])
+	var qi := 0
+	while qi < q.size():
+		var ci: int = q[qi]
+		qi += 1
+		if _c1_numI(cells, ci) != 0: continue
+		for j in NB8[ci]:
+			var n = cells[j]
+			if n.cover != "open" and not (n.haz and not n.removed) and not n.stair:
 				n.cover = "open"
-				q.append(n)
+				q.append(j)

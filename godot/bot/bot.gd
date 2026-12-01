@@ -40,9 +40,42 @@ var safeOnFloor = 0
 var floorCandle0 = 0
 var useRule := false
 var left := false
+var W := 0   # 빠르게: 판 너비(칸 번호 = y * W + x)
+
+# ---------- 빠르게(godot/PORTING.md '속도') ----------
+# JS의 neighbors(...).some/filter(...) 를 람다 없이 칸 번호 표(Core.NB8)로 풀어 쓴 도우미. 이웃 차례는 Core.neighbors 와 같아요
+func _nb(c) -> PackedInt32Array:   # 칸 c 둘레 8칸 번호
+	return Core.NB8[c.y * W + c.x]
+
+func _anyOpenNb(f, c) -> bool:   # neighbors(c).some(n => n.cover === 'open')
+	var cells: Array = f.cells
+	for j in _nb(c):
+		if cells[j].cover == "open": return true
+	return false
+
+func _anyCovNb(f, c) -> bool:   # neighbors(c).some(n => n.cover !== 'open')
+	var cells: Array = f.cells
+	for j in _nb(c):
+		if cells[j].cover != "open": return true
+	return false
+
+func _covNbStNot(f, c, st: Array, v: int) -> int:   # neighbors(c).filter(n => n.cover !== 'open' && D.st[idx(n)] !== v).length
+	var cells: Array = f.cells
+	var k := 0
+	for j in _nb(c):
+		if cells[j].cover != "open" and st[j] != v: k += 1
+	return k
+
+func _covNbStIs(f, c, st: Array, v: int) -> int:   # neighbors(c).filter(n => n.cover !== 'open' && D.st[idx(n)] === v).length
+	var cells: Array = f.cells
+	var k := 0
+	for j in _nb(c):
+		if cells[j].cover != "open" and st[j] == v: k += 1
+	return k
 
 func _init(env_, opts = null) -> void:
 	env = env_; Core = env_; CONFIG = env_.CONFIG
+	W = int(CONFIG.W)
 	var pol: Dictionary = POLICY[J.or2(opts.get("policy") if opts != null else null, "normal")]
 	o = J.assign({"spend": true, "lazy": false, "fizzleProbe": false, "buyList": null}, [pol, opts if opts != null else {}])
 	o.thr = J.assign({}, [pol.thr, J.or2(opts.get("thr") if opts != null else null, {})])
@@ -255,7 +288,7 @@ func step(run) -> bool:
 	var D = deduce(run)
 	var tre := []   # D.tre.map(cell).filter(c => ok(c) && reach(c)). 바랜 O는 아직 닿을 수 없는 곳에 있을 수 있어요
 	for c in _cells(f, D.tre):
-		if _ok(c) and Core.neighbors(f, c.x, c.y).any(func(n): return n.cover == "open"): tre.append(c)
+		if _ok(c) and _anyOpenNb(f, c): tre.append(c)
 	var mines := _cells(f, D.mine).filter(func(c): return _ok(c))
 	var chunkHere: bool = f.get("chunk") != null and not J.t(f.chunk.done)
 	var chunkFloor: bool = chunkHere and not J.t(CONFIG.features.get("chunkShown"))   # 덩이 자리를 모르면 X·발파를 쓰지 않는다
@@ -332,7 +365,7 @@ func step(run) -> bool:
 		for c in unk:
 			var p = pTreasure(run, D, c)
 			if p > ft: continue
-			var v: int = Core.neighbors(f, c.x, c.y).filter(func(n): return n.cover != "open" and D.st[Core.idx(n)] != 2).size()
+			var v: int = _covNbStNot(f, c, D.st, 2)
 			if v < J.or2(o.get("fireMinOpen"), 1): continue
 			if p < bp or (p == bp and v > bv): bp = p; bv = v; best = c
 		if best != null and _okr(Core.approach(run, best.x, best.y)):
@@ -348,11 +381,20 @@ func step(run) -> bool:
 	if not chunkFloor and d.candle >= Core.igniteCost(run) + nextCost and not J.t(o.lazy) and not (rush and stairKnown):
 		var best = null
 		var bv = 0
+		var cellsF: Array = f.cells
+		var Dst: Array = D.st
+		var Dtre: Array = D.tre
+		var Dmine: Array = D.mine
 		for mc in mines:
-			var nb: Array = Core.neighbors(f, mc.x, mc.y)
-			var openable: int = nb.filter(func(n): return n.cover != "open" and D.st[Core.idx(n)] != 2).size()
-			var hurtT: int = nb.filter(func(n): return n.cover != "open" and J.indexOf(D.tre, Core.idx(n)) >= 0).size()
-			var v: int = openable - hurtT * 3 + nb.filter(func(n): return n.cover != "open" and J.indexOf(D.mine, Core.idx(n)) >= 0).size()
+			var openable := 0
+			var hurtT := 0
+			var mineN := 0
+			for j in _nb(mc):
+				if cellsF[j].cover == "open": continue
+				if Dst[j] != 2: openable += 1
+				if Dtre.has(j): hurtT += 1
+				if Dmine.has(j): mineN += 1
+			var v: int = openable - hurtT * 3 + mineN
 			if v > bv: bv = v; best = mc
 		if best != null and bv >= o.blastMinOpen:
 			if _okr(Core.approach(run, best.x, best.y)):
@@ -380,7 +422,7 @@ func step(run) -> bool:
 			_triedAdd(ch.c)
 	# 4) 정보가 되는 안전 칸(계단을 찾은 뒤에는 층마다 상한)
 	var safe := _cells(f, D.safe).filter(func(c): return _ok(c))
-	var informative := safe.filter(func(c): return Core.neighbors(f, c.x, c.y).any(func(n): return n.cover != "open" and D.st[Core.idx(n)] != 1))
+	var informative := safe.filter(func(c): return _covNbStNot(f, c, D.st, 1) > 0)
 	var sc := informative.filter(func(c): return J.indexOf(D.stairCand, Core.idx(c)) >= 0)
 	if not overBudget and (sc.size() or informative.size()) and d.candle >= cost + reserve:
 		if stairKnown: safeOnFloor += 1
@@ -390,7 +432,7 @@ func step(run) -> bool:
 			var bv = -1e9
 			var sw := 1 if (J.t(CONFIG.stairShown) and f.get("stair") != null and not J.t(f.stair.get("blocked"))) else 0   # 계단이 보이면 계단 쪽으로 여는 칸을 고른다
 			for c in informative:
-				var v = Core.neighbors(f, c.x, c.y).filter(func(n): return n.cover != "open" and D.st[Core.idx(n)] == 0).size() * 2 - dist(run, c) * 0.25 - (Core.cheb(c.x, c.y, f.stair.x, f.stair.y) * sw if sw else 0)
+				var v = _covNbStIs(f, c, D.st, 0) * 2 - dist(run, c) * 0.25 - (Core.cheb(c.x, c.y, f.stair.x, f.stair.y) * sw if sw else 0)
 				if v > bv: bv = v; best = c
 			return dig(run, best, "safeDigs")
 		return dig(run, nearest(run, informative), "safeDigs")
@@ -414,7 +456,7 @@ func step(run) -> bool:
 		# 내려갈 촛불이 없으면 남은 촛불로 이 층에서 건다
 		g = _gamble(run, D, unk, cost, reserve, osk, thr(run))
 		if g != null: return dig(run, g, "gambles")
-		var rest := safe.filter(func(c): return Core.neighbors(f, c.x, c.y).any(func(n): return n.cover != "open"))
+		var rest := safe.filter(func(c): return _anyCovNb(f, c))
 		if rest.size() and d.candle >= cost: return dig(run, nearest(run, rest), "safeDigs")
 	else:
 		var cands := _cells(f, D.stairCand).filter(func(c): return _ok(c))
@@ -423,7 +465,10 @@ func step(run) -> bool:
 		if front.size() and d.candle >= cost:
 			var sdOn: bool = J.t(CONFIG.stairShown) and f.get("stair") != null and not J.t(f.stair.get("blocked"))
 			var sd := func(c): return Core.cheb(c.x, c.y, f.stair.x, f.stair.y) * 0.01 if sdOn else 0   # 같은 위험이면 계단에 가까운 칸
-			J.sort(front, func(a, b): return (pHaz(run, D, a) + sd.call(a)) - (pHaz(run, D, b) + sd.call(b)))
+			# JS와 달리(빠르게): 비교마다 pHaz를 다시 세지 않고 칸마다 한 번 센 값(같은 값)으로 정렬해요
+			var key := {}
+			for c in front: key[c.y * W + c.x] = pHaz(run, D, c) + sd.call(c)
+			J.sort(front, func(a, b): return key[a.y * W + a.x] - key[b.y * W + b.x])
 			var c = front[0]
 			var ph = pHaz(run, D, c)
 			if d.probes > 0 and d.candle >= 3 and ph > 0.15 and c.probe == null:
@@ -444,31 +489,53 @@ func chordTarget(run, D):
 	var f = run.d.floor
 	var best = null
 	var bv = 0
-	for c in f.cells:
+	var cells: Array = f.cells
+	var st: Array = D.st
+	var isC = D.get("isC")
+	for c in cells:
 		if c.cover != "open" or (J.t(c.haz) and not J.t(c.removed)) or _triedHas(c): continue
 		var n = Core.numAt(f, c)
 		if not J.t(n): continue
-		var cov: Array = Core.neighbors(f, c.x, c.y).filter(func(q): return q.cover != "open")
-		var haz := cov.filter(func(q): return D.st[Core.idx(q)] == 2)
-		var safe := cov.filter(func(q): return D.st[Core.idx(q)] == 1 and not J.t(q.mark) and not _triedHas(q))
-		if haz.size() != n or safe.size() < 2 or haz.any(func(q): return D.get("isC") != null and J.t(D.isC[Core.idx(q)])): continue
-		var v = safe.size() * 2 - dist(run, c) * 0.25
+		var haz := []   # 덮인 이웃 가운데 위험(JS cov.filter(...))
+		var nSafe := 0
+		var hazC := false   # 위험 가운데 덩이 칸이 있는가
+		for j in _nb(c):
+			var q = cells[j]
+			if q.cover == "open": continue
+			if st[j] == 2:
+				haz.append(q)
+				if isC != null and J.t(isC[j]): hazC = true
+			elif st[j] == 1 and not J.t(q.mark) and not _triedHas(q): nSafe += 1
+		if haz.size() != n or nSafe < 2 or hazC: continue
+		var v = nSafe * 2 - dist(run, c) * 0.25
 		if v > bv: bv = v; best = {"c": c, "haz": haz}
 	return best
 
 func frontier(run, D) -> Array:
 	var f = run.d.floor
-	return f.cells.filter(func(c): return c.cover != "open" and D.st[Core.idx(c)] == 0 and Core.neighbors(f, c.x, c.y).any(func(n): return n.cover == "open"))
+	var out := []
+	var cells: Array = f.cells
+	var st: Array = D.st
+	for i in cells.size():
+		var c = cells[i]
+		if c.cover != "open" and st[i] == 0 and _anyOpenNb(f, c): out.append(c)
+	return out
 
 func pHaz(run, D, c):
 	var f = run.d.floor
 	if J.eq(c.probe, "safe"): return 0.5
 	var p = 0.12
-	for n in Core.neighbors(f, c.x, c.y):
+	var cells: Array = f.cells
+	var st: Array = D.st
+	for nj in _nb(c):
+		var n = cells[nj]
 		if n.cover != "open": continue
-		var U: Array = Core.neighbors(f, n.x, n.y).filter(func(z): return z.cover != "open")
-		var h: int = U.filter(func(z): return D.st[Core.idx(z)] == 2).size()
-		var u: int = U.filter(func(z): return D.st[Core.idx(z)] == 0).size()
+		var h := 0
+		var u := 0
+		for zj in _nb(n):
+			if cells[zj].cover == "open": continue
+			if st[zj] == 2: h += 1
+			elif st[zj] == 0: u += 1
 		if u: p = max(p, J.div(Core.numAt(f, n) - h, u))
 	return p
 
@@ -517,40 +584,64 @@ func pTreasure(run, D, c):
 	if not D.canT[i]: return 0
 	if J.eq(c.probe, "safe") or J.t(c.fizzle): return 1
 	var p = floorCounts(run, D).base
+	if not useRule and not _lensNear(f, c): return p   # 빠르게: 아래는 모두 광맥 규칙이나 감정 렌즈 점이 있을 때만 값을 바꿔요
+	var cells: Array = f.cells
+	var st: Array = D.st
+	var canT: Array = D.canT
+	var canM: Array = D.canM
 	if useRule and J.eq(f.rule, "tally"):
 		var k = Core.tallyRow(f, c.y)
 		var n := 0
 		for x in range(int(CONFIG.W)):
-			var z = Core.cellAt(f, x, c.y)
-			var j = Core.idx(z)
-			if z.cover != "open" and D.canT[j] and D.st[j] != 1: n += 1
+			var j: int = c.y * W + x
+			if cells[j].cover != "open" and canT[j] and st[j] != 1: n += 1
 		if n: p = min(0.95, J.div(k, n))
+	# JS ...filter(z => z.cover !== 'open' && D.canT[idx(z)] && D.st[idx(z)] !== 1).length 들을 칸 번호로 셌어요
 	if useRule and J.eq(f.rule, "pair"):
-		for n in Core.orthN(f, c.x, c.y):
+		for nj in Core.NB4O[i]:
+			var n = cells[nj]
 			if n.cover == "open" and J.t(n.removed) and J.eq(n.haz, "treasure"):
-				var k: int = Core.orthN(f, n.x, n.y).filter(func(z): return z.cover != "open" and D.canT[Core.idx(z)] and D.st[Core.idx(z)] != 1).size()
+				var k := _cntCan(cells, Core.NB4O[nj], canT, st)
 				if k: p = max(p, J.div(1, k))
 	if useRule and J.eq(f.rule, "diag"):   # 대각선 광맥: 짝 광맥을 대각선으로 돌린 꼴
-		for n in Core.diagN(f, c.x, c.y):
+		for nj in Core.NB4D[i]:
+			var n = cells[nj]
 			if n.cover == "open" and J.t(n.removed) and J.eq(n.haz, "treasure"):
-				var k: int = Core.diagN(f, n.x, n.y).filter(func(z): return z.cover != "open" and D.canT[Core.idx(z)] and D.st[Core.idx(z)] != 1).size()
+				var k := _cntCan(cells, Core.NB4D[nj], canT, st)
 				if k: p = max(p, J.div(1, k))
 	if useRule and J.eq(f.rule, "trio"):   # 무리 광맥: 캔 보물 옆에 같은 무리가 또 있다
-		for n in Core.orthN(f, c.x, c.y):
+		for nj in Core.NB4O[i]:
+			var n = cells[nj]
 			if n.cover == "open" and J.t(n.removed) and J.eq(n.haz, "treasure"):
-				var k: int = Core.orthN(f, n.x, n.y).filter(func(z): return z.cover != "open" and D.canT[Core.idx(z)] and D.st[Core.idx(z)] != 1).size()
+				var k := _cntCan(cells, Core.NB4O[nj], canT, st)
 				if k: p = max(p, min(0.9, J.div(1, k)))
 	if useRule and (J.eq(f.rule, "minepair") or J.t(f.get("twin"))):
-		for n in Core.orthN(f, c.x, c.y):
+		for nj in Core.NB4O[i]:
+			var n = cells[nj]
 			if n.cover == "open" and J.t(n.removed) and J.eq(n.haz, "mine"):
-				var k: int = Core.orthN(f, n.x, n.y).filter(func(z): return z.cover != "open" and D.canM[Core.idx(z)] and D.st[Core.idx(z)] != 1).size()
+				var k := _cntCan(cells, Core.NB4O[nj], canM, st)
 				if k: p = min(p, 1 - J.div(1, k))
 	# 감정 렌즈 점: 그 숫자의 위험 칸 중 하나 이상이 보물
-	for n in Core.neighbors(f, c.x, c.y):
+	for nj in Core.NB8[i]:
+		var n = cells[nj]
 		if n.cover == "open" and J.t(n.lens):
-			var k: int = Core.neighbors(f, n.x, n.y).filter(func(z): return z.cover != "open" and D.canT[Core.idx(z)] and D.st[Core.idx(z)] == 2).size()
+			var k := 0
+			for zj in Core.NB8[nj]:
+				if cells[zj].cover != "open" and canT[zj] and st[zj] == 2: k += 1
 			if k: p = max(p, min(0.9, J.div(1, k)))
 	return p
+
+func _cntCan(cells: Array, nb: PackedInt32Array, can: Array, st: Array) -> int:   # 덮였고 can 이고 안전이 아닌 칸 수
+	var k := 0
+	for zj in nb:
+		if cells[zj].cover != "open" and can[zj] and st[zj] != 1: k += 1
+	return k
+
+func _lensNear(f, c) -> bool:   # 둘레에 감정 렌즈 점(열린 칸의 lens)이 있는가
+	var cells: Array = f.cells
+	for j in _nb(c):
+		if cells[j].cover == "open" and J.t(cells[j].lens): return true
+	return false
 
 func chunkTarget(run, D):
 	var f = run.d.floor
