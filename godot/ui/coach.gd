@@ -10,6 +10,8 @@ extends Control
 const BOARD_WRAP := Rect2(40, 60, 728, 536)   # 웹 #boardWrap(판 + 테두리)
 const DIM := Color(8 / 255.0, 6 / 255.0, 12 / 255.0, 0.72)
 const BOX_BG := Color("#2a2418")
+const INNER := Color("#3a2608")               # #coachBox 안쪽 테
+const SHADOW := Color(5 / 255.0, 4 / 255.0, 8 / 255.0, 0.6)
 const PREV := Color("#7fd17f")
 const PAPER := Color("#efe7d6")
 const PAPER_INK := Color("#1a120b")
@@ -24,7 +26,9 @@ var _key := ""          # 지금 그려 둔 안내(바뀔 때만 다시 만들�
 var _place = null       # 둘러보기·처음 만나는 장면: 밝힐 자리 {kind:"el"|"cell"|"board", id, cell}
 var _box: Control = null
 var _dims: Array = []
-var _frame: Panel = null
+var _frame: Control = null
+var _gr_retry := 0      # 낙서가 열림 연출을 기다리면 이 시각에 다시 봐요
+var _box_x := 0.0       # 흔들기 전 상자 자리
 
 func setup(main) -> void:
 	m = main
@@ -38,7 +42,7 @@ func setup(main) -> void:
 func state():
 	if m == null: return null
 	var run = m.run
-	if run == null or J.t(m.ui.get("title")) or J.t(run.get("practice")) or run.phase != "mine" or run.get("d") == null or run.d.get("floor") == null: return null
+	if run == null or J.t(m.ui.get("title")) or run.phase != "mine" or run.get("d") == null or run.d.get("floor") == null: return null
 	_scan(run)
 	var t = _tut_state(run)
 	if t != null: return t
@@ -180,6 +184,7 @@ func nudge(step) -> void:   # JS coachNudge(판 위). 갈림길은 hud 가 ui.fo
 		"blast": t = T.blastNudge
 		_: t = T.nudge
 	m.ui.coachNudge = t
+	m.ui.coachShakeAt = Time.get_ticks_msec()
 	sync()
 
 func tour_next() -> void:   # JS coachTourNext
@@ -233,6 +238,7 @@ func bubble(key: String, text, anchor: Dictionary) -> void:   # JS bubble: 말�
 
 # 규칙이 남긴 일(run.fx) 가운데 처음 만나는 장면을 띄우는 것(hud._drain_fx 가 하나씩 넘겨요)
 func on_fx(e) -> void:
+	if m.fx != null and m.fx.has_method("push"): m.fx.push(e)   # 연출(날아가는 글·흔들림)은 fx.gd 가 띄워요
 	var run = m.run
 	if run == null or run.get("d") == null: return
 	var core = m.core
@@ -289,8 +295,11 @@ func _scan(run) -> void:
 					bubble("gold", core.TEXT.bubbles.gold, {"el": "sign"})
 					break
 
-func _gr_visible(f, gr) -> bool:   # JS graffitiVisible(01 16.3). 열림 연출이 없어서 연쇄 기다림은 빼요
+func _gr_visible(f, gr) -> bool:   # JS graffitiVisible(01 16.3). 연쇄 열림이 그 자리에 닿은 뒤에 보여요
 	var core = m.core
+	var pend: Dictionary = Fx.anim(m).pend
+	var BW: int = int(core.CONFIG.W)
+	var now := Time.get_ticks_msec()
 	if gr.get("after") == "mine":
 		var gm = gr.get("mine")
 		if gm != null:
@@ -300,11 +309,23 @@ func _gr_visible(f, gr) -> bool:   # JS graffitiVisible(01 16.3). 열림 연출�
 	var w = gr.get("watch")
 	if w != null:
 		for q in w:
-			if not core.neighbors(f, q[0], q[1]).any(func(n): return n.cover == "open"): return false
+			if not core.neighbors(f, q[0], q[1]).any(func(n): return n.cover == "open" and not (pend.has(int(n.y) * BW + int(n.x)) and now < float(pend[int(n.y) * BW + int(n.x)].t) + float(core.CONFIG.fx.openAnimMs))):
+				_wait_pend(pend)
+				return false
 	if J.t(gr.get("stairWall")):
 		var st = f.get("stair")
 		if not (st != null and (J.t(st.get("found")) or J.t(core.CONFIG.get("stairShown")))): return false
+	var p = pend.get(int(gr.y) * BW + int(gr.x))
+	if p != null and now < float(p.t):
+		_wait_pend(pend)
+		return false
 	return true
+
+# 낙서가 연쇄 열림을 기다리는 중: 열림이 끝나면 다시 봐요(웹은 매 프레임 봐요)
+func _wait_pend(pend: Dictionary) -> void:
+	var last := 0.0
+	for k in pend: last = max(last, float(pend[k].t))
+	_gr_retry = max(_gr_retry, int(last) + int(m.core.CONFIG.fx.openAnimMs) + 20)
 
 func _teach_here(key: String, text, near: Dictionary) -> void:   # JS teachHere
 	var run = m.run
@@ -422,21 +443,23 @@ func _build_event(ev) -> void:   # 처음 만나는 장면: 그 요소나 칸만
 	var T = m.core.TEXT.coach
 	if J.t(ev.get("paper")):   # 곽 씨의 낙서: 화면 가운데 쪽지, 닫으면 끝
 		_add_dim(Rect2(0, 0, 1280, 720))
-		var p := PanelContainer.new()
-		var s := Kit.box(PAPER, Color("#5a3d28"), 3)
-		s.content_margin_left = 28; s.content_margin_right = 28; s.content_margin_top = 22; s.content_margin_bottom = 22
-		s.shadow_color = Kit.INK
-		s.shadow_offset = Vector2(6, 6)
-		s.shadow_size = 1
-		p.add_theme_stylebox_override("panel", s)
-		p.position = Vector2(340, 190)
-		p.custom_minimum_size.x = 600
-		var txt := Kit.para(String(ev.text), 544, 20, PAPER_INK)
+		var txt := Kit.para(String(ev.text), 544, 20, PAPER_INK)   # .pnText: 20px, 줄 30px, 굵게
 		txt.add_theme_font_override("font", Kit.bold_font())
+		txt.add_theme_constant_override("line_spacing", 6)
 		var fill := Control.new(); fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var ok := Kit.button(String(T.close), func(): _event_ok(ev))
 		ok.name = "CoachNext"
-		p.add_child(Kit.vbox([Kit.label(String(J.or2(ev.get("who"), T.note)), 14, PAPER_WHO, true), txt, Kit.hbox([fill, ok])], 18))
+		var who := Kit.label(String(J.or2(ev.get("who"), T.note)), 14, PAPER_WHO, true)   # .pnWho
+		var body := Kit.vbox([who, txt, Kit.hbox([fill, ok])], 0)
+		body.add_theme_constant_override("separation", 10)
+		var gap := Control.new(); gap.custom_minimum_size.y = 8   # .coachNext margin-top 18
+		body.add_child(gap)
+		body.move_child(gap, 2)
+		# 종이 쪽지(#coachBox.paperNote): 3px 갈색 테, 안쪽 2px 밝은 테, 8px 먹색 그림자
+		var p := framed(body, PAPER, Color("#5a3d28"), Color("#c9b49c"), Vector2(28, 22), Vector2(8, 8), Kit.INK, 3)
+		p.position = Vector2(340, 190)
+		p.custom_minimum_size.x = 600
+		p.set_meta("paper", true)
 		_box = p
 		add_child(p)
 		return
@@ -456,14 +479,7 @@ func _build_event(ev) -> void:   # 처음 만나는 장면: 그 요소나 칸만
 
 func _make_spot() -> void:   # 밝힐 자리 둘레 어둠 넷 + 금빛 테
 	for i in 4: _add_dim(Rect2())
-	_frame = Panel.new()
-	var fs := StyleBoxFlat.new()
-	fs.bg_color = Color(0, 0, 0, 0)
-	fs.border_color = Kit.ACC
-	fs.set_border_width_all(2)
-	fs.shadow_color = Color(1, 0.82, 0.35, 0.25)
-	fs.shadow_size = 3
-	_frame.add_theme_stylebox_override("panel", fs)
+	_frame = SpotFrame.new()
 	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_frame)
 
@@ -483,6 +499,8 @@ func _place_now() -> void:
 	if (L + R) / 2.0 > 640: _box.position = Vector2(max(20.0, L - 476), min(600.0, max(20.0, Tp)))
 	else: _box.position = Vector2(min(800.0, max(20.0, L)), min(600.0, B + 12))
 	if _box.position.y + _box.size.y > 716: _box.position.y = max(4.0, 716 - _box.size.y)   # 화면 아래로 넘치지 않게
+	_box_x = _box.position.x
+	_box.position.x += _shake_now()
 
 func _place_rect() -> Rect2:
 	match String(_place.kind):
@@ -501,8 +519,26 @@ func _set_rect(c: Control, r: Rect2) -> void:
 
 func _process(_dt: float) -> void:
 	if m == null: return
+	if _gr_retry > 0 and Time.get_ticks_msec() >= _gr_retry:   # 연쇄 열림이 끝나 낙서가 보일 때가 됐어요
+		_gr_retry = 0
+		if m.run != null and m.run.phase == "mine":
+			m.refresh()
+			return
 	if _key == "done" and Time.get_ticks_msec() - int(J.or2(m.ui.get("coachDoneAt"), 0)) >= DONE_MS: sync()
 	elif _place != null: _place_now()
+	elif _box != null and _box.get_parent() == self and not J.t(_box.get_meta("paper", false)): _box.position.x = _box_x + _shake_now()
+
+func _shake_now() -> float:   # 잘못 누르면 상자가 좌우로(웹 coachShake 0.25s)
+	var at = m.ui.get("coachShakeAt") if m != null else null
+	if at == null: return 0.0
+	return shake_dx((Time.get_ticks_msec() - int(at)) / 250.0)
+
+# @keyframes coachShake { 25% { translateX(-4px) } 75% { translateX(4px) } }
+static func shake_dx(k: float) -> float:
+	if k <= 0.0 or k >= 1.0: return 0.0
+	if k < 0.25: return -4.0 * k / 0.25
+	if k < 0.75: return -4.0 + 8.0 * (k - 0.25) / 0.5
+	return 4.0 - 4.0 * (k - 0.75) / 0.25
 
 # ---------- 모양 ----------
 func _add_dim(r: Rect2) -> void:   # 누름을 막는 어둠
@@ -514,14 +550,36 @@ func _add_dim(r: Rect2) -> void:   # 누름을 막는 어둠
 	_dims.append(d)
 
 func _bottom_box(content: Control, line: Color) -> PanelContainer:   # 웹 #coachBox: (40, 616) 728 너비
-	var p := PanelContainer.new()
-	var s := Kit.box(BOX_BG, line, 2)
-	s.content_margin_left = 14; s.content_margin_right = 14; s.content_margin_top = 10; s.content_margin_bottom = 10
-	p.add_theme_stylebox_override("panel", s)
+	var p := framed(content, BOX_BG, line, INNER, Vector2(14, 10), Vector2(6, 6), SHADOW)
 	p.position = Vector2(40, 616)
+	_box_x = 40.0
 	p.custom_minimum_size.x = 728
 	p.mouse_filter = Control.MOUSE_FILTER_STOP
-	p.add_child(content)
+	return p
+
+# 테 두 겹 상자: 바깥 테(line) 안쪽에 한 겹 더(inner), 아래·오른쪽으로 딱 떨어지는 그림자(웹 box-shadow inset 2px + 6px 6px 0)
+static func framed(content: Control, bg: Color, line: Color, inner: Color, pad: Vector2, shadow_off: Vector2, shadow_col: Color, line_w: int = 2) -> PanelContainer:
+	var p := PanelContainer.new()
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = line
+	s.set_border_width_all(line_w)
+	s.set_content_margin_all(0)
+	s.shadow_color = shadow_col
+	s.shadow_offset = shadow_off
+	s.shadow_size = 1
+	p.add_theme_stylebox_override("panel", s)
+	var q := PanelContainer.new()
+	var s2 := StyleBoxFlat.new()
+	s2.bg_color = Color(0, 0, 0, 0)
+	s2.border_color = inner
+	s2.set_border_width_all(2)
+	s2.content_margin_left = pad.x; s2.content_margin_right = pad.x   # 웹 padding 은 바깥 테 안쪽부터(안쪽 테는 그 위에 겹쳐요)
+	s2.content_margin_top = pad.y; s2.content_margin_bottom = pad.y
+	q.add_theme_stylebox_override("panel", s2)
+	q.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	q.add_child(content)
+	p.add_child(q)
 	return p
 
 func _side_box(content: Control, w: float) -> PanelContainer:   # 둘러보기 상자(웹 #coachBox.tour)
@@ -619,13 +677,9 @@ static func screen_box(m, sc) -> Control:
 	var T = m.core.TEXT.coach
 	var nudged: bool = J.t(m.ui.get("screenNudge"))
 	m.ui.screenNudge = false   # 다음에 다시 그리면 본래 말로
-	var p := PanelContainer.new()
-	var s := Kit.box(BOX_BG, Kit.ACC, 2)
-	s.content_margin_left = 14; s.content_margin_right = 14; s.content_margin_top = 10; s.content_margin_bottom = 10
-	p.add_theme_stylebox_override("panel", s)
-	p.name = "ScreenCoach"
 	var v := Kit.hbox([], 12)   # 창 높이를 덜 먹게 '다음' 단추는 글 옆에
-	var txt := Kit.rich("[b][color=#ffd25a]" + _e(T.who) + "[/color]  " + _e(T.screenNudge if nudged else T[sc.key]) + "[/b]", 560, 15)
+	var txt := Kit.rich("[b][color=#ffd25a]" + _e(T.who) + "[/color]  " + _e(T.screenNudge if nudged else T[sc.key]) + "[/b]", 560, 15)   # .forkCoach: 15px, 굵게
+	txt.add_theme_constant_override("line_separation", 4)
 	txt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_child(txt)
 	if sc.get("next") != null:
@@ -637,10 +691,55 @@ static func screen_box(m, sc) -> Control:
 		nb.name = "CoachNextS"
 		nb.size_flags_vertical = Control.SIZE_SHRINK_END
 		v.add_child(nb)
-	p.add_child(v)
-	return p
+	var p := framed(v, BOX_BG, Kit.ACC, INNER, Vector2(14, 10), Vector2(6, 6), SHADOW)
+	# 잘못 누르면 상자가 좌우로 흔들려요(웹 .forkCoach.shake). 창 안 줄 칸이 자리를 정하니 상자는 빈 틀 안에서 움직여요
+	var wrap := Control.new()
+	wrap.name = "ScreenCoach"
+	wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wrap.add_child(p)
+	var fit := func():
+		var ms := p.get_combined_minimum_size()
+		if wrap.custom_minimum_size != ms: wrap.custom_minimum_size = ms
+		p.size = Vector2(max(wrap.size.x, ms.x), ms.y)
+	wrap.resized.connect(fit)
+	p.minimum_size_changed.connect(fit)
+	fit.call()
+	if nudged:
+		p.ready.connect(func():
+			var tw := p.create_tween()
+			tw.tween_property(p, "position:x", -4.0, 0.0625)
+			tw.tween_property(p, "position:x", 4.0, 0.125)
+			tw.tween_property(p, "position:x", 0.0, 0.0625))
+	return wrap
 
-static func mark(b: Button) -> void:   # 웹 button.coachOn: 누를 단추를 빛내요
-	b.add_theme_stylebox_override("normal", Kit.box(Color("#6b4a12"), Kit.ACC))
-	b.add_theme_stylebox_override("hover", Kit.box(Color("#9a6e1c"), Kit.ACC))
+# 웹 button.coachOn: 누를 단추를 금빛으로, 0.8초마다 두 단계로 깜빡여요(@keyframes coachPulse steps(2))
+static func mark(b: Button) -> void:
+	var lo := Kit.box(Color("#6b4a12"), Color("#f2c14e"))
+	var hi := Kit.box(Color("#9a6e1c"), Color("#f2c14e"))
+	b.add_theme_stylebox_override("normal", lo)
+	b.add_theme_stylebox_override("hover", hi)
 	b.add_theme_color_override("font_color", Color("#fff4c2"))
+	b.add_theme_color_override("font_hover_color", Color("#fffbe6"))
+	var tm := Timer.new()
+	tm.wait_time = 0.4
+	tm.autostart = true
+	var on := [false]
+	tm.timeout.connect(func():
+		on[0] = not on[0]
+		b.add_theme_stylebox_override("normal", hi if on[0] else lo))
+	b.add_child(tm)
+
+# 밝힌 자리 둘레 금빛 테(#coachFrame: 2px 테 + 바깥 3px 옅은 고리)
+class SpotFrame extends Control:
+	func _init() -> void:
+		resized.connect(queue_redraw)
+
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		var g := Color(1, 210 / 255.0, 90 / 255.0, 0.25)
+		draw_rect(Rect2(-3, -3, w + 6, 3), g)
+		draw_rect(Rect2(-3, h, w + 6, 3), g)
+		draw_rect(Rect2(-3, 0, 3, h), g)
+		draw_rect(Rect2(w, 0, 3, h), g)
+		draw_rect(Rect2(1, 1, w - 2, h - 2), Kit.ACC, false, 2)

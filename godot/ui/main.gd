@@ -104,7 +104,8 @@ func refresh() -> void:
 func scene_name() -> String:
 	if ui.opening != null: return "opening"
 	if ui.title or run == null: return "title"
-	if run.get("boxOffer") != null: return "box"
+	if ui.get("sweep") != null: return ""   # 층을 떠나며 답을 공개하는 동안은 판을 보여 줘요(정산 창은 그 뒤에)
+	if run.get("boxOffer") != null and Time.get_ticks_msec() >= int(J.or2(ui.get("boxAt"), 0)): return "box"   # 옛 연장함: 빛기둥이 솟는 걸 본 뒤(0.7초) 고르는 창
 	match run.phase:
 		"deed": return "setup"
 		"gift": return "gift"
@@ -285,6 +286,12 @@ func _load_var(path: String, def):
 # ---------- 키(판 위 조작은 마우스만. 키는 Esc·Tab·R과 창 넘기기뿐) ----------
 func _unhandled_input(e: InputEvent) -> void:
 	if not (e is InputEventKey and e.pressed and not e.echo): return
+	if ui.get("sweep") != null:   # 답 공개 중: 아무 키나 누르면 건너뛰기만 해요
+		if board != null and board.has_method("end_sweep"): board.end_sweep()
+		get_viewport().set_input_as_handled()
+		return
+	if scene_name() == "" and look_name() == "" and run != null and run.phase == "mine" and not (e.keycode in [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]):
+		if fx != null and fx.has_method("flush_all"): fx.flush_all()   # 판 위 연출 건너뛰기(웹 flushAll)
 	match e.keycode:
 		KEY_ESCAPE:
 			if _confirm != null: close_confirm(false)
