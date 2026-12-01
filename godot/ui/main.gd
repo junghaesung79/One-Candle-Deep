@@ -104,7 +104,6 @@ func refresh() -> void:
 func scene_name() -> String:
 	if ui.opening != null: return "opening"
 	if ui.title or run == null: return "title"
-	if J.t(run.get("practice")): return "back_room"
 	if run.get("boxOffer") != null: return "box"
 	match run.phase:
 		"deed": return "setup"
@@ -179,7 +178,7 @@ func close_confirm(accepted: bool) -> void:
 
 # ---------- 새 판·이어하기·타이틀(웹 startNewRun, resumeRun, showTitle, beginDay) ----------
 func start_new_run(tutorial: bool, o: Dictionary = {}) -> void:
-	if Meta.inProgress(run) and not J.t(run.get("practice")): Meta.countRun(self, false)   # 진행 중인 판을 버리면 진 판으로 세요
+	if Meta.inProgress(run): Meta.countRun(self, false)   # 진행 중인 판을 버리면 진 판으로 세요
 	clear_save()
 	ui.title = false
 	ui.look = null
@@ -214,24 +213,6 @@ func begin_day() -> void:
 	ui.sub = null
 	after_action()
 
-# 임시 연습 판(타이틀 '임시:' 단추, 개발 빌드에서만): 메모리에만 있는 판. 저장하지 않고, 닫으면 타이틀로(저장된 판은 그대로)
-func start_practice(game: String) -> void:
-	var r = core.newRun(core.randomSeed(), {"grade": 1, "char": "miner"})
-	r.practice = true
-	r.phase = "shop"
-	r.cash = 1000
-	r.record = false
-	run = r
-	ui.title = false
-	ui.look = null
-	_reset_view()
-	core.debugBackGame(run, game)
-	ui.backStake = 0
-	ui.backAnim = null
-	ui.backFx = null
-	ui.sub = "back"
-	refresh()
-
 func resume() -> void:
 	if run == null: return
 	run.fx = []
@@ -242,8 +223,7 @@ func resume() -> void:
 	refresh()
 
 func go_title() -> void:
-	if run != null and J.t(run.get("practice")): run = _load_var(SAVE_RUN, null)   # 연습 판은 버리고 저장된 판으로
-	elif run != null: save_run()
+	if run != null: save_run()
 	ui.title = true
 	ui.look = null
 	ui.sub = null
@@ -281,7 +261,7 @@ func _reset_view() -> void:   # 웹 resetView 의 화면 상태 부분
 
 # ---------- 저장(판은 GDScript 값 그대로 글로 저장해 int/float 를 지켜요) ----------
 func save_run() -> void:
-	if run == null or J.t(run.get("practice")): return
+	if run == null: return
 	_save_var(SAVE_RUN, run)
 
 func clear_save() -> void:

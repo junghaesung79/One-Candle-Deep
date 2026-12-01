@@ -161,7 +161,7 @@ var UI_KEEP = ['logFrom', 'dayClicks', 'dayRecorded', 'giftLine', 'bubblesSeen',
 function inProgress(r) { return !!r && r.phase !== 'final' && !!(r.d || r.day > 1); }
 function clearSave() { try { localStorage.removeItem(RUN_KEY); } catch (e) {} }
 function saveRun() {
-  if (!run || run.practice) return;   // 임시 연습 판(타이틀 임시 단추)은 저장하지 않아요
+  if (!run) return;
   if (run.phase === 'final') { clearSave(); return; }
   if (!inProgress(run)) return;
   var u = {}; UI_KEEP.forEach(function (k) { u[k] = ui[k]; }); u.dayMs = ui.dayT0 ? Date.now() - ui.dayT0 : 0;
@@ -410,11 +410,6 @@ function markTip(k) { if (!settings.tips) settings.tips = {}; if (settings.tips[
 // 장면 안 '처음' 한 줄: 처음 만난 장면에서만 보이고, 그 장면에 머무는 동안은 그대로 남아요
 function tipNote(k) {   // R148: 처음 만나는 장면 안내는 강제(확인을 눌러야 그 장면의 다른 단추가 눌려요)
   if (run && run.skipTips) { markTip(k); return ''; }   // 첫 판 안내를 건너뛴 판: 안내서에만 남겨요
-  if (run && run.practice) {   // 임시 연습 판: 이 페이지에서 한 번 보여 주되 설정에는 남기지 않아요
-    if ((ui.tipAck || {})[k] === 'practice') return '';
-    ui.tipPending = { k: k, at: 'practice' }; var PM = TEXT.guide.meet[k];
-    return '<div class="tipNote forced"><b>' + esc(TEXT.guide.note) + ' · ' + esc(PM[0]) + '</b>' + esc(PM[1]) + '<div class="coachNext"><span></span><button id="tipOk" class="primary">' + esc(TEXT.coach.ok) + '</button></div></div>';
-  }
   var at = run.phase + ':' + run.day + ':' + run.stamps;
   if (tipSeen(k) && ui.tipAt[k] !== at) return '';
   if (!ui.tipAck) ui.tipAck = {};
@@ -495,7 +490,7 @@ function coachState() {
 }
 // 도 씨 평상 첫 만남(R171): 이 브라우저에서 평상이 처음 열리는 밤, 상점을 어둡게 하고 '도 씨 평상' 탭만 밝혀 심 씨 한마디. 탭이나 확인만 눌려요
 function pqMeetState() {
-  if (!run || run.practice || ui.title || ui.sub || run.phase !== 'shop' || tipSeen('pqMeet') || run.skipTips) return null;
+  if (!run || ui.title || ui.sub || run.phase !== 'shop' || tipSeen('pqMeet') || run.skipTips) return null;
   if (!Core.backInfo(run).open || !$('oTabPq') || OV.querySelector('#tipOk') || screenTutCoach()) return null;   // 상점 '처음' 안내가 먼저
   return { step: 'event', ev: { key: 'pqMeet', who: TEXT.backRoom.meetWho, text: TEXT.backRoom.meet, anchor: { el: 'oTabPq' }, overOv: true, onOk: function () { markTip('pqMeet'); } } };
 }
@@ -1446,7 +1441,6 @@ function renderOverlay() {
   $('stage').classList.remove('barUp', 'page');
   if (ui.opening != null) { OV.innerHTML = openingHtml(); OV.className = 'show'; clearBubbles(); bindOverlay(); drawOpening(); return; }
   if (ui.title) { OV.innerHTML = titleHtml() + (ui.sub === 'codex' ? codexHtml() : ui.sub === 'settings' ? settingsHtml() : ui.sub === 'guide' ? guideHtml() : ''); OV.className = 'show'; bindOverlay(); return; }
-  if (run && run.practice) { OV.innerHTML = '<div class="dim" style="background:#0b0a10"></div>'; OV.className = 'show'; OV._key = ''; LOOK.innerHTML = backRoomHtml(); LOOK.className = 'show'; bindOverlay(); return; }   // 임시 연습 판: 상점 없이 어두운 바탕 위에 평상 창만(저장하지 않음)
   if (run.phase === 'settle') recordDay();
   var p = run.phase, h = '';
   if (p === 'shop' && !ui.sub && Core.backInfo(run).live) ui.sub = 'back';   // 평상 판이 진행 중인 채로 이어하면 그 판으로(R169)
@@ -1948,16 +1942,16 @@ function bjBoard(B) {
 }
 // 상점 맨 위 탭 줄(R171): 심 씨 가게 | 도 씨 평상. 상점과 평상 창에 같은 줄이 있고, 지금 보는 쪽이 켜져요
 function pqTabsHtml(on) {
-  var BI = Core.backInfo(run), T = TEXT.backRoom; if (!BI.open || run.practice) return '';
+  var BI = Core.backInfo(run), T = TEXT.backRoom; if (!BI.open) return '';
   return '<div class="pqTabs"><button data-pqtab="shop" class="pqTab' + (on === 'shop' ? ' on' : '') + '"' + (on === 'pq' && BI.live ? ' disabled title="' + esc(T.live) + '"' : '') + '>' + esc(T.tabShop) + '</button>' +
     '<button data-pqtab="pq"' + (on === 'shop' ? ' id="oTabPq"' : '') + ' class="pqTab' + (on === 'pq' ? ' on' : '') + '">' + esc(T.tabPq) + (BI.done ? '<span class="pqDone">' + esc(T.tabDone) + '</span>' : '') + '</button></div>';
 }
 function backRoomHtml() {
   var BI = Core.backInfo(run), T = TEXT.backRoom, G = T.games[BI.game], B = BI.state, h = '';
   var stake = ui.backStake || 0, S = CONFIG.backRoom.stakes;
-  h += '<div class="dim" style="background:rgba(11,10,16,' + (run.practice ? '0' : '0.72') + ')"></div><div class="dlg backDlg' + (run.practice ? ' practice' : '') + '">';
+  h += '<div class="dim" style="background:rgba(11,10,16,0.72)"></div><div class="dlg backDlg">';
   h += pqTabsHtml('pq');
-  h += '<div class="shopHead"><div><h2>' + esc(T.title) + ' <span class="h2sub">· ' + esc(T.who) + ' · ' + esc(G.name) + '</span>' + (run.practice ? ' <span class="badge">임시 연습</span>' : '') + '</h2><div class="brRule">' + esc(G.rule) + '</div></div>' +
+  h += '<div class="shopHead"><div><h2>' + esc(T.title) + ' <span class="h2sub">· ' + esc(T.who) + ' · ' + esc(G.name) + '</span></h2><div class="brRule">' + esc(G.rule) + '</div></div>' +
     '<div class="shopVault">' + iconHtml('coins', 32) + '<span>' + esc(T.vault) + '</span><b class="px">' + fmt(run.cash) + '</b></div></div>';
   h += tipNote('backroom') || (BI.game === 'match' ? tipNote('backmatch') : '');
   h += '<div class="brBody"><div class="brLeft"><span class="brLamp"><i></i><i></i><i></i><i></i></span><div class="brBub"><b>' + esc(T.who) + '</b>' + esc(Core.backLine(run, backTalkKey(BI))) + '</div><div class="brDo">' + iconHtml('dossi', 120) + '</div></div><div class="brRight">';
@@ -1986,8 +1980,7 @@ function backRoomHtml() {
   }
   if (B && !B.done && BI.game === 'bj') h += '<button id="oBackHit">' + esc(G.hit) + '</button><button class="primary" id="oBackStand">' + esc(G.stand) + ' +' + fmt(Math.floor(B.stake * Core.bjMult(Core.bjSum(B)) + 1e-6)) + '</button>';
   h += '<span style="flex:1"></span>';
-  if (run.practice && B && B.done) h += '<button class="primary" id="oBackAgain">' + esc(T.again) + '</button>';   // 임시 연습 판: 한 판 더(나중에 뺌)
-  h += '<button id="oBackLeave"' + (BI.live ? ' disabled title="' + esc(T.live) + '"' : B && B.done && !run.practice ? ' class="primary"' : '') + '>' + esc(T.leave) + '</button></div>';
+  h += '<button id="oBackLeave"' + (BI.live ? ' disabled title="' + esc(T.live) + '"' : B && B.done ? ' class="primary"' : '') + '>' + esc(T.leave) + '</button></div>';
   h += '</div></div></div>';
   var wake = board && board.anim ? (BI.game === 'env' ? board.left : board.nextAt) : board && board.nextAt ? board.nextAt : 0;
   if (wake) { clearTimeout(ui.backTimer); ui.backTimer = setTimeout(function () { if (ui.sub === 'back') renderOverlay(); }, wake + 30); }
@@ -1996,30 +1989,9 @@ function backRoomHtml() {
 function openBack() { if (!Core.backInfo(run).open) return; markTip('pqMeet'); ui.evCur = null; ui.backStake = 0; ui.sub = 'back'; renderOverlay(); }
 function closeBack() {
   if (Core.backInfo(run).live) return;
-  if (run.practice) { clearTimeout(ui.backTimer); showTitle(); return; }   // 임시 연습 판: 닫으면 타이틀로(저장된 판은 그대로)
   ui.sub = null; OV._key = ''; renderOverlay(); ui.hudDirty = true;   // 닫으면 상점을 다시 그려 금고·살 수 있는 카드를 맞춰요
 }
 function backAct(r, kind) { if (!r || !r.ok) return; ui.backFx = { day: run.day, step: r.state ? r.state.step : 0, t0: performance.now(), kind: kind || '' }; ui.hudDirty = true; renderOverlay(); }
-// ---------- 임시 단추(나중에 뺌): 타이틀에서 평상 놀이를 바로 해 보는 연습 판 ----------
-// 메모리에만 있는 판(run.practice). 저장하지 않고(saveRun), 통계·도감·설정에 남기지 않아요. 닫으면 타이틀로, 이어하던 판은 그대로
-var TEMP_GAMBLE_BUTTONS = !!(import.meta.env && import.meta.env.DEV) || /[?&]debug\b/.test(location.search);   // 개발 서버나 주소 뒤 ?debug 에서만. 배포한 판(플레이테스트)에서는 꺼져요
-function startPractice(game) {
-  var r = Core.newRun(Core.randomSeed(), { grade: 1, char: 'miner' });
-  r.practice = true; r.phase = 'shop'; r.cash = 1000; r.record = false;
-  run = r; ui.title = false; ui.save = null; resetView();
-  Core.debugBackGame(run, game);
-  ui.backStake = 0; ui.backAnim = null; ui.backFx = null; ui.sub = 'back';
-  renderOverlay();
-}
-function practiceAgain() {
-  if (!run || !run.practice) return;
-  var game = run.backRoom && run.backRoom.game;
-  run.seed = (run.seed + 7919) % 1000000007;   // 같은 밤이라도 판마다 다르게
-  if (run.cash < CONFIG.backRoom.stakes[0]) run.cash = 1000;
-  Core.debugBackGame(run, game);
-  ui.backStake = 0; ui.backAnim = null; ui.backFx = null;
-  renderOverlay();
-}
 // 안내서(R124): 목적과 흐름, 기본, 만난 것. 만나지 않은 것은 ???로
 function guideHtml() {
   var G = TEXT.guide, seen = 0, keys = Object.keys(G.meet);
@@ -2115,7 +2087,6 @@ function titleHtml() {
   if (st.plays || Object.keys(codex.seen).length) h += '<button id="tCodex">도감</button>';
   h += '<button id="tGuide">안내서</button><button id="tSettings">설정</button>';
   h += '</div></div></div>';
-  if (TEMP_GAMBLE_BUTTONS) h += '<div class="tTemp">' + [['env', '임시: 사발 야바위'], ['match', '임시: 성냥'], ['bj', '임시: 스물하나']].map(function (g) { return '<button data-tempgame="' + g[0] + '">' + esc(g[1]) + '</button>'; }).join('') + '</div>';   // 임시 단추, 나중에 뺌(TEMP_GAMBLE_BUTTONS): 저장된 판을 건드리지 않는 평상 연습
   h += (st.plays ? '<div class="tStats">계약 ' + st.plays + '번 · 한 계약에서 가장 많이 찍은 도장 ' + (st.maxStamps || 0) + '개</div>' : '') + '</div>';
   return h;
 }
@@ -2361,7 +2332,7 @@ function bindOverlay() {
   on('oNext', settleNext); on('oPay', payNext);
   on('oReroll', function () { Core.reroll(run); renderOverlay(); ui.hudDirty = true; });
   on('oPayOff', function () { var I = Core.payOffInfo(run); if (!I || !I.ok) return; askConfirm('남은 도장 ' + I.count + '개 값 ' + fmt(I.total) + '을 지금 모두 내고 계약을 끝내시겠습니까? 남은 ' + I.daysLeft + '일은 캐지 않습니다.', function () { if (Core.payOff(run).ok) { ui.shownAt = performance.now(); ui.hudDirty = true; renderOverlay(); } }, { yes: '모두 찍기', no: '더 캐기' }); });
-  on('oDay', goNextDay); on('oBackDoor', openBack); on('oBackLeave', closeBack); on('oBackAgain', practiceAgain);
+  on('oDay', goNextDay); on('oBackDoor', openBack); on('oBackLeave', closeBack);
   ovAll('[data-pqtab]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); if (b.getAttribute('data-pqtab') === 'pq') { if (ui.sub !== 'back') openBack(); } else if (ui.sub === 'back') closeBack(); }; });   // 상점 탭 줄(R171)
   ovAll('[data-stake]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); ui.backStake = Core.backStakeAdd(run, ui.backStake || 0, +b.getAttribute('data-stake')); renderOverlay(); }; });
   on('oBackReset', function () { ui.backStake = 0; renderOverlay(); });
@@ -2401,7 +2372,6 @@ function bindOverlay() {
   on('oTitle', showTitle);
   on('tCont', function () { var sv = loadSave(); if (sv) resumeRun(sv); else { ui.save = null; renderOverlay(); } });
   on('tNew', titleNew);
-  ovAll('[data-tempgame]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); startPractice(b.getAttribute('data-tempgame')); }; });   // 임시 단추, 나중에 뺌
   on('tCodex', function () { ui.sub = 'codex'; renderOverlay(); });
   on('tSettings', function () { ui.sub = 'settings'; renderOverlay(); });
   on('oSettings', function () { ui.sub = 'settings'; renderOverlay(); });

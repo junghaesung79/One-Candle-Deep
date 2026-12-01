@@ -198,16 +198,11 @@ static func tipNote(m, k):
 		return null
 	if m.ui.get("tipAck") == null: m.ui["tipAck"] = {}
 	if m.ui.get("tipAt") == null: m.ui["tipAt"] = {}
-	var at: String
-	if run != null and J.t(run.get("practice")):   # 임시 연습 판: 이 페이지에서 한 번 보여 주되 설정에는 남기지 않아요
-		if m.ui.tipAck.get(k) == "practice": return null
-		at = "practice"
-	else:
-		at = "%s:%s:%s" % [run.phase, J.str_(run.day), J.str_(run.stamps)]
-		if tipSeen(m, k) and m.ui.tipAt.get(k) != at: return null
-		if m.ui.tipAck.get(k) == at: return null
-		markTip(m, k)
-		m.ui.tipAt[k] = at
+	var at: String = "%s:%s:%s" % [run.phase, J.str_(run.day), J.str_(run.stamps)]
+	if tipSeen(m, k) and m.ui.tipAt.get(k) != at: return null
+	if m.ui.tipAck.get(k) == at: return null
+	markTip(m, k)
+	m.ui.tipAt[k] = at
 	m.ui.tipPending = {"k": k, "at": at}
 	var M = C.TEXT.guide.meet[k]
 	var root := Control.new()
