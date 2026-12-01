@@ -36,6 +36,17 @@ static func reg_font() -> Font:
 	if _font_reg == null: _font_reg = load("res://assets/fonts/Galmuri11.ttf")
 	return _font_reg
 
+# 글꼴에 없는 글자는 보통 굵기 Galmuri11로 그려요(웹 브라우저가 다른 글꼴로 대신 그리는 것과 같게).
+# 굵은 Galmuri11에는 '−'(U+2212)가 없고, Press Start 2P에는 한글이 없어요. load 는 같은 자원을 돌려주니 한 번만 걸면 모든 화면에 닿아요.
+# main._ready 가 맨 처음 불러요
+# Kit 의 static 변수가 글꼴을 붙들고 있어서, 다른 파일이 load 해도 같은 자원(대신 글꼴이 걸린 것)을 받아요
+static func setup_fallbacks() -> void:
+	var reg: Font = reg_font()
+	for f in [bold_font(), px_font()]:
+		if f != reg and not f.fallbacks.has(reg):
+			var fb: Array[Font] = [reg]
+			f.fallbacks = fb
+
 # 숫자 글꼴(웹 .px = Press Start 2P). 파일이 없으면 Galmuri11 보통 굵기
 static var _font_px: Font = null
 

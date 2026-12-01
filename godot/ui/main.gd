@@ -30,6 +30,7 @@ var look: Control                   # 보기 창(일시 정지·달력·가방·
 var _confirm = null                 # {text, ok, cancel, on_ok}
 
 func _ready() -> void:
+	Kit.setup_fallbacks()   # 굵은 글꼴·숫자 글꼴에 없는 글자는 보통 글꼴로
 	core = CoreRules.new()
 	settings = _load_var(SAVE_SETTINGS, {})
 	codex = _load_var(SAVE_CODEX, {})
