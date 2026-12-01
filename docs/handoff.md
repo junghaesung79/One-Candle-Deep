@@ -46,20 +46,33 @@ Node.js 20 이상이 필요해요.
 
 ### 3.2 Godot 4 (godot/, 2026-12-01 시작)
 
+웹 프로토타입의 규칙, 봇, 화면, 그림, 연출, 시험을 모두 옮겼어요(2026-12-01). 규칙과 봇은 같은 시드에서 웹과 똑같은 결과가 나와요. 화면은 웹과 같은 그림·배치·글꼴·애니메이션 시간이에요. Godot은 v2.2 규칙만 있어요(v2.1 상인 방과 프리셋은 옮기지 않음).
+
 | 경로 | 내용 |
 |---|---|
 | godot/core/data_gen.gd | 규칙 데이터(자동 생성: `cd prototype && npx tsx scripts/export_godot_data.ts`) |
 | godot/core/parts/ → core_rules.gd | 규칙 코드 조각. 고치면 `cd godot && python3 tools/build_core.py`로 조립 |
 | godot/core/js.gd | JS와 똑같이 도는 도우미(32비트 연산, 난수, 해시, 안정 정렬) |
-| godot/bot/bot.gd | 봇 |
-| godot/ui/ | 화면(main, board_view, hud, meta, screens/) |
-| godot/tests/ | 기준 데이터 시험(golden_test), 봇 따라 두기 시험(trace_test, 30판 약 13분), 화면 흐름 시험(ui_flow_test) |
-| godot/PORTING.md, UI_PORTING.md | 옮기는 규칙 |
+| godot/bot/bot.gd | 봇. 측정 도구 cli.gd(경제 보고서), balance.gd(밸런스 변형), onetool.gd(도구 하나) |
+| godot/ui/ | 화면: main(장면 고르기·저장·키), board_view(판), fx(연출), hud(오른쪽 띠·머리·기록), coach(첫 계약 안내), kit(픽셀 틀·단추·글꼴), spr(그림), meta(판 밖 기록), screens/(장면·보기 창) |
+| godot/assets/sprites/ | 그림 PNG 211장(웹 sprites.js에서 `cd prototype && npx tsx scripts/export_sprites.ts`로 뽑음). 앞으로는 PNG를 바로 고쳐요 |
+| godot/assets/fonts/ | Galmuri11(한글), Press Start 2P(숫자). 굵은 글꼴에 없는 글자는 보통 Galmuri로 대신 그려요 |
+| godot/tests/ | golden_test(시드 기준 데이터), trace_test(봇 30판 단계별, 약 4분), ui_flow_test(모든 화면 그리기), run_all(Vitest에서 옮긴 규칙 시험 130개) |
+| godot/PORTING.md, UI_PORTING.md | 옮기는 규칙과 속도 규칙 |
 
-시험: `cd godot && godot --headless --script res://tests/golden_test.gd` (trace_test, ui_flow_test도 같은 방식). 웹 빌드: `godot --headless --export-release "Web" export/web/index.html`.
-웹과 Godot을 오래 같이 고치지 않아요(2026-12-01 방향). 옮기는 동안만 웹이 정답이고, 같아진 뒤로는 Godot만 고쳐요.
+명령(`godot/` 안에서):
 
-#### 옮기기 전 메모
+| 명령 | 하는 일 |
+|---|---|
+| `godot --editor --path .` | 편집기 열기. ▶(F5)로 실행 |
+| `godot --headless --script res://tests/golden_test.gd` | 시드 기준 데이터(trace_test, ui_flow_test, run_all도 같은 방식) |
+| `godot --headless --script res://bot/cli.gd -- 30` | 경제 측정 보고서(웹 `npm run bot -- 30`과 같은 숫자) |
+| `GRADE=3 godot --headless --script res://bot/balance.gd -- mix 100` | 밸런스 변형 실험 |
+| `godot --headless --export-release "Web" export/web/index.html` | 웹 빌드(스레드 없는 판, GitHub Pages에서 돌아감) |
+
+웹과 Godot을 오래 같이 고치지 않아요(2026-12-01 방향). 옮기는 동안만 웹이 정답이었고, 같아진 뒤로는 Godot만 고쳐요. 봇은 웹보다 약 15배 느려요(한 판 3~4초).
+
+#### 옮기기 전 메모(옮기기 전에 쓴 것. 웹을 계속 정답지·측정용으로 쓰는 부분은 위의 Godot 하나로 가는 방향이 우선해요)
 
 스팀판은 Godot 4로 다시 만들어요. 웹 프로토타입을 그대로 스팀에 내지 않는 이유는 이래요.
 
