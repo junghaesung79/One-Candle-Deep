@@ -250,17 +250,27 @@ func on_fx(e) -> void:
 			if fk != null and not J.t(fk.get("done")) and not Meta.tipSeen(m, "chunk"):   # 큰 덩이를 처음 만난 층(R150)
 				Meta.markTip(m, "chunk")
 				_push({"key": "chunk", "text": core.TEXT.guide.meet.chunk[1], "who": core.TEXT.coach.tipWho, "anchor": {"cell": {"x": fk.x, "y": fk.y, "w": fk.w, "h": fk.h}}})
-			for q in f.cells:   # 바랜 분필 자국: 처음 본 자리에서 한 번
+			for q in f.cells:   # 바랜 분필 자국: 처음 본 자리에서 한 번(층이 열리는 걸 본 뒤 2.1초)
 				if J.t(q.get("faded")) and q.cover != "open":
-					bubble("faded", core.TEXT.firstRun.fadedBubble, {"cell": {"x": q.x, "y": q.y}})
+					var at := {"cell": {"x": q.x, "y": q.y}}
+					_later(2100, func(): bubble("faded", core.TEXT.firstRun.fadedBubble, at))
 					break
-		"gravel":
-			if J.t(run.get("tutorial")): bubble("gravel", core.TEXT.bubbles.gravel, {"el": "pocketBox"})   # 첫 판에서 처음 자갈이 나온 때
-		"boxHere":
-			bubble("boxHere", core.TEXT.firstRun.boxBubble, {"el": "candleBox"})
+		"gravel":   # 첫 판에서 처음 자갈이 나온 때: 자갈이 주머니로 날아간 뒤(층 시작 1.8초, 아니면 0.6초)
+			if J.t(run.get("tutorial")): _later(1800 if J.t(e.get("floorStart")) else 600, func(): bubble("gravel", core.TEXT.bubbles.gravel, {"el": "pocketBox"}))
+		"boxHere":   # 촛불 칸이 깜빡인 뒤 0.7초
+			_later(700, func(): bubble("boxHere", core.TEXT.firstRun.boxBubble, {"el": "candleBox"}))
 		"embers":
-			if J.t(run.get("tutorial")) or not J.t(J.or2(m.ui.get("bubblesSeen"), {}).get("ember")): bubble("ember", core.TEXT.bubbles.ember, {"el": "candleBox"})
+			if J.t(run.get("tutorial")) or not J.t(J.or2(m.ui.get("bubblesSeen"), {}).get("ember")): _later(1500, func(): bubble("ember", core.TEXT.bubbles.ember, {"el": "candleBox"}))
 			if J.t(run.get("tutorial")) and int(run.day) <= 3 and J.t(core.CONFIG.features.get("embers")): _teach_here("ember", core.TUTORIAL.b3Graffiti.o, {"x": run.d.px, "y": run.d.py})
+
+# 웹 after(ms, fn): 연출 층의 예약 실행으로 늦춰요(판이 바뀌면 함께 비워져요). 연출 층이 없으면 바로
+func _later(ms: int, fn: Callable) -> void:
+	if m.fx != null and m.fx.has_method("after"):
+		m.fx.after(ms, func():
+			if m.run != null and m.run.get("d") != null:
+				fn.call()
+				m.refresh())
+	else: fn.call()
 
 # 판을 볼 때마다: 보일 때가 된 낙서는 쪽지로 한 번(JS drawBoard 2), 계단 바위 낙서(teachRock), 촛불 20 낙서(afterAction), 금빛 점 말풍선
 func _scan(run) -> void:
@@ -712,14 +722,15 @@ static func screen_box(m, sc) -> Control:
 			tw.tween_property(p, "position:x", 0.0, 0.0625))
 	return wrap
 
-# 웹 button.coachOn: 누를 단추를 금빛으로, 0.8초마다 두 단계로 깜빡여요(@keyframes coachPulse steps(2))
+# 웹 button.coachOn: 누를 단추를 주 단추 틀(위·왼쪽 #f2c14e)로, 0.8초마다 두 단계로 깜빡여요(@keyframes coachPulse steps(2): 바탕 #9a6e1c)
 static func mark(b: Button) -> void:
-	var lo := Kit.box(Color("#6b4a12"), Color("#f2c14e"))
-	var hi := Kit.box(Color("#9a6e1c"), Color("#f2c14e"))
+	Kit.style_button(b, "primary")
+	var lo := Kit.btn_style("primary", "normal")
+	lo.layers = [["br", 2, Color("#3a2608")], ["tl", 2, Color("#f2c14e")]]
+	var hi := lo.copy()
+	hi.bg_color = Color("#9a6e1c")
 	b.add_theme_stylebox_override("normal", lo)
 	b.add_theme_stylebox_override("hover", hi)
-	b.add_theme_color_override("font_color", Color("#fff4c2"))
-	b.add_theme_color_override("font_hover_color", Color("#fffbe6"))
 	var tm := Timer.new()
 	tm.wait_time = 0.4
 	tm.autostart = true

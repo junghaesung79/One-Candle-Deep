@@ -1,11 +1,13 @@
-# 설정 창(웹 ui.js settingsHtml·setRow·setTg·setVol·closeSettings): 탭 다섯 개, 창 높이는 늘 같아요.
+# 설정 창(웹 ui.js settingsHtml·setRow·setTg·setVol·volOf·blip·closeSettings, index.html .setDlg): 탭 다섯 개, 몸통 높이 300 고정.
 # 탭은 m.ui.setTab 에 둬요(게임 | 화면 | 소리 | 조작 | 기록). 바꾼 값은 m.settings 에 넣고 m.save_settings().
-# 소리는 아직 없어서 웹처럼 자리만 보여 주고 막아 둬요. 플레이 기록(내려받기·지우기)은 Godot에 아직 기록이 없어 단추를 막아 둬요.
+# 소리는 아직 없어서 웹처럼 자리만 보여 주고 막아 둬요(SOUND_READY). 밀대와 미리 듣기 소리(blip)는 만들어 두었어요.
+# 플레이 기록(하루 끝마다 쌓임)은 settle.gd 의 playlog_* 로 읽고, 내려받기·지우기를 해요.
 extends RefCounted
 
 const SET_TABS := [["game", "게임"], ["view", "화면"], ["sound", "소리"], ["ctrl", "조작"], ["rec", "기록"]]
 const LINE := Color("#2a2633")
-const META := "res://ui/meta.gd"
+const SETTLE := "res://ui/screens/settle.gd"
+const SOUND_READY := false   # 음악·효과음이 들어오면 true: 가림막을 걷고 밀대를 움직이게 해요
 
 static func build(m) -> Control:
 	var tab: String = String(J.or2(m.ui.get("setTab"), "game"))
@@ -14,24 +16,31 @@ static func build(m) -> Control:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(Kit.dim())
-	var d := Kit.dialog("설정", 620)
+	var d := Kit.dialog("설정", 620, -1, true)
 	var v: VBoxContainer = d.content
-	# 탭 줄
+	v.add_theme_constant_override("separation", 0)
+	Kit.gap(v, 10)
+	# 탭 줄(.setTabs): 아래 2 px 먹선, 고른 탭은 금빛 밑줄
 	var tabs := Kit.hbox([], 0)
-	for t in SET_TABS:
-		tabs.add_child(_tab_btn(m, t[0], t[1], t[0] == tab))
-	var tabs_box := PanelContainer.new()
-	var ts := StyleBoxFlat.new()
-	ts.bg_color = Color(0, 0, 0, 0)
-	ts.border_color = Color("#0f0d14")
-	ts.border_width_bottom = 2
-	tabs_box.add_theme_stylebox_override("panel", ts)
+	for t in SET_TABS: tabs.add_child(_tab_btn(m, t[0], t[1], t[0] == tab))
+	var tabs_box := Control.new()
+	tabs_box.custom_minimum_size = Vector2(556, 34)
+	var under := ColorRect.new()
+	under.color = Kit.STONE
+	under.position = Vector2(0, 32)
+	under.size = Vector2(556, 2)
+	under.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tabs_box.add_child(under)
+	tabs.position = Vector2.ZERO
+	tabs.size = Vector2(556, 34)
 	tabs_box.add_child(tabs)
 	v.add_child(tabs_box)
-	# 몸통: 높이 300 고정(탭을 바꿔도 창이 흔들리지 않게)
+	Kit.gap(v, 10)
+	# 몸통(.setBody): 높이 300 고정(탭을 바꿔도 창이 흔들리지 않게)
 	var sc := ScrollContainer.new()
-	sc.custom_minimum_size = Vector2(564, 300)
+	sc.custom_minimum_size = Vector2(556, 300)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	Kit.style_scroll(sc)
 	var b := Kit.vbox([], 0)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.add_child(b)
@@ -42,15 +51,12 @@ static func build(m) -> Control:
 		"sound": _sound(m, b)
 		"ctrl": _ctrl(m, b)
 		_: _rec(m, b)
+	Kit.gap(v, 14)
 	var foot := Kit.hbox([], 8)
 	foot.alignment = BoxContainer.ALIGNMENT_END
 	foot.add_child(Kit.button("닫기", func(): close_settings(m), true))
-	var pad := Control.new()
-	pad.custom_minimum_size.y = 4
-	v.add_child(pad)
 	v.add_child(foot)
 	root.add_child(d.root)
-	_center(d.frame)
 	return root
 
 # 닫으면 판 안에서는 일시 정지로, 타이틀에서는 그냥 닫아요(웹 closeSettings)
@@ -74,7 +80,7 @@ static func _game(m, b: VBoxContainer, in_run: bool) -> void:
 			m.start_new_run(false))]))
 	else:
 		b.add_child(set_row("첫 계약 안내 다시 하기", "정해진 층으로 처음부터 배웁니다", [Kit.button("다시 하기", func():
-			var msg := "지금 계약을 버리고 첫 계약 안내로 새로 시작하시겠습니까? 버린 계약은 진 계약으로 셉니다." if in_run and _in_progress(run) else "첫 계약 안내(정해진 층)로 시작하시겠습니까?"
+			var msg := "지금 계약을 버리고 첫 계약 안내로 새로 시작하시겠습니까? 버린 계약은 진 계약으로 셉니다." if in_run and Meta.inProgress(run) else "첫 계약 안내(정해진 층)로 시작하시겠습니까?"
 			m.ask_confirm(msg, "네", func(): m.start_new_run(true), "아니요"))]))
 	if in_run:
 		b.add_child(_h3("이번 계약"))
@@ -84,7 +90,7 @@ static func _game(m, b: VBoxContainer, in_run: bool) -> void:
 		copy.pressed.connect(func():
 			DisplayServer.clipboard_set(m.core.seedCode(run.seed))
 			copy.text = String(m.core.TEXT.seed.copied))
-		b.add_child(set_row(String(m.core.charOf(run).name) + " · " + _seed_line(m), note, [copy]))
+		b.add_child(set_row(String(m.core.charOf(run).name) + " · " + Meta.seedLine(m), note, [copy]))
 
 static func _view(m, b: VBoxContainer) -> void:
 	b.add_child(set_row("화면 흔들림", "", [set_tg(m, J.t(m.settings.get("shake", true)), func(): _flip(m, "shake", true))]))
@@ -95,21 +101,24 @@ static func _view(m, b: VBoxContainer) -> void:
 		m.refresh())]))
 
 static func _sound(m, b: VBoxContainer) -> void:
-	# 소리는 아직 없어서 자리만 보여 주고 막아 둬요(누르면 오해하니까)
-	var wrap := Control.new()
-	wrap.custom_minimum_size = Vector2(560, 4 * 52)
+	var wrap := Control.new()   # .soon: 몸통은 흐리게, 위에 가림막
+	wrap.custom_minimum_size = Vector2(556, 4 * 52)
 	var body := Kit.vbox([], 0)
-	body.custom_minimum_size.x = 560
-	body.modulate.a = 0.25
-	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.custom_minimum_size.x = 556
 	body.add_child(set_row("전체 음량", "", set_vol(m, "all")))
 	body.add_child(set_row("음악", "", set_vol(m, "music")))
 	body.add_child(set_row("효과음", "", set_vol(m, "sfx")))
-	var bg := set_tg(m, m.settings.get("bgMute") != false, Callable())
-	bg.disabled = true
-	body.add_child(set_row("창이 뒤에 있으면 소리 끄기", "", [bg]))
+	body.add_child(set_row("창이 뒤에 있으면 소리 끄기", "", [set_tg(m, m.settings.get("bgMute") != false, func():
+		m.settings.bgMute = m.settings.get("bgMute") == false
+		m.save_settings()
+		m.refresh())]))
 	wrap.add_child(body)
-	var veil := ColorRect.new()
+	if SOUND_READY:
+		b.add_child(wrap)
+		return
+	body.modulate.a = 0.25   # .soonBody: 누르면 오해하니까 막아 둬요
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var veil := ColorRect.new()   # .soonVeil
 	veil.color = Color(20 / 255.0, 18 / 255.0, 26 / 255.0, 0.55)
 	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
 	veil.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -128,7 +137,7 @@ static func _ctrl(m, b: VBoxContainer) -> void:
 		m.save_settings()
 		m.refresh())]))
 	b.add_child(_h3("키보드"))
-	# 키 안내는 여기 한 곳에만(CLAUDE.md 작업 규칙)
+	# 키 안내는 여기 한 곳에만(CLAUDE.md 작업 규칙). .keyGrid: 140 | 나머지, 줄 간격 6
 	var keys := [["Esc", "일시 정지, 창 닫기"]]
 	if m.core.CONFIG.get("preset") == "v21": keys.append(["Tab", "가방"])
 	keys += [["R", "올라가기"], ["Enter · Space", "다음 화면"], ["숫자 키", "카드 고르기"]]
@@ -144,33 +153,43 @@ static func _ctrl(m, b: VBoxContainer) -> void:
 	b.add_child(grid)
 
 static func _rec(m, b: VBoxContainer) -> void:
-	var stats := String(_meta(m, "statsLine", [], _stats_line(m)))
-	var best := String(_meta(m, "bestLine", [], ""))
-	var plog := String(_meta(m, "playlogSummary", [], "아직 기록한 날이 없습니다"))
+	var S = load(SETTLE) if ResourceLoader.exists(SETTLE) else null   # 플레이 기록은 정산 화면이 하루 끝마다 쌓아요
+	var stats := Meta.statsLine(m)
+	var best := Meta.bestLine(m)
+	var plog: String = S.playlog_summary() if S != null else "아직 기록한 날이 없습니다"
 	var txt := stats + (("\n" + best) if best != "" else "") + "\n" + plog
-	var n := Kit.para(txt, 560, 12, Kit.MUTED)
-	n.add_theme_constant_override("line_spacing", 4)
+	var n := Kit.note(txt, 556)
+	Kit.line_h(n, 12, 20)
 	b.add_child(n)
-	var gap := Control.new()
-	gap.custom_minimum_size.y = 8
-	b.add_child(gap)
-	var get_b := Kit.button("내려받기", Callable(), false, true)
-	var clr_b := Kit.button("지우기", Callable(), false, true)
-	b.add_child(set_row("플레이 기록", "하루가 끝날 때마다 이 브라우저에 쌓입니다", [get_b, clr_b]))
+	Kit.gap(b, 8)
+	var get_b := Kit.button("내려받기", func():
+		var path: String = S.playlog_download() if S != null else ""
+		m.ui.playlogSaved = ("저장했습니다: " + path) if path != "" else null
+		m.refresh(), false, S == null)
+	var clr_b := Kit.button("지우기", func():
+		var cnt: int = S.playlog_load().size() if S != null else 0
+		m.ask_confirm("기록한 날 " + str(cnt) + "일을 지우시겠습니까? 되돌릴 수 없습니다.", "지우기", func():
+			S.playlog_clear()
+			m.ui.playlogSaved = null
+			m.refresh(), "그대로 두기"), false, S == null)
+	var note := "하루가 끝날 때마다 이 기기에 쌓입니다"
+	if m.ui.get("playlogSaved") != null: note += "\n" + String(m.ui.playlogSaved)
+	b.add_child(set_row("플레이 기록", note, [get_b, clr_b]))
 	b.add_child(set_row("오프닝 만화", "", [Kit.button("다시 보기", func():
 		m.ui.look = null
 		m.ui.opening = 0
 		m.refresh())]))
 
 # ---------- 줄·단추(웹 setRow·setTg·setVol) ----------
+# .setRow: 왼쪽 글(15) + 흐린 풀이(12), 오른쪽 조작. 최소 높이 52, 아래 가는 줄
 static func set_row(text: String, note: String, ctrls: Array) -> Control:
 	var box := PanelContainer.new()
 	var s := StyleBoxFlat.new()
 	s.bg_color = Color(0, 0, 0, 0)
 	s.border_color = LINE
 	s.border_width_bottom = 1
-	s.content_margin_top = 4
-	s.content_margin_bottom = 4
+	s.content_margin_top = 6
+	s.content_margin_bottom = 6
 	box.add_theme_stylebox_override("panel", s)
 	box.custom_minimum_size.y = 52
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -179,7 +198,7 @@ static func set_row(text: String, note: String, ctrls: Array) -> Control:
 	left.alignment = BoxContainer.ALIGNMENT_CENTER
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left.add_child(Kit.para(text, 0.0, 15))
-	if note != "": left.add_child(Kit.para(note, 0.0, 12, Kit.MUTED))
+	if note != "": left.add_child(Kit.note(note))
 	row.add_child(left)
 	var ctl := Kit.hbox([], 6)
 	ctl.alignment = BoxContainer.ALIGNMENT_END
@@ -189,39 +208,85 @@ static func set_row(text: String, note: String, ctrls: Array) -> Control:
 	box.add_child(row)
 	return box
 
+# .setTg: 폭 56, 켜면 금빛 글과 금빛 테
 static func set_tg(_m, on: bool, f: Callable) -> Button:
 	var b := Kit.button("켬" if on else "끔", f)
 	b.custom_minimum_size.x = 56
 	if on:
 		b.add_theme_color_override("font_color", Kit.ACC)
-		b.add_theme_stylebox_override("normal", Kit.box(Kit.BTN, Color("#a8781c")))
+		b.add_theme_color_override("font_hover_color", Kit.ACC)
+		for st in ["normal", "hover", "pressed"]:
+			var s = b.get_theme_stylebox(st)
+			s.border_color = Color("#a8781c")
 	return b
 
-static func vol_of(m, k: String) -> int:
+static func vol_of(m, k: String) -> int:   # 웹 volOf
 	var v = m.settings.get("vol", {})
 	if v is Dictionary and v.get(k) != null: return int(v[k])
 	return {"all": 80, "music": 70, "sfx": 80}[k]
 
-static func set_vol(m, k: String) -> Array:   # 소리가 들어오면 editable 을 켜고 값을 m.settings.vol 에 저장해요
+# 밀대(0~100, 10씩) + 숫자. 움직이는 동안 숫자를 바꾸고, 놓으면 저장하고 짧게 한 번 울려요(웹 oninput·onchange)
+static func set_vol(m, k: String) -> Array:
 	var s := HSlider.new()
 	s.min_value = 0
 	s.max_value = 100
 	s.step = 10
 	s.value = vol_of(m, k)
-	s.custom_minimum_size = Vector2(180, 16)
-	s.editable = false
+	s.custom_minimum_size = Vector2(180, 20)
+	s.editable = SOUND_READY
+	s.focus_mode = Control.FOCUS_NONE
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var num := Kit.label(str(vol_of(m, k)), 14)
-	num.custom_minimum_size.x = 32
+	Kit.style_slider(s)
+	var num := Kit.label(str(vol_of(m, k)), 11)   # .setNum: 폭 34, 오른쪽 맞춤
+	num.add_theme_font_override("font", Kit.px_font())
+	num.custom_minimum_size.x = 34
+	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	s.drag_started.connect(func(): s.set_meta("drag", true))
+	s.drag_ended.connect(func(_changed):
+		s.set_meta("drag", false)
+		m.save_settings()
+		blip(m, k))
 	s.value_changed.connect(func(x):
 		var vol = m.settings.get("vol", {})
 		if not (vol is Dictionary): vol = {}
 		vol[k] = int(x)
 		m.settings.vol = vol
 		num.text = str(int(x))
-		m.save_settings())
+		if not s.get_meta("drag", false):   # 끌지 않고 눌러 바꾼 값
+			m.save_settings()
+			blip(m, k))
 	return [s, num]
 
+# 음량을 바꾸면 짧게 한 번 울려 들려줘요(웹 blip): 네모파 음악 392 Hz, 효과음 660 Hz. 0.06 × 음량에서 0.12초에 걸쳐 줄고 0.13초에 멈춰요
+static func blip(m, k: String) -> void:
+	var gain: float = vol_of(m, "all") / 100.0 * vol_of(m, "music" if k == "music" else "sfx") / 100.0
+	if gain <= 0.0 or m == null or not m.is_inside_tree(): return
+	var rate := 44100.0
+	var gen := AudioStreamGenerator.new()
+	gen.mix_rate = rate
+	gen.buffer_length = 0.3
+	var p := AudioStreamPlayer.new()
+	p.stream = gen
+	m.add_child(p)
+	p.play()
+	var pb = p.get_stream_playback()
+	if pb == null:
+		p.queue_free()
+		return
+	var freq := 392.0 if k == "music" else 660.0
+	var v0 := 0.06 * gain
+	var n := int(0.13 * rate)
+	var frames := PackedVector2Array()
+	frames.resize(n)
+	for i in n:
+		var t := i / rate
+		var env := v0 * pow(0.0001 / v0, minf(t / 0.12, 1.0))
+		var sq := 1.0 if fmod(t * freq, 1.0) < 0.5 else -1.0
+		frames[i] = Vector2(sq * env, sq * env)
+	pb.push_buffer(frames)
+	p.get_tree().create_timer(0.5).timeout.connect(p.queue_free)
+
+# .setTabs button: 바탕·테 없이 아래 2 px 줄. 고른 탭은 금빛 글과 금빛 밑줄, 올리면 흰 글
 static func _tab_btn(m, id: String, text: String, on: bool) -> Button:
 	var b := Button.new()
 	b.text = text
@@ -236,51 +301,21 @@ static func _tab_btn(m, id: String, text: String, on: bool) -> Button:
 	st.content_margin_right = 16
 	st.content_margin_top = 8
 	st.content_margin_bottom = 8
-	for k in ["normal", "hover", "pressed", "focus"]: b.add_theme_stylebox_override(k, st)
+	for k in ["normal", "hover", "pressed", "hover_pressed", "focus"]: b.add_theme_stylebox_override(k, st)
 	b.add_theme_color_override("font_color", Kit.ACC if on else Kit.MUTED)
 	b.add_theme_color_override("font_hover_color", Kit.ACC if on else Kit.TEXT)
 	b.add_theme_color_override("font_pressed_color", Kit.ACC)
+	b.add_theme_color_override("font_hover_pressed_color", Kit.ACC)
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.pressed.connect(func():
 		m.ui.setTab = id
 		m.refresh())
 	return b
 
 static func _h3(text: String) -> Control:   # .setBody h3: 위 14, 아래 4
-	var v := Kit.vbox([], 0)
-	var top := Control.new()
-	top.custom_minimum_size.y = 14
-	v.add_child(top)
-	v.add_child(Kit.label(text, 14, Kit.MUTED, true))
-	var bot := Control.new()
-	bot.custom_minimum_size.y = 4
-	v.add_child(bot)
-	return v
+	return Kit.h3(text, 14, 4)
 
 static func _flip(m, key: String, def: bool) -> void:
 	m.settings[key] = not J.t(m.settings.get(key, def))
 	m.save_settings()
 	m.refresh()
-
-static func _in_progress(r) -> bool:   # 웹 inProgress
-	return r != null and r.phase != "final" and (r.get("d") != null or r.day > 1)
-
-# ---------- 판 밖 기록(ui/meta.gd). 아직 없으면 웹과 같은 글로 대신해요 ----------
-static func _meta(m, fn: String, args: Array, def):
-	if ResourceLoader.exists(META):
-		var s = load(META)
-		if s != null and s.has_method(fn): return s.callv(fn, [m] + args)
-	return def
-
-static func _stats_line(m) -> String:   # 웹 statsLine
-	var S = m.settings.get("stats")
-	if not (S is Dictionary) or not J.t(S.get("plays")): return "아직 끝낸 계약이 없습니다"
-	return "계약 " + str(S.plays) + "번" + " · 완납 " + str(S.clears) + "(" + str(J.round_(float(S.clears) / S.plays * 100)) + "%) · 연속 완납 " + str(S.streak) + "(최고 " + str(S.bestStreak) + ")"
-
-static func _seed_line(m) -> String:   # 웹 seedLine
-	var r = _meta(m, "seedLine", [], null)
-	if r != null: return String(r)
-	var T = m.core.TEXT.seed
-	return String(T.label) + " " + m.core.seedCode(m.run.seed) + " · " + String(m.core.CONFIG.genVersion) + ((" · " + String(T.mark)) if J.t(m.run.get("seedSet")) else "")
-
-static func _center(frame: Control) -> void:   # 웹 .dlg: 화면 한가운데
-	frame.resized.connect(func(): frame.position = ((Vector2(1280, 720) - frame.size) / 2.0).floor())

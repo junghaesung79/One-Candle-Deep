@@ -1,4 +1,4 @@
-# 가방(웹 ui.js bagHtml): 표지판, 오늘 갱 상태·변덕·주문(v2.1), 가진 도구.
+# 가방(웹 ui.js bagHtml, 보기 창 620): 표지판, 오늘 갱 상태·변덕·주문(v2.1), 가진 도구.
 # 웹 가방은 도구만 적어요. 여기서는 소모품·유물이 있으면 같은 꼴로 한 줄씩 더 적어요(없으면 그 머리도 없음).
 extends RefCounted
 
@@ -9,7 +9,7 @@ static func build(m) -> Control:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(Kit.dim(Color(11 / 255.0, 10 / 255.0, 16 / 255.0, 0.75)))
-	var dl := Kit.dialog("가방", 620)
+	var dl := Kit.dialog("가방", 620, -1, true)
 	var v: VBoxContainer = dl.content
 	v.add_theme_constant_override("separation", 0)
 	_gap(v, 10)
@@ -57,7 +57,6 @@ static func build(m) -> Control:
 	foot.alignment = BoxContainer.ALIGNMENT_END
 	v.add_child(foot)
 	root.add_child(dl.root)
-	dl.frame.resized.connect(func(): dl.frame.position = ((Vector2(1280, 720) - dl.frame.size) / 2.0).floor())
 	return root
 
 static func _item(name: String, desc: String) -> Control:   # 굵은 이름 + 흐린 풀이(14 / 12)
@@ -69,11 +68,7 @@ static func _item(name: String, desc: String) -> Control:   # 굵은 이름 + �
 	return mc
 
 static func _h3(text: String) -> Control:   # .dlg h3: 위 8, 아래 4
-	var v := Kit.vbox([], 0)
-	_gap(v, 8)
-	v.add_child(Kit.label(text, 14, Kit.MUTED, true))
-	_gap(v, 4)
-	return v
+	return Kit.h3(text, 8, 4)
 
 static func _gap(v: Control, h: int) -> void:
 	var c := Control.new()

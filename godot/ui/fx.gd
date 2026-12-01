@@ -1,7 +1,8 @@
 # 판·띠 위 연출 층. 웹 prototype/src/ui.js 의 날아가는 글(addFly·finishFly·updateFlys), 예약 실행(after·runSched·flushAll),
 # 연출 큐(addShake·drainFx·candleFloat·mergeProcs·multTxt·blinkEl)와 index.html 의 .pop 모양을 옮긴 것.
-# main 이 판(board_view)과 띠(hud) 위에 얹고, 행동마다 drain() 을 불러요. 규칙이 남긴 일(run.fx)은 hud 가 먼저 비우며
+# main 이 판(board_view)과 띠(hud) 위에 얹고, 행동마다 drain() 을 불러요. 규칙이 남긴 일(run.fx)은 hud(또는 drain)가 먼저 비우며
 # coach.on_fx 로 하나씩 넘기고, coach 가 여기 push() 로 다시 넘겨요(같은 일을 두 번 띄우지 않게 길은 하나).
+# 사건 처리는 모두 여기서: 연출, 지뢰 판정 한 줄(ui.judge), 층 시작 광맥 기록(ruleSeen), 계산 연출 요약 기록 줄.
 # 판 위에 그리는 연출(흔들림, 번쩍임, 튀어 오르는 것, 열림 페이드, 숫자 깜빡임)은 시각만 m.ui.anim 에 남기고 board_view 가 그려요.
 # 시각은 웹의 performance.now() 대신 Time.get_ticks_msec(). 시간 값은 웹과 같아요.
 class_name Fx
@@ -337,6 +338,7 @@ func _run_events() -> void:
 				if J.t(e.get("floorStart")):
 					start = now + 350
 					A.floorT = now
+					if f != null: Meta.ruleSeen(m, f.rule)
 				else: start = now + float(J.or2(e.get("stop"), 0))
 				var max_ring := 0
 				for c in e.cells: max_ring = max(max_ring, int(J.or2(c.get("ring"), 0)))
@@ -425,6 +427,12 @@ func _run_events() -> void:
 				var fq := stage_xy(e.x, e.y)
 				add_fly({"x": clamp(fq.x, 80.0, 730.0), "y": fq.y - 6, "showAt": 150, "flyAt": null, "fadeAt": 1300, "size": 14, "rise": 10, "color": Color("#ff9a4d"), "steps": [{"t": 150, "h": "일당 −" + core.fmt(e.total)}]})
 			"blame": A.blame = {"cells": e.cells, "t0": now + 200}
+			"judge":   # 지뢰 판정 한 줄: 숫자를 가리지 않게 판 아래 범례 자리에 0.65초 뒤부터 4초(hud 가 until 이 지나면 지워요)
+				var jk := {"text": e.text, "kind": e.get("kind"), "until": 0}
+				after(650, func():
+					jk.until = now_ms() + 4000
+					m.ui.judge = jk
+					m.ui.hudDirty = true)
 			"boom":
 				var dl: int = int(J.or2(e.get("delay"), 0))
 				pop(e.x, e.y, "dust" if J.t(e.get("blast")) else "boom", 80 + dl)
@@ -462,7 +470,7 @@ func _run_events() -> void:
 			"embers": A.emberT = now
 			"proc": procs.append(e)
 			"order": blink("orderLine", "acc", 1200)
-	# 계산 연출: 도구 아이콘이 순서대로 튀어요(6.7). 원인 연출 포함 1.2초 안. 요약 기록 줄은 띠가 남겨요
+	# 계산 연출: 도구 아이콘이 순서대로 튀어요(6.7). 원인 연출 포함 1.2초 안. 요약 기록 줄은 연출이 끝난 뒤
 	if procs.size() > 0:
 		var base_t2: int = 450 if had_gain else 200
 		var gap2: float = max(60.0, min(150.0, (1200.0 - base_t2) / procs.size()))
@@ -476,6 +484,19 @@ func _run_events() -> void:
 				add_fly({"x": mp.x + 22 + i * 10, "y": mp.y - 22, "showAt": 0, "flyAt": null, "fadeAt": 300, "size": 13, "rise": 14,
 					"steps": [{"t": 0, "h": [{"i": "icons." + String(icn), "px": 32}] if icn != null else ""}]})
 				_hud_tick())
+		# 연출이 끝난 뒤 기록 줄 한 줄로 요약(6.7)
+		var parts := []
+		for pr in procs:
+			var tt = core.TOOL_BY_ID.get(pr.get("id"))
+			parts.append((String(tt.short) + " " + String(pr.label)) if tt != null else String(pr.label))
+		var summary := " · ".join(parts)
+		after(base_t2 + procs.size() * gap2 + 50, func():
+			var r = m.run
+			if r != null and r.get("d") != null:
+				r.logSeq = int(J.or2(r.get("logSeq"), 0)) + 1
+				r.log.append({"text": summary, "id": r.logSeq, "kind": "good"})
+				m.ui.hudDirty = true)
+	m.ui.hudDirty = true
 	queue_redraw()
 
 func _merge_procs(ps: Array) -> Array:
@@ -485,9 +506,11 @@ func _merge_procs(ps: Array) -> Array:
 		var id = p.get("id")
 		if by.has(id):
 			by[id].n += 1
+			by[id].label = String(by[id].base) + " ×" + str(by[id].n)
 		else:
 			var q: Dictionary = p.duplicate()
 			q.n = 1
+			q.base = p.get("label", "")
 			by[id] = q
 			out.append(q)
 	return out
