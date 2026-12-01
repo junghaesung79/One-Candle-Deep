@@ -23,6 +23,7 @@ var codex := {}                     # 도감(본 도구·광맥)
 
 var hud: Control = null
 var board: Control = null
+var fx: Control = null              # 판·띠 위 연출(날아가는 숫자, 흔들림 등, ui/fx.gd). hud 위, 안내·장면 아래
 var coach: Coach = null             # 첫 계약 강제 튜토리얼(곽 씨 안내). hud 위, 장면·보기 창 아래
 var overlay: Control                # 장면(정산·상점·타이틀 등)
 var look: Control                   # 보기 창(일시 정지·달력·가방·설정·도감·확인 창)
@@ -61,6 +62,13 @@ func _build_layout() -> void:
 		hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(hud)
 		if hud.has_method("setup"): hud.setup(self)
+	var fxn = _new_or_null("res://ui/fx.gd")
+	if fxn != null:
+		fx = fxn
+		fx.set_anchors_preset(Control.PRESET_FULL_RECT)
+		fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(fx)
+		if fx.has_method("setup"): fx.setup(self)
 	coach = Coach.new()
 	add_child(coach)
 	coach.setup(self)
@@ -150,6 +158,7 @@ func after_action() -> void:
 		_last_phase = ph
 		save_run()
 	refresh()
+	if fx != null and fx.has_method("drain"): fx.drain()   # 규칙이 남긴 연출 사건(run.fx 등)을 띄워요(JS drainFx)
 
 func set_look(name) -> void:   # 보기 창 열기/닫기(null)
 	ui.look = name

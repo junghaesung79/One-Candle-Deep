@@ -1,0 +1,887 @@
+{
+ "rock.0": [
+  24,
+  24
+ ],
+ "rock.1": [
+  24,
+  24
+ ],
+ "rock.2": [
+  24,
+  24
+ ],
+ "rock.3": [
+  24,
+  24
+ ],
+ "ground.0": [
+  24,
+  24
+ ],
+ "ground.1": [
+  24,
+  24
+ ],
+ "ground.2": [
+  24,
+  24
+ ],
+ "ground.3": [
+  24,
+  24
+ ],
+ "stairRock": [
+  24,
+  24
+ ],
+ "shTop": [
+  24,
+  24
+ ],
+ "shLeft": [
+  24,
+  24
+ ],
+ "miner": [
+  24,
+  24
+ ],
+ "minerBy.miner": [
+  24,
+  24
+ ],
+ "minerBy.surveyor": [
+  24,
+  24
+ ],
+ "minerBy.foreman": [
+  24,
+  24
+ ],
+ "minerBy.veiner": [
+  24,
+  24
+ ],
+ "minerBy.gambler": [
+  24,
+  24
+ ],
+ "minerBy.defuser": [
+  24,
+  24
+ ],
+ "minerBy.jeweler": [
+  24,
+  24
+ ],
+ "minerBy.powderman": [
+  24,
+  24
+ ],
+ "minerBy.carpenter": [
+  24,
+  24
+ ],
+ "minerBy.blaster": [
+  24,
+  24
+ ],
+ "merchant": [
+  24,
+  24
+ ],
+ "broker": [
+  24,
+  24
+ ],
+ "kwak": [
+  24,
+  24
+ ],
+ "dossi": [
+  24,
+  24
+ ],
+ "shopWall": [
+  516,
+  150
+ ],
+ "pillar": [
+  24,
+  24
+ ],
+ "chalkX": [
+  24,
+  24
+ ],
+ "chalkO": [
+  24,
+  24
+ ],
+ "chalkXFaded": [
+  24,
+  24
+ ],
+ "chalkOFaded": [
+  24,
+  24
+ ],
+ "stair": [
+  24,
+  24
+ ],
+ "scorch": [
+  24,
+  24
+ ],
+ "scorchDust": [
+  24,
+  24
+ ],
+ "nugget": [
+  24,
+  24
+ ],
+ "gem": [
+  24,
+  24
+ ],
+ "relic": [
+  24,
+  24
+ ],
+ "tier.1": [
+  24,
+  24,
+  {
+   "same": "nugget"
+  }
+ ],
+ "tier.2": [
+  24,
+  24,
+  {
+   "same": "gem"
+  }
+ ],
+ "tier.3": [
+  24,
+  24,
+  {
+   "same": "relic"
+  }
+ ],
+ "mine": [
+  24,
+  24
+ ],
+ "chunk": [
+  24,
+  24
+ ],
+ "pebble": [
+  24,
+  24
+ ],
+ "heart": [
+  16,
+  16
+ ],
+ "heartE": [
+  16,
+  16
+ ],
+ "coins": [
+  16,
+  16
+ ],
+ "pouch": [
+  16,
+  16
+ ],
+ "deed": [
+  16,
+  16
+ ],
+ "deedStain": [
+  24,
+  24
+ ],
+ "dogEar": [
+  12,
+  12
+ ],
+ "emberOn": [
+  16,
+  16
+ ],
+ "emberOff": [
+  16,
+  16
+ ],
+ "candleIc": [
+  16,
+  16
+ ],
+ "pin": [
+  16,
+  16
+ ],
+ "rules.plain": [
+  16,
+  16
+ ],
+ "rules.pair": [
+  16,
+  16
+ ],
+ "rules.lonely": [
+  16,
+  16
+ ],
+ "rules.rows": [
+  16,
+  16
+ ],
+ "rules.tally": [
+  16,
+  16
+ ],
+ "rules.minepair": [
+  16,
+  16
+ ],
+ "rules.border": [
+  16,
+  16
+ ],
+ "rules.cols": [
+  16,
+  16
+ ],
+ "rules.diag": [
+  16,
+  16
+ ],
+ "rules.trio": [
+  16,
+  16
+ ],
+ "rules.band": [
+  16,
+  16
+ ],
+ "muts.blur": [
+  16,
+  16
+ ],
+ "muts.twin": [
+  16,
+  16
+ ],
+ "muts.sleepy": [
+  16,
+  16
+ ],
+ "muts.noprobe": [
+  16,
+  16
+ ],
+ "muts.nap": [
+  16,
+  16
+ ],
+ "muts.quake": [
+  16,
+  16
+ ],
+ "icons.kCandle": [
+  16,
+  16
+ ],
+ "icons.kHelm": [
+  16,
+  16
+ ],
+ "icons.kCrack": [
+  16,
+  16
+ ],
+ "icons.kWick": [
+  16,
+  16
+ ],
+ "icons.kBoots": [
+  16,
+  16
+ ],
+ "icons.kBook": [
+  16,
+  16
+ ],
+ "icons.kLamp": [
+  16,
+  16
+ ],
+ "icons.kNet": [
+  16,
+  16
+ ],
+ "icons.kPurse": [
+  16,
+  16
+ ],
+ "icons.kCard": [
+  16,
+  16
+ ],
+ "icons.kKey": [
+  16,
+  16
+ ],
+ "icons.kPrayer": [
+  16,
+  16
+ ],
+ "icons.cMatch": [
+  16,
+  16
+ ],
+ "icons.cBandage": [
+  16,
+  16
+ ],
+ "icons.cStub": [
+  16,
+  16
+ ],
+ "icons.cMap": [
+  16,
+  16
+ ],
+ "icons.stairs": [
+  16,
+  16
+ ],
+ "icons.stairsDim": [
+  16,
+  16
+ ],
+ "icons.spring": [
+  16,
+  16
+ ],
+ "icons.merchant": [
+  16,
+  16
+ ],
+ "icons.gloves": [
+  16,
+  16
+ ],
+ "icons.fireglove": [
+  16,
+  16
+ ],
+ "icons.hand": [
+  16,
+  16
+ ],
+ "icons.csHand": [
+  16,
+  16
+ ],
+ "icons.quick": [
+  16,
+  16
+ ],
+ "icons.card": [
+  16,
+  16
+ ],
+ "icons.crown": [
+  16,
+  16
+ ],
+ "icons.amulet": [
+  16,
+  16
+ ],
+ "icons.toughcharm": [
+  16,
+  16
+ ],
+ "icons.tag5": [
+  16,
+  16
+ ],
+ "icons.insure": [
+  16,
+  16
+ ],
+ "icons.emptyslot": [
+  16,
+  16
+ ],
+ "icons.deadcrown": [
+  16,
+  16
+ ],
+ "icons.whet": [
+  16,
+  16
+ ],
+ "icons.dusk": [
+  16,
+  16
+ ],
+ "icons.pick7": [
+  16,
+  16
+ ],
+ "icons.pickgold": [
+  16,
+  16
+ ],
+ "icons.pickdeep": [
+  16,
+  16
+ ],
+ "icons.tape": [
+  16,
+  16
+ ],
+ "icons.firstdig": [
+  16,
+  16
+ ],
+ "icons.fan": [
+  16,
+  16
+ ],
+ "icons.apron": [
+  16,
+  16
+ ],
+ "icons.shoe": [
+  16,
+  16
+ ],
+ "icons.flint": [
+  16,
+  16
+ ],
+ "icons.twofire": [
+  16,
+  16
+ ],
+ "icons.firebook": [
+  16,
+  16
+ ],
+ "icons.hotpick": [
+  16,
+  16
+ ],
+ "icons.wage": [
+  16,
+  16
+ ],
+ "icons.combobank": [
+  16,
+  16
+ ],
+ "icons.sparkfan": [
+  16,
+  16
+ ],
+ "icons.chalkcount": [
+  16,
+  16
+ ],
+ "icons.blastbook": [
+  16,
+  16
+ ],
+ "icons.safesign": [
+  16,
+  16
+ ],
+ "icons.deepmap": [
+  16,
+  16
+ ],
+ "icons.perfectlog": [
+  16,
+  16
+ ],
+ "icons.ledger": [
+  16,
+  16
+ ],
+ "icons.colsledger": [
+  16,
+  16
+ ],
+ "icons.sheet": [
+  16,
+  16
+ ],
+ "icons.regular": [
+  16,
+  16
+ ],
+ "icons.xbook": [
+  16,
+  16
+ ],
+ "icons.dosign": [
+  16,
+  16
+ ],
+ "icons.interest": [
+  16,
+  16
+ ],
+ "icons.haggle": [
+  16,
+  16
+ ],
+ "icons.stairchart": [
+  16,
+  16
+ ],
+ "icons.twomine": [
+  16,
+  16
+ ],
+ "icons.sootmap": [
+  16,
+  16
+ ],
+ "icons.csAtlas": [
+  16,
+  16
+ ],
+ "icons.ticket": [
+  16,
+  16
+ ],
+ "icons.lantern": [
+  16,
+  16
+ ],
+ "icons.lanternOff": [
+  16,
+  16
+ ],
+ "icons.scale": [
+  16,
+  16
+ ],
+ "icons.pendulum": [
+  16,
+  16
+ ],
+ "icons.eyes": [
+  16,
+  16
+ ],
+ "icons.frame": [
+  16,
+  16
+ ],
+ "icons.ruler": [
+  16,
+  16
+ ],
+ "icons.jar": [
+  16,
+  16
+ ],
+ "icons.loupe": [
+  16,
+  16
+ ],
+ "icons.cup": [
+  16,
+  16
+ ],
+ "icons.chisel": [
+  16,
+  16
+ ],
+ "icons.thread": [
+  16,
+  16
+ ],
+ "icons.coins": [
+  16,
+  16
+ ],
+ "icons.sack": [
+  16,
+  16
+ ],
+ "icons.nuggetbag": [
+  16,
+  16
+ ],
+ "icons.csHerb": [
+  16,
+  16
+ ],
+ "icons.bank": [
+  16,
+  16
+ ],
+ "icons.powder": [
+  16,
+  16
+ ],
+ "icons.match": [
+  16,
+  16
+ ],
+ "icons.lens": [
+  16,
+  16
+ ],
+ "icons.fuse": [
+  16,
+  16
+ ],
+ "icons.csFadedFuse": [
+  16,
+  16
+ ],
+ "icons.bundle": [
+  16,
+  16
+ ],
+ "icons.csBundle": [
+  16,
+  16
+ ],
+ "icons.matchbox": [
+  16,
+  16
+ ],
+ "icons.csMatchbox": [
+  16,
+  16
+ ],
+ "icons.csMatchChest": [
+  16,
+  16
+ ],
+ "icons.refiner": [
+  16,
+  16
+ ],
+ "icons.sieve": [
+  16,
+  16
+ ],
+ "icons.moonsieve": [
+  16,
+  16
+ ],
+ "icons.wedge": [
+  16,
+  16
+ ],
+ "icons.betchalk": [
+  16,
+  16
+ ],
+ "icons.tongs": [
+  16,
+  16
+ ],
+ "icons.moontongs": [
+  16,
+  16
+ ],
+ "icons.probe": [
+  16,
+  16
+ ],
+ "icons.tapper": [
+  16,
+  16
+ ],
+ "icons.bigblast": [
+  16,
+  16
+ ],
+ "icons.box": [
+  16,
+  16
+ ],
+ "icons.lonechest": [
+  16,
+  16
+ ],
+ "icons.belt": [
+  16,
+  16
+ ],
+ "icons.csWaist": [
+  16,
+  16
+ ],
+ "icons.csSack": [
+  16,
+  16
+ ],
+ "icons.giftwrap": [
+  16,
+  16
+ ],
+ "icons.csGoblin": [
+  16,
+  16
+ ],
+ "icons.spool": [
+  16,
+  16
+ ],
+ "icons.csKnot": [
+  16,
+  16
+ ],
+ "icons.csSleeve": [
+  16,
+  16
+ ],
+ "icons.csStubPack": [
+  16,
+  16
+ ],
+ "icons.csBandBox": [
+  16,
+  16
+ ],
+ "icons.csJar": [
+  16,
+  16
+ ],
+ "icons.csJunk": [
+  16,
+  16
+ ],
+ "icons.csShears": [
+  16,
+  16
+ ],
+ "icons.csLantern": [
+  16,
+  16
+ ],
+ "icons.lonelamp": [
+  16,
+  16
+ ],
+ "icons.dripdish": [
+  16,
+  16
+ ],
+ "icons.tumble": [
+  16,
+  16
+ ],
+ "icons.crate": [
+  16,
+  16
+ ],
+ "icons.brush": [
+  16,
+  16
+ ],
+ "icons.shelf": [
+  16,
+  16
+ ],
+ "icons.toolset": [
+  16,
+  16
+ ],
+ "icons.mirror": [
+  16,
+  16
+ ],
+ "icons.cart": [
+  16,
+  16
+ ],
+ "icons.flag": [
+  16,
+  16
+ ],
+ "icons.tooth": [
+  16,
+  16
+ ],
+ "icons.nugget": [
+  24,
+  24,
+  {
+   "same": "nugget"
+  }
+ ],
+ "icons.gem": [
+  24,
+  24,
+  {
+   "same": "gem"
+  }
+ ],
+ "ui.cal": [
+  16,
+  16
+ ],
+ "ui.gear": [
+  16,
+  16
+ ],
+ "ui.treasure": [
+  16,
+  16
+ ],
+ "ui.combo": [
+  16,
+  16
+ ],
+ "bowl": [
+  60,
+  38
+ ],
+ "bowlUnder.0": [
+  40,
+  14
+ ],
+ "bowlUnder.1": [
+  40,
+  14
+ ],
+ "bowlUnder.3": [
+  40,
+  14
+ ],
+ "handFlat": [
+  48,
+  28,
+  {
+   "wrist": [
+    5,
+    20
+   ]
+  }
+ ],
+ "handArm": [
+  64,
+  20
+ ]
+}
