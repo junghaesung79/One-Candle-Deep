@@ -1,4 +1,3 @@
 # 글꼴
 
-- NanumSquare OTF(ac R·B, 네이버, SIL Open Font License 1.1): 회색 상자 단계의 임시 글꼴.
-- Galmuri11(픽셀, 웹 프로토타입과 같은 글꼴)은 TTF를 받으면 여기에 넣고 바꿔요. 웹에서 쓰는 WOFF2는 이 Godot 빌드에서 읽히지 않고 편집기에서 오류를 쏟아 내서 넣지 않아요.
+- Galmuri11·Galmuri11-Bold(TTF, quiple/galmuri v2.40.4, SIL Open Font License 1.1, OFL-Galmuri.txt): 웹 프로토타입과 같은 한글 픽셀 글꼴. 기본 글꼴(project.godot)과 굵은 글꼴(Kit.bold_font). 점이 번지지 않게 가져오기에서 안티에일리어싱·힌팅·서브픽셀을 껐어요.

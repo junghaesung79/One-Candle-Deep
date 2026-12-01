@@ -22,7 +22,7 @@ window/stretch/mode="canvas_items"
 
 [gui]
 
-theme/custom_font="res://assets/fonts/NanumSquareOTF_acR.otf"
+theme/custom_font="res://assets/fonts/Galmuri11.ttf"
 
 [rendering]
 
